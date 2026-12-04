@@ -1,7 +1,7 @@
 import pandas as pd
 
 from hpthub import hpttxt
-from hpthub.discover import match, mrf_format, name_score
+from hpthub.discover import access_issue, match, mrf_format, name_score
 
 
 def test_parse_hpt_txt():
@@ -136,6 +136,7 @@ def test_txt_check():
     assert run() == "pass"
     assert run(mrf_http_status="404.0") == "fail"
     assert run(match_status="blocked", mrf_url="", hpt_txt_access_issue="refused automated access (HTTP 403)") == "blocked"
+    assert run(match_status="blocked", mrf_url="", hpt_txt_access_issue="refused automated access (HTTP 202)") == "blocked"
     assert run(match_status="no-hpt-txt", mrf_url="", hpt_txt_access_issue="no cms-hpt.txt (HTTP 404)") == "fail"
     # a single source for the website is not enough to blame the hospital
     assert run(match_status="no-hpt-txt", mrf_url="", web_wikidata="", hpt_txt_access_issue="no cms-hpt.txt (HTTP 404)") == "unknown"
@@ -180,3 +181,8 @@ def test_ein_from_server_filename():
     assert ein.from_parts("https://p.com/Reports.aspx?id=1", "581588823_TheMosesHCone_standardcharges.csv") == ("58-1588823", "")
     assert ein.from_parts("https://p.com/d.aspx", "746000949%5fUTMB%5fstandardcharges%2ecsv") == ("74-6000949", "")
     assert ein.from_parts("https://p.com/d.aspx", "", "https://cdn.com/23-1689692_x_standardcharges.json") == ("23-1689692", "")
+
+
+def test_http_202_is_refused():
+    # AWS WAF answers a bot challenge with HTTP 202 and no file (issue #2)
+    assert access_issue(202, "") == "refused automated access (HTTP 202)"
