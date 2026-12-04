@@ -489,7 +489,7 @@ ccmhhealth.com,https://ccmhhealth.com/cms-hpt.txt,https://ccmhhealth.com/cms-hpt
 ccmhia.com,https://ccmhia.com/cms-hpt.txt,https://ccmhia.com/cms-hpt.txt,200.0,text/plain,325,,,live,1,,True,2026-11-15T03:19:45+00:00
 ccmhosp.com,https://ccmhosp.com/cms-hpt.txt,https://ccmhosp.com/cms-hpt.txt,200.0,text/plain,308,,,live,1,,True,2026-11-15T03:18:43+00:00
 ccmhospital.com,https://ccmhospital.com/cms-hpt.txt,https://ccmhospital.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,336,,,live,1,,True,2026-11-15T03:19:14+00:00
-ccmsd.org,https://www.ccmsd.org/cms-hpt.txt,https://www.ccmsd.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:19:46+00:00
+ccmsd.org,https://www.ccmsd.org/cms-hpt.txt,https://www.ccmsd.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:19:46+00:00
 ccrh.ernesthealth.com,https://ccrh.ernesthealth.com/cms-hpt.txt,https://ccrh.ernesthealth.com/cms-hpt.txt,200.0,text/plain,317,,,live,1,,True,2026-11-15T03:19:43+00:00
 cdmpi.org,https://www.cdmpi.org/cms-hpt.txt,https://www.cdmpi.org/cms-hpt.txt,404.0,text/html; charset=us-ascii,315,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:27:38+00:00
 cdn-hoag.org,https://www.cdn-hoag.org/cms-hpt.txt,https://www.cdn-hoag.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.cdn-hoag.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.cdn-hoag.org', port=443): Failed to resolv",website address does not resolve,,0,,False,2026-11-15T03:23:31+00:00
@@ -538,9 +538,9 @@ chartercare.org,https://chartercare.org/cms-hpt.txt,https://www.chartercare.org/
 charteroakhospital.com,https://charteroakhospital.com/cms-hpt.txt,https://charteroakhospital.com/cms-hpt.txt,200.0,text/plain,290,,,live,1,,True,2026-11-15T03:18:00+00:00
 chasecountyhospital.com,https://chasecountyhospital.com/cms-hpt.txt,https://www.chasecountyhospital.com/cms-hpt.txt,200.0,text/plain,343,,,live,1,,True,2026-11-15T03:18:59+00:00
 chathamhospital.org,https://www.chathamhospital.org/cms-hpt.txt,https://www.chathamhospital.org/cms-hpt.txt,403.0,text/html,394,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:19:00+00:00
-chc.la,https://web.archive.org/web/20260619122101/https://chc.la/cms-hpt.txt,https://www.chc.la/cms-hpt.txt,202.0,text/html,262,,HTTP 202,Internet Archive 2026-06-19,1,,True,2026-11-15T03:19:21+00:00
+chc.la,https://web.archive.org/web/20260619122101/https://chc.la/cms-hpt.txt,https://www.chc.la/cms-hpt.txt,202.0,text/html,262,,refused automated access (HTTP 202),Internet Archive 2026-06-19,1,,True,2026-11-15T03:19:21+00:00
 chcc.health,https://www.chcc.health/cms-hpt.txt,https://www.chcc.health/cms-hpt.txt,404.0,text/html,1104,,TLS certificate error,,0,,False,2026-11-15T03:19:49+00:00
-chcm.us,https://web.archive.org/web/20260620052432/https://chcm.us/cms-hpt.txt,https://www.chcm.us/cms-hpt.txt,202.0,text/html,268,,HTTP 202,Internet Archive 2026-06-20,1,,True,2026-11-15T03:19:20+00:00
+chcm.us,https://web.archive.org/web/20260620052432/https://chcm.us/cms-hpt.txt,https://www.chcm.us/cms-hpt.txt,202.0,text/html,268,,refused automated access (HTTP 202),Internet Archive 2026-06-20,1,,True,2026-11-15T03:19:20+00:00
 chcsks.org,https://chcsks.org/cms-hpt.txt,https://www.chcsks.org/cms-hpt.txt,200.0,text/plain,343,,,live,1,,True,2026-11-15T03:19:26+00:00
 cherokee.org,https://www.cherokee.org/cms-hpt.txt,https://www.cherokee.org/cms-hpt.txt,404.0,text/html,1245,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:19:00+00:00
 cherokeehospital.org,https://www.cherokeehospital.org/cms-hpt.txt,https://cherokeehospital.org/cms-hpt.txt,404.0,text/html; charset=UTF-8,67876,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:19:01+00:00
@@ -627,7 +627,7 @@ claycountyhospital.org,https://www.claycountyhospital.org/cms-hpt.txt,https://ww
 clearskyhealth.com,https://clearskyhealth.com/cms-hpt.txt,https://clearskyhealth.com/cms-hpt.txt,200.0,text/plain,5036,,,live,15,,True,2026-11-15T03:19:14+00:00
 clevelandareahospital.com,https://clevelandareahospital.com/cms-hpt.txt,https://fbc61de2-ea1f-405f-ba5f-ec1ee159a7cf.usrfiles.com/ugd/fbc61d_07c6bf9ecf7849cc88ef06ec8949e650.txt,200.0,text/plain,349,,,live,1,,True,2026-11-15T03:19:15+00:00
 clevelandclinic.org,https://www.clevelandclinic.org/cms-hpt.txt,https://www.clevelandclinic.org/cms-hpt.txt,404.0,text/html,103,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:17:59+00:00
-cliftonfinehospital.org,https://www.cliftonfinehospital.org/cms-hpt.txt,https://www.cliftonfinehospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:19:16+00:00
+cliftonfinehospital.org,https://www.cliftonfinehospital.org/cms-hpt.txt,https://www.cliftonfinehospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:19:16+00:00
 clinchmemorialhospital.org,https://www.clinchmemorialhospital.org/cms-hpt.txt,https://www.clinchmemorialhospital.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.clinchmemorialhospital.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.clinchmemorialhospital.org',",website address does not resolve,,0,,False,2026-11-15T03:19:40+00:00
 clinchmh.org,https://clinchmh.org/cms-hpt.txt,https://clinchmh.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,278,,,live,1,,True,2026-11-15T03:19:16+00:00
 clinchvalleyhealth.com,https://clinchvalleyhealth.com/cms-hpt.txt,https://www.clinchvalleyhealth.com/cms-hpt.txt,200.0,text/plain,335,,,live,1,,True,2026-11-15T03:19:16+00:00
@@ -659,10 +659,10 @@ cochranmemorial.com,https://cochranmemorial.com/cms-hpt.txt,https://cochranmemor
 coffeeregional.org,https://coffeeregional.org/cms-hpt.txt,https://www.coffeeregional.org/cms-hpt.txt,200.0,text/plain,355,,,live,1,,True,2026-11-15T03:19:19+00:00
 coffeyhealth.org,https://coffeyhealth.org/cms-hpt.txt,https://coffeyhealth.org/communities/coffeyhealth2020-2/cms-hpt.txt,200.0,text/plain,288,,,live,1,,True,2026-11-15T03:19:19+00:00
 cogdellhospital.com,https://cogdellhospital.com/cms-hpt.txt,https://cogdellhospital.com/cms-hpt.txt,200.0,text/plain,353,,,live,1,,True,2026-11-15T03:19:20+00:00
-colemancountymc.com,https://www.colemancountymc.com/cms-hpt.txt,https://www.colemancountymc.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:19:20+00:00
+colemancountymc.com,https://www.colemancountymc.com/cms-hpt.txt,https://www.colemancountymc.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:19:20+00:00
 collegemedicalcenter.com,https://collegemedicalcenter.com/cms-hpt.txt,https://collegemedicalcenter.com/cms-hpt.txt,200.0,text/plain,1001,,,live,3,,True,2026-11-15T03:19:21+00:00
 colletonmedical.com,https://colletonmedical.com/cms-hpt.txt,https://colletonmedical.com/cms-hpt.txt,200.0,text/plain;charset=UTF-8,396,,,live,1,,True,2026-11-15T03:19:21+00:00
-collingsworthgeneral.net,https://www.collingsworthgeneral.net/cms-hpt.txt,https://www.collingsworthgeneral.net/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:19:22+00:00
+collingsworthgeneral.net,https://www.collingsworthgeneral.net/cms-hpt.txt,https://www.collingsworthgeneral.net/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:19:22+00:00
 colquittregional.com,https://colquittregional.com/cms-hpt.txt,https://colquittregional.com/cms-hpt.txt,200.0,text/plain,329,,,live,1,,True,2026-11-15T03:19:22+00:00
 columbiabasinhospital.org,https://columbiabasinhospital.org/cms-hpt.txt,https://75a2e987-7187-4a5d-9727-f52c2a78bad7.usrfiles.com/ugd/75a2e9_429b3c013ead40f4bc00908c26bfd54a.txt,200.0,text/plain,578,,,live,2,,True,2026-11-15T03:19:22+00:00
 columbiamemorial.org,https://columbiamemorial.org/cms-hpt.txt,https://res.cloudinary.com/dpmykpsih/raw/upload/columbia-memorial-site-387/media/257e40786e8e4f8daa2041c7ad751bcf/cms-hpt.txt,200.0,text/plain,373,,,live,1,,True,2026-11-15T03:19:23+00:00
@@ -743,7 +743,7 @@ cpgh.org,https://www.cpgh.org/cms-hpt.txt,https://www.cpgh.org/cms-hpt.txt,200.0
 cphospital.org,https://www.cphospital.org/cms-hpt.txt,https://www.cphospital.org/cms-hpt.txt,404.0,text/html; charset=utf-8,3024,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:18:38+00:00
 cprmc.com,https://cprmc.com/cms-hpt.txt,https://www.cprmc.com/cms-hpt.txt,200.0,text/plain; charset=ISO-8859-1,315,,,live,1,,True,2026-11-15T03:18:42+00:00
 cqch.org,https://cqch.org/cms-hpt.txt,https://6b8c2f23-6dcb-40ee-b0a9-512baca4b868.usrfiles.com/ugd/6b8c2f_78849b4624d5404ebbf65665a29dd13d.txt,200.0,text/plain,300,,,live,1,,True,2026-11-15T03:19:40+00:00
-craighospital.org,https://www.craighospital.org/cms-hpt.txt,https://www.craighospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:19:45+00:00
+craighospital.org,https://www.craighospital.org/cms-hpt.txt,https://www.craighospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:19:45+00:00
 cranememorial.org,https://www.cranememorial.org/cms-hpt.txt,https://www.cranememorial.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,338,,timed out,,1,,True,2026-11-15T03:27:30+00:00
 crawfordmh.org,https://www.crawfordmh.org/cms-hpt.txt,https://www.crawfordmh.org/cms-hpt.txt,200.0,text/plain,288,,timed out,,1,,True,2026-11-15T03:27:30+00:00
 creekhealth.org,https://www.creekhealth.org/cms-hpt.txt,https://www.creekhealth.org/cms-hpt.txt,200.0,text/plain,328,,timed out,,1,,True,2026-11-15T03:27:29+00:00
@@ -760,7 +760,7 @@ crmc.health,https://crmc.health/cms-hpt.txt,https://crmc.health/cms-hpt.txt,200.
 crmccares.com,https://crmccares.com/cms-hpt.txt,https://crmccares.com/cms-hpt.txt,200.0,text/plain,269,,,live,1,,True,2026-11-15T03:19:22+00:00
 crmchealth.org,https://crmchealth.org/cms-hpt.txt,https://crmchealth.org/cms-hpt.txt,200.0,text/plain,272,,,live,1,,True,2026-11-15T03:19:33+00:00
 crmcmed.org,https://crmcmed.org/cms-hpt.txt,https://crmcmed.org/cms-hpt.txt,200.0,text/plain,325,,,live,1,,True,2026-11-15T03:19:17+00:00
-crosbytonclinichospital.com,https://www.crosbytonclinichospital.com/cms-hpt.txt,https://www.crosbytonclinichospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:19:47+00:00
+crosbytonclinichospital.com,https://www.crosbytonclinichospital.com/cms-hpt.txt,https://www.crosbytonclinichospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:19:47+00:00
 crosscreekhospital.com,https://www.crosscreekhospital.com/cms-hpt.txt,https://www.crosscreekhospital.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,395,,refused automated access (HTTP 403),,1,,True,2026-11-15T03:19:47+00:00
 crossingrivers.org,https://crossingrivers.org/cms-hpt.txt,https://www.crossingrivers.org/cms-hpt.txt,200.0,text/plain,327,,,live,1,,True,2026-11-15T03:19:47+00:00
 crouse.org,https://crouse.org/cms-hpt.txt,https://www.crouse.org/wp-content/uploads/2026/05/cms-hpt.txt?cb=v2,200.0,text/plain; charset=UTF-8,606,,,live,2,,True,2026-11-15T03:19:47+00:00
@@ -768,7 +768,7 @@ crystalclinic.com,https://www.crystalclinic.com/cms-hpt.txt,https://www.crystalc
 ct.gov,https://www.ct.gov/cms-hpt.txt,https://www.ct.gov/cms-hpt.txt,200.0,,239,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:17:55+00:00
 cubamemorialhospital.com,https://cubamemorialhospital.com/cms-hpt.txt,https://cubamemorialhospital.com/cms-hpt.txt,200.0,text/plain,368,,,live,1,,True,2026-11-15T03:19:47+00:00
 cueroregionalhospital.org,https://cueroregionalhospital.org/cms-hpt.txt,https://res.cloudinary.com/dpmykpsih/raw/upload/cuero-regional-site-328/media/9f98eacec7b044bb9f64a3f9dfb8a87b/cms-hpt.txt,200.0,text/plain,293,,,live,1,,True,2026-11-15T03:19:48+00:00
-culbersonhospital.org,https://www.culbersonhospital.org/cms-hpt.txt,https://www.culbersonhospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:19:48+00:00
+culbersonhospital.org,https://www.culbersonhospital.org/cms-hpt.txt,https://www.culbersonhospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:19:48+00:00
 cullmanregional.com,https://cullmanregional.com/cms-hpt.txt,https://cullmanregional.com/cms-hpt.txt,200.0,text/plain,292,,,live,1,,True,2026-11-15T03:19:47+00:00
 cumberlandhallhospital.com,https://cumberlandhallhospital.com/cms-hpt.txt,https://cumberlandhallhospital.com/wp-content/uploads/2024/12/cms-hpt.txt,200.0,text/plain; charset=UTF-8,306,,,live,1,,True,2026-11-15T03:19:48+00:00
 cumberlandhealthcare.com,https://cumberlandhealthcare.com/cms-hpt.txt,https://cumberlandhealthcare.com/cms-hpt.txt,200.0,text/plain,337,,,live,1,,True,2026-11-15T03:19:48+00:00
@@ -873,11 +873,11 @@ doctorscenterhospital.com,https://doctorscenterhospital.com/cms-hpt.txt,https://
 doctorshosplaredo.com,https://doctorshosplaredo.com/cms-hpt.txt,https://doctorshosplaredo.com/wp-content/uploads/2025/07/cms-hpt.txt,200.0,text/plain; charset=UTF-8,1738,,,live,5,,True,2026-11-15T03:20:04+00:00
 doctorsmanteca.com,https://www.doctorsmanteca.com/cms-hpt.txt,https://www.doctorsmanteca.com/cms-hpt.txt,403.0,text/html; charset=UTF-8,5691,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:20:05+00:00
 doctorsmemorial.com,https://doctorsmemorial.com/cms-hpt.txt,https://doctorsmemorial.com/cms-hpt.txt,200.0,text/plain,350,,,live,1,,True,2026-11-15T03:20:06+00:00
-doctorsmemorial.org,https://www.doctorsmemorial.org/cms-hpt.txt,https://www.doctorsmemorial.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:20:05+00:00
+doctorsmemorial.org,https://www.doctorsmemorial.org/cms-hpt.txt,https://www.doctorsmemorial.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:20:05+00:00
 dodgecountyhospital.com,https://dodgecountyhospital.com/cms-hpt.txt,https://www.dodgecountyhospital.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,309,,,live,1,,True,2026-11-15T03:20:11+00:00
 dollychildrens.org,https://www.dollychildrens.org/cms-hpt.txt,https://www.dollychildrens.org/cms-hpt.txt,403.0,text/html,393,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:20:17+00:00
-dominionhospital.com,https://www.dominionhospital.com/cms-hpt.txt,https://www.dominionhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:20:08+00:00
-donalsonvillehospital.org,https://www.donalsonvillehospital.org/cms-hpt.txt,https://www.donalsonvillehospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:20:08+00:00
+dominionhospital.com,https://www.dominionhospital.com/cms-hpt.txt,https://www.dominionhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:20:08+00:00
+donalsonvillehospital.org,https://www.donalsonvillehospital.org/cms-hpt.txt,https://www.donalsonvillehospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:20:08+00:00
 dorminymedical.org,https://dorminymedical.org/cms-hpt.txt,https://dorminymedical.org/cms-hpt.txt,200.0,text/plain; charset=utf-8,310,,,live,1,,True,2026-11-15T03:20:08+00:00
 dosher.org,https://www.dosher.org/cms-hpt.txt,https://www.dosher.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,324,,,live,1,,True,2026-11-15T03:24:34+00:00
 doverbehavioral.com,https://doverbehavioral.com/cms-hpt.txt,https://doverbehavioral.com/wp-content/uploads/2026/07/cms-hpt.txt,200.0,text/plain; charset=UTF-8,295,,,live,1,,True,2026-11-15T03:20:11+00:00
@@ -943,7 +943,7 @@ elcaminohealth.org,https://elcaminohealth.org/cms-hpt.txt,https://www.elcaminohe
 elcaminohospital.org,https://www.elcaminohospital.org/cms-hpt.txt,https://www.elcaminohealth.org/,200.0,text/html; charset=utf-8,163411,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:20:24+00:00
 elch.org,https://elch.org/cms-hpt.txt,https://elch.org/cms-hpt.txt,200.0,text/plain,298,,,live,1,,True,2026-11-15T03:20:16+00:00
 eldoradospringsbh.com,https://eldoradospringsbh.com/cms-hpt.txt,https://www.eldoradospringsbh.com/cms-hpt.txt,200.0,text/plain,327,,,live,1,,True,2026-11-15T03:20:24+00:00
-electrahospital.com,https://www.electrahospital.com/cms-hpt.txt,https://www.electrahospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:20:25+00:00
+electrahospital.com,https://www.electrahospital.com/cms-hpt.txt,https://www.electrahospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:20:25+00:00
 elitekingwood.com,https://elitekingwood.com/cms-hpt.txt,https://elitekingwood.com/cms-hpt.txt,200.0,text/plain,305,,,live,1,,True,2026-11-15T03:20:25+00:00
 elitelv.com,https://elitelv.com/cms-hpt.txt,https://elitelv.com/wp-content/uploads/2024/03/cms-hpt.txt,200.0,text/plain; charset=UTF-8,322,,,live,1,,True,2026-11-15T03:20:26+00:00
 elkviewhospital.com,https://elkviewhospital.com/cms-hpt.txt,https://elkviewhospital.com/cms-hpt.txt,200.0,text/plain,282,,,live,1,,True,2026-11-15T03:20:26+00:00
@@ -961,7 +961,7 @@ emeraldcoastbehavioral.com,https://emeraldcoastbehavioral.com/cms-hpt.txt,https:
 emergencyhospitals.care,https://www.emergencyhospitals.care/cms-hpt.txt,https://www.emergencyhospitals.care/cms-hpt.txt,200.0,text/html,114,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:19:15+00:00
 emersonhealth.org,https://emersonhealth.org/cms-hpt.txt,https://emersonhealth.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,331,,,live,1,,True,2026-11-15T03:20:33+00:00
 emersonhospital.org,https://emersonhospital.org/cms-hpt.txt,https://emersonhealth.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,331,,,live,1,,True,2026-11-15T03:20:33+00:00
-emhcare.net,https://www.emhcare.net/cms-hpt.txt,https://www.emhcare.net/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:20:25+00:00
+emhcare.net,https://www.emhcare.net/cms-hpt.txt,https://www.emhcare.net/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:20:25+00:00
 emhealth.org,https://emhealth.org/cms-hpt.txt,https://emhealth.org/cms-hpt.txt,200.0,text/plain; charset=utf8,889,,,live,3,,True,2026-11-15T03:20:43+00:00
 emhia.com,https://www.emhia.com/cms-hpt.txt,https://www.emhia.com/cms-hpt.txt,404.0,text/html;charset=utf-8,9714,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:21:57+00:00
 emoryhealthcare.org,https://emoryhealthcare.org/cms-hpt.txt,https://www.emoryhealthcare.org/cms-hpt.txt,200.0,text/plain,3934,,,live,10,,True,2026-11-15T03:18:31+00:00
@@ -1020,8 +1020,8 @@ faulktonmedical.org,https://faulktonmedical.org/cms-hpt.txt,https://faulktonmedi
 fauquierhealth.org,https://fauquierhealth.org/cms-hpt.txt,https://www.fauquierhealth.org/cms-hpt.txt,200.0,text/plain,310,,,live,1,,True,2026-11-15T03:20:50+00:00
 fbh.com,https://fbh.com/cms-hpt.txt,https://fbh.com/wp-content/uploads/2024/10/cms-hpt.txt,200.0,text/plain; charset=UTF-8,288,,,live,1,,True,2026-11-15T03:20:57+00:00
 fchtexas.com,https://fchtexas.com/cms-hpt.txt,https://fchtexas.com/cms-hpt.txt,200.0,text/plain,261,,,live,1,,True,2026-11-15T03:20:48+00:00
-fcmc.org,https://www.fcmc.org/cms-hpt.txt,https://www.fcmc.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:20:59+00:00
-fcmc.us.com,https://www.fcmc.us.com/cms-hpt.txt,https://www.fcmc.us.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:20:54+00:00
+fcmc.org,https://www.fcmc.org/cms-hpt.txt,https://www.fcmc.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:20:59+00:00
+fcmc.us.com,https://www.fcmc.us.com/cms-hpt.txt,https://www.fcmc.us.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:20:54+00:00
 fcmcpa.org,https://fcmcpa.org/cms-hpt.txt,https://www.fcmcpa.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,281,,,live,1,,True,2026-11-15T03:21:19+00:00
 fcmh.com,https://fcmh.com/cms-hpt.txt,https://95328a53-3df1-43c8-8175-d936ad74d000.usrfiles.com/ugd/95328a_6ff2b45766b0471fbf084ceda3e364ff.txt,200.0,text/plain,362,,,live,1,,True,2026-11-15T03:21:00+00:00
 fcmh.net,https://www.fcmh.net/cms-hpt.txt,https://cdn.prod.website-files.com/5ba3be6565e1d0eaad4c92a6/671bbd9124998a650a8c0077_cms-hpt.txt,200.0,text/plain,286,,timed out,,1,,True,2026-11-15T03:28:44+00:00
@@ -1090,7 +1090,7 @@ ft-data.org,https://www.ft-data.org/cms-hpt.txt,https://ft-data.org/cms-hpt.txt,
 ftlauderdalebehavioral.com,https://ftlauderdalebehavioral.com/cms-hpt.txt,https://ftlauderdalebehavioral.com/wp-content/uploads/2024/10/cms-hpt.txt,200.0,text/plain; charset=UTF-8,320,,,live,1,,True,2026-11-15T03:20:58+00:00
 ftloudoun.com,https://ftloudoun.com/cms-hpt.txt,https://ftloudoun.com/cms-hpt.txt,200.0,text/plain,3081,,,live,10,,True,2026-11-15T03:20:56+00:00
 fullerhospital.com,https://fullerhospital.com/cms-hpt.txt,https://fullerhospital.com/wp-content/uploads/2026/05/cms-hpt.txt,200.0,text/plain; charset=UTF-8,280,,,live,1,,True,2026-11-15T03:17:57+00:00
-fultoncountyhealthcenter.org,https://www.fultoncountyhealthcenter.org/cms-hpt.txt,https://www.fultoncountyhealthcenter.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:21:07+00:00
+fultoncountyhealthcenter.org,https://www.fultoncountyhealthcenter.org/cms-hpt.txt,https://www.fultoncountyhealthcenter.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:21:07+00:00
 fultoncountyhospital.org,https://fultoncountyhospital.org/cms-hpt.txt,https://fultoncountyhospital.org/cms-hpt.txt,200.0,text/plain; charset=utf-8,271,,,live,1,,True,2026-11-15T03:18:06+00:00
 fundltcfacility.com,https://www.fundltcfacility.com/cms-hpt.txt,https://www.fundltcfacility.com/cms-hpt.txt,404.0,text/html; charset=UTF-8,68814,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:23:42+00:00
 fvfiles.com,https://www.fvfiles.com/cms-hpt.txt,https://www.fvfiles.com/cms-hpt.txt,200.0,text/html; charset=utf-8,2044,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:20:49+00:00
@@ -1111,7 +1111,7 @@ gbregional.com,https://gbregional.com/cms-hpt.txt,https://www.kansashealthsystem
 gbrh.ernesthealth.com,https://gbrh.ernesthealth.com/cms-hpt.txt,https://gbrh.ernesthealth.com/cms-hpt.txt,200.0,text/plain,307,,,live,1,,True,2026-11-15T03:21:36+00:00
 gcdmc.org,https://gcdmc.org/cms-hpt.txt,https://gcdmc.org/cms-hpt.txt,200.0,text/plain,309,,,live,1,,True,2026-11-15T03:21:40+00:00
 gch.org,https://gch.org/cms-hpt.txt,https://gch.org/cms-hpt.txt,200.0,text/plain,266,,,live,1,,True,2026-11-15T03:21:10+00:00
-gchealth.org,https://www.gchealth.org/cms-hpt.txt,https://www.gchealth.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:21:10+00:00
+gchealth.org,https://www.gchealth.org/cms-hpt.txt,https://www.gchealth.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:21:10+00:00
 gcheutaw.com,https://www.gcheutaw.com/cms-hpt.txt,https://gcheutaw.com/cms-hpt.txt,404.0,text/html;charset=utf-8,126568,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:21:37+00:00
 gchks.org,https://www.gchks.org/cms-hpt.txt,https://www.gchks.org/cms-hpt.txt,,,0,"SSLError: HTTPSConnectionPool(host='www.gchks.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (",TLS certificate error,,0,,False,2026-11-15T03:35:12+00:00
 gchnm.org,https://gchnm.org/cms-hpt.txt,https://static1.squarespace.com/static/5a1c9123be42d6a9486dd861/t/6a4292dbc1c1cf4979329408/1782747867716/cms-hpt.txt,200.0,text/plain,348,,,live,1,,True,2026-11-15T03:21:41+00:00
@@ -1123,7 +1123,7 @@ genesisbh.com,https://genesisbh.com/cms-hpt.txt,https://b56b0c7d-8762-4d18-b9ca-
 genesishcs.org,https://genesishcs.org/cms-hpt.txt,https://www.genesishcs.org/cms-hpt.txt,200.0,text/plain,310,,,live,1,,True,2026-11-15T03:21:21+00:00
 genesishealth.com,https://genesishealth.com/cms-hpt.txt,https://www.mercyone.org/sites/default/files/cms-hpt.txt,200.0,text/plain,6324,,,live,18,,True,2026-11-15T03:21:21+00:00
 genoamedical.org,https://genoamedical.org/cms-hpt.txt,https://www.genoamedical.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,332,,,live,1,,True,2026-11-15T03:21:22+00:00
-georgeregional.com,https://www.georgeregional.com/cms-hpt.txt,https://www.georgeregional.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:21:22+00:00
+georgeregional.com,https://www.georgeregional.com/cms-hpt.txt,https://www.georgeregional.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:21:22+00:00
 georgetownbehavioral.com,https://georgetownbehavioral.com/cms-hpt.txt,https://georgetownbehavioral.com/cms-hpt.txt,200.0,text/plain,3167,,,live,10,,True,2026-11-15T03:21:22+00:00
 georgetowncommunityhospital.com,https://www.georgetowncommunityhospital.com/cms-hpt.txt,https://www.georgetowncommunityhospital.com/cms-hpt.txt,404.0,,0,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:21:22+00:00
 georgia.gov,https://www.georgia.gov/cms-hpt.txt,https://georgia.gov/cms-hpt.txt,404.0,text/html; charset=UTF-8,188,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:20:17+00:00
@@ -1137,7 +1137,7 @@ girardmedicalcenter.com,https://www.girardmedicalcenter.com/cms-hpt.txt,https://
 glacialridge.org,https://glacialridge.org/cms-hpt.txt,https://glacialridge.org/cms-hpt.txt,200.0,text/plain,674,,,live,1,,True,2026-11-15T03:21:23+00:00
 glencoehealth.org,https://glencoehealth.org/cms-hpt.txt,https://glencoehealth.org/cms-hpt.txt,200.0,text/plain,341,,,live,1,,True,2026-11-15T03:21:23+00:00
 glendorahospital.com,https://glendorahospital.com/cms-hpt.txt,https://glendorahospital.com/cms-hpt.txt,200.0,text/plain,313,,,live,1,,True,2026-11-15T03:21:23+00:00
-glennmed.org,https://www.glennmed.org/cms-hpt.txt,https://www.glennmed.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:21:24+00:00
+glennmed.org,https://www.glennmed.org/cms-hpt.txt,https://www.glennmed.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:21:24+00:00
 glenoakshospital.com,https://glenoakshospital.com/cms-hpt.txt,https://glenoakshospital.com/wp-content/uploads/2024/10/cms-hpt.txt,200.0,text/plain; charset=UTF-8,288,,,live,1,,True,2026-11-15T03:21:25+00:00
 glenrosemedicalcenter.com,https://glenrosemedicalcenter.com/cms-hpt.txt,https://glenrosemedicalcenter.com/wp-content/uploads/2024/12/cms-hpt.txt,200.0,text/plain,319,,,live,1,,True,2026-11-15T03:21:24+00:00
 glensfallshospital.org,https://www.glensfallshospital.org/cms-hpt.txt,https://www.albanymed.org/glensfalls/,200.0,text/html; charset=UTF-8,104241,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:20:29+00:00
@@ -1189,8 +1189,8 @@ greenwichhospital.org,https://www.greenwichhospital.org/cms-hpt.txt,https://www.
 grh.org,https://grh.org/cms-hpt.txt,https://res.cloudinary.com/dpmykpsih/raw/upload/grande-ronde-2024-site-487/media/r/c2c54056abfc458fbae9748c1bb9db93/cms-hpt.txt,200.0,text/plain,283,,,live,1,,True,2026-11-15T03:21:33+00:00
 grhc.org,https://www.grhc.org/cms-hpt.txt,https://grhc.org/cms-hpt.txt,404.0,text/html; charset=UTF-8,69567,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:24:02+00:00
 griffinhealth.org,https://www.griffinhealth.org/cms-hpt.txt,https://www.griffinhealth.org/wp-content/uploads/2024/03/cms-hpt.txt,404.0,text/html; charset=UTF-8,437977,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:21:40+00:00
-grisellmemorialhospital.org,https://www.grisellmemorialhospital.org/cms-hpt.txt,https://www.grisellmemorialhospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:21:39+00:00
-gritman.org,https://www.gritman.org/cms-hpt.txt,https://www.gritman.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:21:39+00:00
+grisellmemorialhospital.org,https://www.grisellmemorialhospital.org/cms-hpt.txt,https://www.grisellmemorialhospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:21:39+00:00
+gritman.org,https://www.gritman.org/cms-hpt.txt,https://www.gritman.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:21:39+00:00
 grmc-wvumedicine.org,https://www.grmc-wvumedicine.org/cms-hpt.txt,https://www.grmc-wvumedicine.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.grmc-wvumedicine.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NewConnectionError(""HTTPSConnection(host='www.grmc-wvumedicine.org', port=443): F",connection failed,,0,,False,2026-11-15T03:27:04+00:00
 grmc.gu,https://www.grmc.gu/cms-hpt.txt,https://www.grmc.gu/cms-hpt.txt,404.0,text/html; charset=UTF-8,78968,,TLS certificate error,,0,,False,2026-11-15T03:22:09+00:00
 grmc.org,https://grmc.org/cms-hpt.txt,https://www.grmc.org/cms-hpt.txt,200.0,text/plain,301,,,live,1,,True,2026-11-15T03:21:23+00:00
@@ -1278,12 +1278,12 @@ hcahoustonhealthcare.com,https://hcahoustonhealthcare.com/cms-hpt.txt,https://ww
 hcamidwest.com,https://hcamidwest.com/cms-hpt.txt,https://www.hcamidwest.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,6333,,,live,11,,True,2026-11-15T03:18:17+00:00
 hcavirginia.com,https://hcavirginia.com/cms-hpt.txt,https://www.hcavirginia.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,12470,,,live,22,,True,2026-11-15T03:19:12+00:00
 hcchospital.com,https://hcchospital.com/cms-hpt.txt,https://4d0f50fd-81d0-4a5a-a891-1bf9fa2c1484.usrfiles.com/ugd/4d0f50_d0007f1f091a49f8be64af06e6360dca.txt,200.0,text/plain,312,,,live,1,,True,2026-11-15T03:22:04+00:00
-hcchospital.org,https://www.hcchospital.org/cms-hpt.txt,https://www.hcchospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:22:07+00:00
+hcchospital.org,https://www.hcchospital.org/cms-hpt.txt,https://www.hcchospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:22:07+00:00
 hcdpbc.org,https://hcdpbc.org/cms-hpt.txt,https://www.hcdpbc.org/cms-hpt.txt,200.0,text/plain,285,,,live,1,,True,2026-11-15T03:26:54+00:00
 hchcares.org,https://hchcares.org/cms-hpt.txt,https://hchcares.org/cms-hpt.txt,200.0,text/plain,292,,,live,1,,True,2026-11-15T03:22:47+00:00
 hchconline.org,https://hchconline.org/cms-hpt.txt,https://static1.squarespace.com/static/6697c656e2a08312a6f16475/t/66ff07ecd0bc4054e6a03178/1727989740983/cms-hpt.txt,200.0,text/plain,304,,,live,1,,True,2026-11-15T03:23:22+00:00
 hchd.net,https://hchd.net/cms-hpt.txt,https://hchd.net/cms-hpt.txt,200.0,text/plain; charset=UTF-8,355,,,live,1,,True,2026-11-15T03:21:57+00:00
-hchdst.org,https://www.hchdst.org/cms-hpt.txt,https://www.hchdst.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:22:29+00:00
+hchdst.org,https://www.hchdst.org/cms-hpt.txt,https://www.hchdst.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:22:29+00:00
 hchin.org,https://hchin.org/cms-hpt.txt,https://www.hchin.org/cms-hpt.txt,200.0,text/plain,316,,,live,1,,True,2026-11-15T03:22:07+00:00
 hcmc.org,https://www.hcmc.org/cms-hpt.txt,https://hennepinhealthcare.org,403.0,text/html; charset=UTF-8,5594,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:22:45+00:00
 hcmhosp.net,https://hcmhosp.net/cms-hpt.txt,https://hcmhosp.net/cms-hpt.txt,200.0,text/plain,878,,,live,3,,True,2026-11-15T03:21:59+00:00
@@ -1381,7 +1381,7 @@ holdenvillehospital.com,https://www.holdenvillehospital.com/cms-hpt.txt,https://
 hollandhospital.org,https://hollandhospital.org/cms-hpt.txt,https://www.hollandhospital.org/cms-hpt.txt,200.0,text/plain,295,,,live,1,,True,2026-11-15T03:23:24+00:00
 hollyhillhospital.com,https://hollyhillhospital.com/cms-hpt.txt,https://hollyhillhospital.com/wp-content/uploads/2024/10/cms-hpt.txt,200.0,text/plain; charset=UTF-8,291,,,live,1,,True,2026-11-15T03:23:25+00:00
 hollywoodpresbyterian.com,https://hollywoodpresbyterian.com/cms-hpt.txt,https://www.hollywoodpresbyterian.com/cms-hpt.txt,200.0,text/plain,330,,,live,1,,True,2026-11-15T03:23:26+00:00
-holtonhospital.com,https://www.holtonhospital.com/cms-hpt.txt,https://www.holtonhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:27+00:00
+holtonhospital.com,https://www.holtonhospital.com/cms-hpt.txt,https://www.holtonhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:27+00:00
 holy-cross.com,https://holy-cross.com/cms-hpt.txt,https://www.holy-cross.com/sites/default/files/cms-hpt.txt,200.0,text/plain,328,,,live,1,,True,2026-11-15T03:23:32+00:00
 holycrosshealth.org,https://holycrosshealth.org/cms-hpt.txt,https://www.holycrosshealth.org/sites/default/files/price-transparency/cms-hpt.txt,200.0,text/plain,734,,,live,2,,True,2026-11-15T03:23:27+00:00
 holycrossmedicalcenter.org,https://holycrossmedicalcenter.org/cms-hpt.txt,https://holycrossmedicalcenter.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,376,,,live,1,,True,2026-11-15T03:23:33+00:00
@@ -1403,21 +1403,21 @@ hornmemorialhospital.org,https://hornmemorialhospital.org/cms-hpt.txt,https://ww
 horshamclinic.com,https://horshamclinic.com/cms-hpt.txt,https://horshamclinic.com/wp-content/uploads/2024/09/cms-hpt.txt,200.0,text/plain; charset=UTF-8,280,,,live,1,,True,2026-11-15T03:23:43+00:00
 hospital.uillinois.edu,https://hospital.uillinois.edu/cms-hpt.txt,https://hospital.uillinois.edu/cms-hpt.txt,200.0,text/plain,404,,,live,1,,True,2026-11-15T03:36:07+00:00
 hospitaldamas.com,https://hospitaldamas.com/cms-hpt.txt,https://hospitaldamas.com/cms-hpt.txt,200.0,text/plain,282,,,live,1,,True,2026-11-15T03:23:42+00:00
-hospitaldelaconcepcion.com,https://www.hospitaldelaconcepcion.com/cms-hpt.txt,https://www.hospitaldelaconcepcion.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:42+00:00
-hospitaldrsusoni.com,https://www.hospitaldrsusoni.com/cms-hpt.txt,https://www.hospitaldrsusoni.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:46+00:00
+hospitaldelaconcepcion.com,https://www.hospitaldelaconcepcion.com/cms-hpt.txt,https://www.hospitaldelaconcepcion.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:42+00:00
+hospitaldrsusoni.com,https://www.hospitaldrsusoni.com/cms-hpt.txt,https://www.hospitaldrsusoni.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:46+00:00
 hospitalforbehavioralmedicine.com,https://hospitalforbehavioralmedicine.com/cms-hpt.txt,https://hospitalforbehavioralmedicine.com/cms-hpt.txt,200.0,text/plain,493,,,live,1,,True,2026-11-15T03:23:44+00:00
 hospitalmenonita.com,https://www.hospitalmenonita.com/cms-hpt.txt,https://www.hospitalmenonita.com/cms-hpt.txt,,,0,"ConnectTimeout: HTTPSConnectionPool(host='www.hospitalmenonita.com', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.hospitalmenonita.com', port=443) a",timed out,,0,,False,2026-11-15T03:34:27+00:00
-hospitalmetrocaborojo.com,https://www.hospitalmetrocaborojo.com/cms-hpt.txt,https://www.hospitalmetrocaborojo.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:46+00:00
-hospitalmetropolitanopr.com,https://www.hospitalmetropolitanopr.com/cms-hpt.txt,https://www.hospitalmetropolitanopr.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:28:58+00:00
-hospitalmetroutuado.com,https://www.hospitalmetroutuado.com/cms-hpt.txt,https://www.hospitalmetroutuado.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:46+00:00
+hospitalmetrocaborojo.com,https://www.hospitalmetrocaborojo.com/cms-hpt.txt,https://www.hospitalmetrocaborojo.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:46+00:00
+hospitalmetropolitanopr.com,https://www.hospitalmetropolitanopr.com/cms-hpt.txt,https://www.hospitalmetropolitanopr.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:28:58+00:00
+hospitalmetroutuado.com,https://www.hospitalmetroutuado.com/cms-hpt.txt,https://www.hospitalmetroutuado.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:46+00:00
 hospitalpanamericano.com,https://hospitalpanamericano.com/cms-hpt.txt,https://hospitalpanamericano.com/wp-content/uploads/2024/09/cms-hpt.txt,200.0,text/plain; charset=UTF-8,610,,,live,2,,True,2026-11-15T03:20:54+00:00
-hospitalpaviaarecibo.com,https://www.hospitalpaviaarecibo.com/cms-hpt.txt,https://www.hospitalpaviaarecibo.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:47+00:00
-hospitalpaviahr.com,https://www.hospitalpaviahr.com/cms-hpt.txt,https://www.hospitalpaviahr.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:47+00:00
-hospitalpaviapr.com,https://www.hospitalpaviapr.com/cms-hpt.txt,https://www.hospitalpaviapr.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:48+00:00
-hospitalpaviayauco.com,https://www.hospitalpaviayauco.com/cms-hpt.txt,https://www.hospitalpaviayauco.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:48+00:00
-hospitalperea.com,https://www.hospitalperea.com/cms-hpt.txt,https://www.hospitalperea.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:48+00:00
+hospitalpaviaarecibo.com,https://www.hospitalpaviaarecibo.com/cms-hpt.txt,https://www.hospitalpaviaarecibo.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:47+00:00
+hospitalpaviahr.com,https://www.hospitalpaviahr.com/cms-hpt.txt,https://www.hospitalpaviahr.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:47+00:00
+hospitalpaviapr.com,https://www.hospitalpaviapr.com/cms-hpt.txt,https://www.hospitalpaviapr.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:48+00:00
+hospitalpaviayauco.com,https://www.hospitalpaviayauco.com/cms-hpt.txt,https://www.hospitalpaviayauco.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:48+00:00
+hospitalperea.com,https://www.hospitalperea.com/cms-hpt.txt,https://www.hospitalperea.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:48+00:00
 hospitalsancristobalpr.com,https://www.hospitalsancristobalpr.com/cms-hpt.txt,https://www.hospitalsancristobalpr.com/cms-hpt.txt,404.0,text/html; charset=utf-8,1398,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:23:46+00:00
-hospitalsanfranciscopr.com,https://www.hospitalsanfranciscopr.com/cms-hpt.txt,https://www.hospitalsanfranciscopr.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:49+00:00
+hospitalsanfranciscopr.com,https://www.hospitalsanfranciscopr.com/cms-hpt.txt,https://www.hospitalsanfranciscopr.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:49+00:00
 hospitalupr.org,https://www.hospitalupr.org/cms-hpt.txt,https://www.hospitalupr.org/cms-hpt.txt,404.0,text/html; charset=UTF-8,3561,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:23:56+00:00
 hotspringshealth.com,https://hotspringshealth.com/cms-hpt.txt,https://hotspringshealth.com/cms-hpt.txt,200.0,text/plain,326,,,live,1,,True,2026-11-15T03:23:53+00:00
 houltonregional.org,https://houltonregional.org/cms-hpt.txt,https://houltonregional.org/cms-hpt.txt,200.0,text/plain,298,,,live,1,,True,2026-11-15T03:23:54+00:00
@@ -1438,7 +1438,7 @@ hudsonregionalhospital.com,https://hudsonregionalhospital.com/cms-hpt.txt,https:
 hugginshospital.org,https://hugginshospital.org/cms-hpt.txt,https://hugginshospital.org/cms-hpt.txt,200.0,text/plain,304,,,live,1,,True,2026-11-15T03:23:59+00:00
 hughchatham.org,https://hughchatham.org/cms-hpt.txt,https://hughchatham.org/cms-hpt.txt,200.0,text/plain,399,,,live,1,,True,2026-11-15T03:23:59+00:00
 hughston.com,https://hughston.com/cms-hpt.txt,https://hughston.com/cms-hpt.txt,200.0,text/plain,338,,,live,1,,True,2026-11-15T03:24:27+00:00
-hugohospital.com,https://www.hugohospital.com/cms-hpt.txt,https://www.hugohospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:27:21+00:00
+hugohospital.com,https://www.hugohospital.com/cms-hpt.txt,https://www.hugohospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:27:21+00:00
 huhealthcare.com,https://www.huhealthcare.com/cms-hpt.txt,https://www.huhealthcare.com/cms-hpt.txt,403.0,text/html,391,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:23:57+00:00
 humboldthospital.org,https://humboldthospital.org/cms-hpt.txt,https://www.humboldthospital.org/cms-hpt.txt,200.0,text/plain,324,,,live,1,,True,2026-11-15T03:24:00+00:00
 hunterdonhealth.org,https://hunterdonhealth.org/cms-hpt.txt,https://www.hunterdonhealth.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,294,,,live,1,,True,2026-11-15T03:24:03+00:00
@@ -1446,13 +1446,13 @@ hunterdonhealthcare.org,https://www.hunterdonhealthcare.org/cms-hpt.txt,https://
 huntingtonhealth.org,https://www.huntingtonhealth.org/cms-hpt.txt,https://www.huntingtonhealth.org/cms-hpt.txt/,404.0,text/html; charset=UTF-8,203595,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:24:04+00:00
 huntregional.org,https://huntregional.org/cms-hpt.txt,https://huntregional.org/cms-hpt.txt,200.0,text/plain,287,,,live,1,,True,2026-11-15T03:24:02+00:00
 huntsvillehospital.org,https://huntsvillehospital.org/cms-hpt.txt,http://www.huntsvillehospital.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,289,,,live,1,,True,2026-11-15T03:17:59+00:00
-huntsvillememorial.com,https://www.huntsvillememorial.com/cms-hpt.txt,https://www.huntsvillememorial.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:24:04+00:00
+huntsvillememorial.com,https://www.huntsvillememorial.com/cms-hpt.txt,https://www.huntsvillememorial.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:24:04+00:00
 hurleymc.com,https://hurleymc.com/cms-hpt.txt,https://www.hurleymc.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,947,,,live,3,,True,2026-11-15T03:24:03+00:00
 huronregional.org,https://huronregional.org/cms-hpt.txt,https://huronregional.org/cms-hpt.txt,200.0,text/plain,285,,,live,1,,True,2026-11-15T03:24:04+00:00
 hutchregional.com,https://www.hutchregional.com/cms-hpt.txt,https://www.hutchregional.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,385,,timed out,,1,,True,2026-11-15T03:38:15+00:00
 hvch.org,https://hvch.org/cms-hpt.txt,https://hvch.org/cms-hpt.txt,200.0,text/plain,275,,,live,1,,True,2026-11-15T03:23:21+00:00
 iberiamedicalcenter.com,https://iberiamedicalcenter.com/cms-hpt.txt,https://3d86954a-78cb-4018-bdb5-88df72e688f6.usrfiles.com/ugd/3d8695_286b3eb5cf354998877f6aa530450875.txt,200.0,text/plain,316,,,live,1,,True,2026-11-15T03:17:55+00:00
-icmedcenter.org,https://www.icmedcenter.org/cms-hpt.txt,https://www.icmedcenter.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:24:13+00:00
+icmedcenter.org,https://www.icmedcenter.org/cms-hpt.txt,https://www.icmedcenter.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:24:13+00:00
 idaho.gov,https://www.idaho.gov/cms-hpt.txt,https://idaho.gov/cms-hpt.txt,404.0,text/html; charset=UTF-8,161277,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:34:45+00:00
 idahofallscommunityhospital.com,https://idahofallscommunityhospital.com/cms-hpt.txt,https://www.idahofallscommunityhospital.com/cms-hpt.txt,200.0,text/plain,342,,,live,1,,True,2026-11-15T03:24:04+00:00
 igh-hospital.com,https://igh-hospital.com/cms-hpt.txt,https://www.igh-hospital.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,351,,,live,1,,True,2026-11-15T03:24:12+00:00
@@ -1479,7 +1479,7 @@ inspirehospital.com,https://inspirehospital.com/cms-hpt.txt,https://inspirehospi
 integriscommunityhospital.com,https://integriscommunityhospital.com/cms-hpt.txt,https://integriscommunityhospital.com/cms-hpt.txt,200.0,text/plain,1215,,,live,4,,True,2026-11-15T03:24:10+00:00
 integrishealth.org,https://www.integrishealth.org/cms-hpt.txt,https://www.integrishealth.org/cms-hpt.txt,403.0,text/html; charset=UTF-8,5648,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:24:10+00:00
 integrisok.com,https://www.integrisok.com/cms-hpt.txt,https://www.integrisok.com/cms-hpt.txt,403.0,text/html; charset=UTF-8,5623,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:24:10+00:00
-intensivespecialty.com,https://www.intensivespecialty.com/cms-hpt.txt,https://www.intensivespecialty.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:24:11+00:00
+intensivespecialty.com,https://www.intensivespecialty.com/cms-hpt.txt,https://www.intensivespecialty.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:24:11+00:00
 intermountainhealthcare.org,https://intermountainhealthcare.org/cms-hpt.txt,https://www.intermountainhealth.org/sc10media/files/intermountain-health/locations/hospital-prices/price-transparency.txt,200.0,text/plain,13286,,,live,33,,True,2026-11-15T03:17:56+00:00
 intermountainhospital.com,https://intermountainhospital.com/cms-hpt.txt,https://intermountainhospital.com/wp-content/uploads/2026/01/cms-hpt.txt,200.0,text/plain; charset=UTF-8,301,,,live,1,,True,2026-11-15T03:24:11+00:00
 iowa.gov,https://www.iowa.gov/cms-hpt.txt,https://www.iowa.gov/cms-hpt.txt,404.0,text/html; charset=utf-8,189,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:28:47+00:00
@@ -1544,8 +1544,8 @@ kaleidahealth.org,https://www.kaleidahealth.org/cms-hpt.txt,https://www.kaleidah
 kanecommunityhospital.com,https://www.kanecommunityhospital.com/cms-hpt.txt,https://www.kanecommunityhospital.com/cms-hpt.txt,,,0,"SSLError: HTTPSConnectionPool(host='www.kanecommunityhospital.com', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certi",TLS certificate error,,0,,False,2026-11-15T03:37:02+00:00
 kansas.surgery,https://kansas.surgery/cms-hpt.txt,https://irp.cdn-website.com/fa377abf/files/uploaded/cms-hpt202504.txt,200.0,text/plain,300,,,live,1,,True,2026-11-15T03:26:10+00:00
 kansashealthsystem.com,https://kansashealthsystem.com/cms-hpt.txt,https://www.kansashealthsystem.com/cms-hpt.txt,200.0,text/plain,1717,,,live,4,,True,2026-11-15T03:36:05+00:00
-kansasheart.com,https://www.kansasheart.com/cms-hpt.txt,https://www.kansasheart.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:26:08+00:00
-katedishmanrehab.com,https://www.katedishmanrehab.com/cms-hpt.txt,https://www.katedishmanrehab.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:26:12+00:00
+kansasheart.com,https://www.kansasheart.com/cms-hpt.txt,https://www.kansasheart.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:26:08+00:00
+katedishmanrehab.com,https://www.katedishmanrehab.com/cms-hpt.txt,https://www.katedishmanrehab.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:26:12+00:00
 kaweahdelta.org,https://www.kaweahdelta.org/cms-hpt.txt,https://www.kaweahdelta.org/cms-hpt.txt,,,0,"SSLError: HTTPSConnectionPool(host='www.kaweahdelta.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake fai",TLS certificate error,,0,,False,2026-11-15T03:26:39+00:00
 kaweahhealth.org,https://kaweahhealth.org/cms-hpt.txt,https://www.kaweahhealth.org/sites/default/files/cms-hpt.txt,200.0,text/plain,1051,,,live,3,,True,2026-11-15T03:26:14+00:00
 kcchsd.org,https://kcchsd.org/cms-hpt.txt,https://www.kcchsd.org/cms-hpt.txt,200.0,text/plain,308,,,live,1,,True,2026-11-15T03:26:39+00:00
@@ -1582,7 +1582,7 @@ kh.org,https://kh.org/cms-hpt.txt,https://www.kh.org/cms-hpt.txt,200.0,text/plai
 khtampa.com,https://www.khtampa.com/cms-hpt.txt,https://www.khtampa.com/cms-hpt.txt,404.0,,0,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:26:33+00:00
 kidspeace.org,https://kidspeace.org/cms-hpt.txt,https://www.kidspeace.org/cms-hpt.txt,200.0,text/plain,312,,,live,1,,True,2026-11-15T03:26:32+00:00
 kimballhealth.org,https://kimballhealth.org/cms-hpt.txt,https://kimballhealth.org/cms-hpt.txt,200.0,text/plain,308,,,live,1,,True,2026-11-15T03:26:32+00:00
-kimblehospital.org,https://www.kimblehospital.org/cms-hpt.txt,https://www.kimblehospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:26:33+00:00
+kimblehospital.org,https://www.kimblehospital.org/cms-hpt.txt,https://www.kimblehospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:26:33+00:00
 kindredhealthcare.com,https://www.kindredhealthcare.com/cms-hpt.txt,https://www.kindredhealthcare.com/cms-hpt.txt,404.0,,0,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:26:34+00:00
 kindredhospitals.com,https://kindredhospitals.com/cms-hpt.txt,https://www.kindredhospitals.com/cms-hpt.txt,200.0,text/plain; charset=ISO-8859-1,17552,,,live,55,,True,2026-11-15T03:26:33+00:00
 kingmanhc.com,https://kingmanhc.com/cms-hpt.txt,https://kingmanhc.com/cms-hpt.txt,200.0,text/plain,297,,,live,1,,True,2026-11-15T03:26:34+00:00
@@ -1623,7 +1623,7 @@ lafayettesurgical.com,https://lafayettesurgical.com/cms-hpt.txt,https://lafayett
 lagunahonda.sf.gov,https://www.lagunahonda.sf.gov/cms-hpt.txt,https://www.lagunahonda.sf.gov/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.lagunahonda.sf.gov', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.lagunahonda.sf.gov', port=443): Fail",website address does not resolve,,0,,False,2026-11-15T03:27:04+00:00
 lahey.org,https://lahey.org/cms-hpt.txt,https://lahey.org/cms-hpt.txt,200.0,text/plain; charset=utf-8,708,,,live,2,,True,2026-11-15T03:26:49+00:00
 lajhealth.org,https://lajhealth.org/cms-hpt.txt,https://www.lajhealth.org/cms-hpt.txt,200.0,text/plain; charset=utf-8,386,,,live,1,,True,2026-11-15T03:26:04+00:00
-lakebutlerhospital.com,https://www.lakebutlerhospital.com/cms-hpt.txt,https://www.lakebutlerhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:26:50+00:00
+lakebutlerhospital.com,https://www.lakebutlerhospital.com/cms-hpt.txt,https://www.lakebutlerhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:26:50+00:00
 lakechelanhealth.org,https://lakechelanhealth.org/cms-hpt.txt,https://lakechelanhealth.org/cms-hpt.txt,200.0,text/plain,411,,,live,3,,True,2026-11-15T03:26:51+00:00
 lakecumberlandhospital.com,https://lakecumberlandhospital.com/cms-hpt.txt,https://www.lakecumberlandhospital.com/cms-hpt.txt,200.0,text/plain,366,,,live,1,,True,2026-11-15T03:26:51+00:00
 lakegranburymedicalcenter.com,https://www.lakegranburymedicalcenter.com/cms-hpt.txt,https://www.lakegranburymedicalcenter.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,371,,,live,1,,True,2026-11-15T03:26:52+00:00
@@ -1635,7 +1635,7 @@ lakeregional.com,https://lakeregional.com/cms-hpt.txt,https://res.cloudinary.com
 lakeside-wh.com,https://www.lakeside-wh.com/cms-hpt.txt,https://www.lakeside-wh.com/cms-hpt.txt,403.0,text/html; charset=UTF-8,5624,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:26:54+00:00
 lakesidebhs.com,https://lakesidebhs.com/cms-hpt.txt,https://lakesidebhs.com/wp-content/uploads/2024/10/cms-hpt.txt,200.0,text/plain; charset=UTF-8,297,,,live,1,,True,2026-11-15T03:26:53+00:00
 lakesidemedical.org,https://www.lakesidemedical.org/cms-hpt.txt,https://www.lakesidemedical.org/cms-hpt.txt,,,0,"SSLError: HTTPSConnectionPool(host='www.lakesidemedical.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by SSLError(SSLCertVerificationError(1, ""[SSL: CERTIFICATE_VERIFY_FAILED] certificate",TLS certificate error,,0,,False,2026-11-15T03:27:44+00:00
-laketaylor.org,https://www.laketaylor.org/cms-hpt.txt,https://www.laketaylor.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:26:52+00:00
+laketaylor.org,https://www.laketaylor.org/cms-hpt.txt,https://www.laketaylor.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:26:52+00:00
 lakeviewhealth.org,https://lakeviewhealth.org/cms-hpt.txt,https://www.healthpartners.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,2980,,,live,8,,True,2026-11-15T03:26:54+00:00
 lakeviewsystem.com,https://lakeviewsystem.com/cms-hpt.txt,https://www.lakeviewsystem.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,246,,,live,1,,True,2026-11-15T03:26:56+00:00
 lakewoodhealthcenter.org,https://www.lakewoodhealthcenter.org/cms-hpt.txt,https://www.lakewoodhealthcenter.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.lakewoodhealthcenter.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.lakewoodhealthcenter.org', por",website address does not resolve,,0,,False,2026-11-15T03:27:23+00:00
@@ -1678,7 +1678,7 @@ lecomhealth.com,https://lecomhealth.com/cms-hpt.txt,https://lecomhealth.com/cms-
 lecontemedicalcenter.com,https://lecontemedicalcenter.com/cms-hpt.txt,https://lecontemedicalcenter.com/cms-hpt.txt,200.0,text/plain,3081,,,live,10,,True,2026-11-15T03:27:12+00:00
 leehealth.org,https://leehealth.org/cms-hpt.txt,https://www.leehealth.org/cms-hpt.txt,200.0,text/plain,1670,,,live,5,,True,2026-11-15T03:18:35+00:00
 leememorial.org,https://www.leememorial.org/cms-hpt.txt,https://www.leehealth.org,200.0,text/html; charset=utf-8,56785,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:27:13+00:00
-leesburgregional.org,https://www.leesburgregional.org/cms-hpt.txt,https://www.leesburgregional.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:36:02+00:00
+leesburgregional.org,https://www.leesburgregional.org/cms-hpt.txt,https://www.leesburgregional.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:36:02+00:00
 leessummitmedicalcenter.com,https://www.leessummitmedicalcenter.com/cms-hpt.txt,https://www.hcamidwest.com/locations/lees-summit-medical-center,200.0,text/html; charset=utf-8,261507,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:27:15+00:00
 legacyhealth.org,https://legacyhealth.org/cms-hpt.txt,https://www.legacyhealth.org/cms-hpt.txt,200.0,text/plain,3714,,,live,10,,True,2026-11-15T03:27:15+00:00
 legenthealth.com,https://legenthealth.com/cms-hpt.txt,https://cdn.prod.website-files.com/614a999fd87898600ee2bc39/679e924e7dc68343a1b102d8_a526a5804c68045151719dd254b06630_cms-hpt.txt,200.0,text/plain,1095,,,live,4,,True,2026-11-15T03:27:16+00:00
@@ -1741,7 +1741,7 @@ loringhospital.org,https://www.loringhospital.org/cms-hpt.txt,https://www.loring
 losalamosmedicalcenter.com,https://losalamosmedicalcenter.com/cms-hpt.txt,https://www.losalamosmedicalcenter.com/cms-hpt.txt,200.0,text/plain,352,,,live,1,,True,2026-11-15T03:27:31+00:00
 losgh.org,https://losgh.org/cms-hpt.txt,https://losgh.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,303,,,live,1,,True,2026-11-15T03:26:46+00:00
 losrobleshospital.com,https://losrobleshospital.com/cms-hpt.txt,https://www.losrobleshospital.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,1231,,,live,2,,True,2026-11-15T03:27:32+00:00
-lostriversmedical.com,https://www.lostriversmedical.com/cms-hpt.txt,https://www.lostriversmedical.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:27:32+00:00
+lostriversmedical.com,https://www.lostriversmedical.com/cms-hpt.txt,https://www.lostriversmedical.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:27:32+00:00
 louisiana.gov,https://www.louisiana.gov/cms-hpt.txt,https://www.louisiana.gov/cms-hpt.txt,404.0,text/html,1245,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:18:56+00:00
 lourdesnet.org,https://www.lourdesnet.org/cms-hpt.txt,https://www.lourdesnet.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.lourdesnet.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.lourdesnet.org', port=443): Failed to re",website address does not resolve,,0,,False,2026-11-15T03:38:15+00:00
 lourdesrmc.com,https://www.lourdesrmc.com/cms-hpt.txt,https://www.fmolhs.org/locations/acadiana,200.0,text/html; charset=utf-8,238815,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:31:01+00:00
@@ -1779,7 +1779,7 @@ madisonparishhospital.com,https://madisonparishhospital.com/cms-hpt.txt,https://
 madisonregionalhealth.org,https://madisonregionalhealth.org/cms-hpt.txt,https://madisonregionalhealth.org/cms-hpt.txt,200.0,text/plain,343,,,live,1,,True,2026-11-15T03:27:42+00:00
 madisonville.continuecare.org,https://www.madisonville.continuecare.org/cms-hpt.txt,https://www.madisonville.continuecare.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.madisonville.continuecare.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.madisonville.continuecare",website address does not resolve,,0,,False,2026-11-15T03:19:42+00:00
 madonna.org,https://www.madonna.org/cms-hpt.txt,https://www.madonna.org/cms-hpt.txt,403.0,text/html,146,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:27:43+00:00
-madriverhospital.com,https://www.madriverhospital.com/cms-hpt.txt,https://www.madriverhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:27:39+00:00
+madriverhospital.com,https://www.madriverhospital.com/cms-hpt.txt,https://www.madriverhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:27:39+00:00
 magnoliarmc.org,https://www.magnoliarmc.org/cms-hpt.txt,https://www.baptist-health.org/medical-centers/magnolia,200.0,text/html; charset=utf-8,173720,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:27:47+00:00
 magruderhospital.com,https://www.magruderhospital.com/cms-hpt.txt,https://www.magruderhospital.com/cms-hpt.txt,403.0,text/html,397,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:27:44+00:00
 mahaskahealth.org,https://mahaskahealth.org/cms-hpt.txt,https://mahaskahealth.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,303,,,live,1,,True,2026-11-15T03:27:43+00:00
@@ -1869,7 +1869,7 @@ mdh.org,https://mdh.org/cms-hpt.txt,https://www.mdh.org/cms-hpt.txt,200.0,text/p
 mdihospital.org,https://mdihospital.org/cms-hpt.txt,https://www.mdihospital.org/cms-hpt.txt,200.0,text/plain,318,,,live,1,,True,2026-11-15T03:29:24+00:00
 mdmercy.com,https://mdmercy.com/cms-hpt.txt,https://mdmercy.com/cms-hpt.txt,200.0,text/plain,365,,,live,1,,True,2026-11-15T03:28:51+00:00
 mdsave.com,https://www.mdsave.com/cms-hpt.txt,https://www.mdsave.com/cms-hpt.txt,,,0,"RetryError: HTTPSConnectionPool(host='www.mdsave.com', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ResponseError('too many 500 error responses'))",connection failed,,0,,False,2026-11-15T03:28:12+00:00
-meadowbrookrh.com,https://www.meadowbrookrh.com/cms-hpt.txt,https://www.meadowbrookrh.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:28:18+00:00
+meadowbrookrh.com,https://www.meadowbrookrh.com/cms-hpt.txt,https://www.meadowbrookrh.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:28:18+00:00
 meadowviewregional.com,https://meadowviewregional.com/cms-hpt.txt,https://www.meadowviewregional.com/cms-hpt.txt,200.0,text/plain,344,,,live,1,,True,2026-11-15T03:28:18+00:00
 meadowwoodhospital.com,https://www.meadowwoodhospital.com/cms-hpt.txt,https://www.meadowwoodhospital.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,375,,refused automated access (HTTP 403),,1,,True,2026-11-15T03:28:19+00:00
 medcenterhealth.org,https://medcenterhealth.org/cms-hpt.txt,https://medcenterhealth.org/cms-hpt.txt,200.0,text/plain,1348,,,live,6,,True,2026-11-15T03:18:48+00:00
@@ -1901,7 +1901,7 @@ medstarhealth.org,https://medstarhealth.org/cms-hpt.txt,https://www.medstarhealt
 medstarmontgomery.org,https://medstarmontgomery.org/cms-hpt.txt,https://www.medstarmontgomery.org/cms-hpt.txt,200.0,text/plain,25572,,,live,67,,True,2026-11-15T03:28:29+00:00
 medstarsouthernmaryland.org,https://medstarsouthernmaryland.org/cms-hpt.txt,https://www.medstarsouthernmaryland.org/cms-hpt.txt,200.0,text/plain,25572,,,live,67,,True,2026-11-15T03:28:30+00:00
 medstarunionmemorial.org,https://www.medstarunionmemorial.org/cms-hpt.txt,https://www.medstarunionmemorial.org/cms-hpt.txt,,,0,"SSLError: HTTPSConnectionPool(host='www.medstarunionmemorial.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certif",TLS certificate error,,0,,False,2026-11-15T03:29:19+00:00
-meekermemorial.org,https://www.meekermemorial.org/cms-hpt.txt,https://www.meekermemorial.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:28:30+00:00
+meekermemorial.org,https://www.meekermemorial.org/cms-hpt.txt,https://www.meekermemorial.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:28:30+00:00
 meememorial.com,https://meememorial.com/cms-hpt.txt,https://www.meememorial.com/cms-hpt.txt,200.0,text/plain,302,,,live,5,,True,2026-11-15T03:34:14+00:00
 melham.org,https://www.melham.org/cms-hpt.txt,https://www.melham.org/cms-hpt.txt,200.0,text/plain,301,,timed out,,1,,True,2026-11-15T03:33:37+00:00
 melissamemorial.org,https://melissamemorial.org/cms-hpt.txt,https://melissamemorial.org/cms-hpt.txt,200.0,text/plain,323,,,live,1,,True,2026-11-15T03:28:30+00:00
@@ -1966,11 +1966,11 @@ methodisthospitals.org,https://www.methodisthospitals.org/cms-hpt.txt,https://me
 methodistmckinneyhospital.com,https://methodistmckinneyhospital.com/cms-hpt.txt,https://methodistmckinneyhospital.com/cms-hpt.txt,200.0,text/plain,327,,,live,1,,True,2026-11-15T03:28:57+00:00
 methodistonline.org,https://methodistonline.org/cms-hpt.txt,https://methodistonline.org/cms-hpt.txt,200.0,text/plain,338,,,live,1,,True,2026-11-15T03:29:08+00:00
 metrohealth.org,https://metrohealth.org/cms-hpt.txt,https://www.metrohealth.org/cms-hpt.txt,200.0,text/plain,1576,,,live,4,,True,2026-11-15T03:28:57+00:00
-metropavia.com,https://www.metropavia.com/cms-hpt.txt,https://www.metropavia.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:23:46+00:00
+metropavia.com,https://www.metropavia.com/cms-hpt.txt,https://www.metropavia.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:23:46+00:00
 metropolitanbh.com,https://metropolitanbh.com/cms-hpt.txt,https://metropolitanbh.com/wp-content/uploads/2025/04/cms-hpt.txt,200.0,text/plain; charset=UTF-8,297,,,live,1,,True,2026-11-15T03:28:59+00:00
 mgghnv.org,https://mgghnv.org/cms-hpt.txt,https://mgghnv.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,265,,,live,1,,True,2026-11-15T03:29:24+00:00
 mghosp.org,https://mghosp.org/cms-hpt.txt,https://mghosp.org/cms-hpt.txt,200.0,text/plain,266,,,live,1,,True,2026-11-15T03:27:43+00:00
-mghospital.com,https://www.mghospital.com/cms-hpt.txt,https://www.mghospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:29:21+00:00
+mghospital.com,https://www.mghospital.com/cms-hpt.txt,https://www.mghospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:29:21+00:00
 mghwv.com,https://mghwv.com/cms-hpt.txt,https://mghwv.com/cms-hpt.txt,200.0,text/plain,277,,,live,1,,True,2026-11-15T03:29:20+00:00
 mgmc.org,https://www.mgmc.org/cms-hpt.txt,https://www.mgmc.org/cms-hpt.txt,403.0,text/html,385,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:27:57+00:00
 mh-m.org,https://mh-m.org/cms-hpt.txt,https://mh-m.org/cms-hpt.txt,200.0,text/plain,336,,,live,1,,True,2026-11-15T03:28:32+00:00
@@ -1986,8 +1986,8 @@ mhsmn.org,https://mhsmn.org/cms-hpt.txt,https://mhsmn.org/cms-hpt.txt,200.0,text
 mhsystem.org,https://mhsystem.org/cms-hpt.txt,https://mhsystem.org/cms-hpt.txt,200.0,text/plain,1050,,,live,4,,True,2026-11-15T03:27:51+00:00
 mhtcguymon.org,https://mhtcguymon.org/cms-hpt.txt,https://www.mhtcguymon.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,609,,,live,2,,True,2026-11-15T03:28:39+00:00
 mhtlc.org,https://www.mhtlc.org/cms-hpt.txt,https://www.mhtlc.org/cms-hpt.txt,403.0,text/html; charset=UTF-8,5618,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:28:31+00:00
-miamijewishhealth.org,https://www.miamijewishhealth.org/cms-hpt.txt,https://www.miamijewishhealth.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:20:11+00:00
-miamijewishhealthsystems.org,https://www.miamijewishhealthsystems.org/cms-hpt.txt,https://www.miamijewishhealthsystems.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:20:10+00:00
+miamijewishhealth.org,https://www.miamijewishhealth.org/cms-hpt.txt,https://www.miamijewishhealth.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:20:11+00:00
+miamijewishhealthsystems.org,https://www.miamijewishhealthsystems.org/cms-hpt.txt,https://www.miamijewishhealthsystems.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:20:10+00:00
 miamivalleyhospital.org,https://www.miamivalleyhospital.org/cms-hpt.txt,https://www.miamivalleyhospital.org/cms-hpt.txt,404.0,,0,,TLS certificate error,,0,,False,2026-11-15T03:29:25+00:00
 michianabehavioralhealth.com,https://michianabehavioralhealth.com/cms-hpt.txt,https://michianabehavioralhealth.com/wp-content/uploads/2024/10/cms-hpt.txt,200.0,text/plain; charset=UTF-8,310,,,live,1,,True,2026-11-15T03:29:01+00:00
 michianabehavioralhealthcenter.com,https://www.michianabehavioralhealthcenter.com/cms-hpt.txt,https://michianabehavioralhealth.com/,200.0,text/html; charset=UTF-8,217788,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:29:00+00:00
@@ -2004,7 +2004,7 @@ midwestmedicalcenter.org,https://midwestmedicalcenter.org/cms-hpt.txt,https://ww
 milebluff.com,https://milebluff.com/cms-hpt.txt,https://www.milebluff.com/cms-hpt.txt,200.0,text/plain,360,,,live,1,,True,2026-11-15T03:29:02+00:00
 milfordhospital.net,https://milfordhospital.net/cms-hpt.txt,https://milfordhospital.net/cms-hpt.txt,200.0,text/plain,309,,,live,1,,True,2026-11-15T03:29:02+00:00
 milfordregional.org,https://milfordregional.org/cms-hpt.txt,https://milfordregional.org/cms-hpt.txt,200.0,text/plain,3037,,,live,9,,True,2026-11-15T03:29:03+00:00
-millercountyhospital.com,https://www.millercountyhospital.com/cms-hpt.txt,https://www.millercountyhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:29:03+00:00
+millercountyhospital.com,https://www.millercountyhospital.com/cms-hpt.txt,https://www.millercountyhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:29:03+00:00
 mills-peninsula.org,https://www.mills-peninsula.org/cms-hpt.txt,https://www.mills-peninsula.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.mills-peninsula.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NewConnectionError(""HTTPSConnection(host='www.mills-peninsula.org', port=443): Fai",connection failed,,0,,False,2026-11-15T03:31:40+00:00
 millwoodhospital.com,https://millwoodhospital.com/cms-hpt.txt,https://millwoodhospital.com/wp-content/uploads/2025/03/cms-hpt.txt,200.0,text/plain; charset=UTF-8,284,,,live,1,,True,2026-11-15T03:29:04+00:00
 milwaukee-rehabhospital.com,https://milwaukee-rehabhospital.com/cms-hpt.txt,https://01876fcb-d4aa-4b70-b61a-8cc25ad77dfb.usrfiles.com/ugd/01876f_b7393a5d6dfa4c7d8276be9e3e5934fd.txt,200.0,text/plain,317,,,live,1,,True,2026-11-15T03:29:04+00:00
@@ -2045,7 +2045,7 @@ moffitt.org,https://moffitt.org/cms-hpt.txt,https://www.moffitt.org/cms-hpt.txt,
 monadnockcommunityhospital.com,https://monadnockcommunityhospital.com/cms-hpt.txt,https://monadnockcommunityhospital.com/cms-hpt.txt,200.0,text/plain,307,,,live,1,,True,2026-11-15T03:29:13+00:00
 monhealth.com,https://monhealth.com/cms-hpt.txt,https://monhealth.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,1745,,,live,5,,True,2026-11-15T03:21:30+00:00
 monroehospital.com,https://monroehospital.com/cms-hpt.txt,https://monroehospital.com/cms-hpt.txt,200.0,text/plain,291,,,live,1,,True,2026-11-15T03:29:15+00:00
-monroehospital.org,https://www.monroehospital.org/cms-hpt.txt,https://www.monroehospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:29:14+00:00
+monroehospital.org,https://www.monroehospital.org/cms-hpt.txt,https://www.monroehospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:29:14+00:00
 monroeregionalhospital.com,https://monroeregionalhospital.com/cms-hpt.txt,https://monroeregionalhospital.com/cms-hpt.txt,200.0,text/plain,7831,,,live,23,,True,2026-11-15T03:29:15+00:00
 monroesurgical.com,https://monroesurgical.com/cms-hpt.txt,https://monroesurgical.com/cms-hpt.txt,200.0,text/plain,330,,,live,1,,True,2026-11-15T03:29:15+00:00
 monroviamemorial.com,https://monroviamemorial.com/cms-hpt.txt,https://monroviamemorial.com/cms-hpt.txt,200.0,text/plain,350,,,live,1,,True,2026-11-15T03:29:16+00:00
@@ -2091,7 +2091,7 @@ mrhc.org,https://mrhc.org/cms-hpt.txt,https://mrhc.org/cms-hpt.txt,200.0,text/pl
 mrhcia.com,https://mrhcia.com/cms-hpt.txt,https://mrhcia.com/cms-hpt.txt,200.0,text/plain,323,,,live,1,,True,2026-11-15T03:27:47+00:00
 mrhcok.com,https://www.mrhcok.com/cms-hpt.txt,https://www.mrhcok.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,326,,TLS certificate error,,1,,True,2026-11-15T03:28:26+00:00
 mrhme.org,https://mrhme.org/cms-hpt.txt,https://mrhme.org/cms-hpt.txt,200.0,text/plain,276,,,live,1,,True,2026-11-15T03:29:03+00:00
-mrhmoab.org,https://www.mrhmoab.org/cms-hpt.txt,https://www.mrhmoab.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:29:12+00:00
+mrhmoab.org,https://www.mrhmoab.org/cms-hpt.txt,https://www.mrhmoab.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:29:12+00:00
 mri.ernesthealth.com,https://mri.ernesthealth.com/cms-hpt.txt,https://mri.ernesthealth.com/cms-hpt.txt,200.0,text/plain,308,,,live,1,,True,2026-11-15T03:28:56+00:00
 mrmcfb.org,https://www.mrmcfb.org/cms-hpt.txt,https://www.mrmcfb.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.mrmcfb.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NewConnectionError(""HTTPSConnection(host='www.mrmcfb.org', port=443): Failed to establish a",connection failed,,0,,False,2026-11-15T03:29:35+00:00
 mrrh.ernesthealth.com,https://mrrh.ernesthealth.com/cms-hpt.txt,https://mrrh.ernesthealth.com/cms-hpt.txt,200.0,text/plain,323,,,live,1,,True,2026-11-15T03:29:01+00:00
@@ -2105,8 +2105,8 @@ mtgraham.org,https://mtgraham.org/cms-hpt.txt,https://mtgraham.org/cms-hpt.txt,2
 mtnviewhospital.com,https://mtnviewhospital.com/cms-hpt.txt,https://www.mtnviewhospital.com/cms-hpt.txt,200.0,text/plain,292,,,live,1,,True,2026-11-15T03:29:27+00:00
 muensterhospital.com,https://muensterhospital.com/cms-hpt.txt,https://muensterhospital.com/cms-hpt.txt,200.0,text/plain,356,,,live,1,,True,2026-11-15T03:29:28+00:00
 muhealth.org,https://muhealth.org/cms-hpt.txt,https://www.muhealth.org/cms-hpt.txt,200.0,text/plain,2672,,,live,9,,True,2026-11-15T03:29:59+00:00
-muleshoehospital.com,https://www.muleshoehospital.com/cms-hpt.txt,https://www.muleshoehospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:29:29+00:00
-muleshoelocal.com,https://www.muleshoelocal.com/cms-hpt.txt,https://www.muleshoelocal.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:29:29+00:00
+muleshoehospital.com,https://www.muleshoehospital.com/cms-hpt.txt,https://www.muleshoehospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:29:29+00:00
+muleshoelocal.com,https://www.muleshoelocal.com/cms-hpt.txt,https://www.muleshoelocal.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:29:29+00:00
 multicare.org,https://www.multicare.org/cms-hpt.txt,https://www.multicare.org/cms-hpt.txt,,,0,"RetryError: HTTPSConnectionPool(host='www.multicare.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ResponseError('too many 504 error responses'))",connection failed,,0,,False,2026-11-15T03:19:08+00:00
 multiscreensite.com,https://www.multiscreensite.com/cms-hpt.txt,https://www.multiscreensite.com/cms-hpt.txt,404.0,text/html;charset=UTF-8,928,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:29:45+00:00
 munisingmemorial.org,https://munisingmemorial.org/cms-hpt.txt,https://munisingmemorial.org/cms-hpt.txt,200.0,text/plain,208,,,live,1,,True,2026-11-15T03:29:29+00:00
@@ -2121,7 +2121,7 @@ mvhospital.com,https://www.mvhospital.com/cms-hpt.txt,https://www.mvhospital.com
 mvhospital.org,https://www.mvhospital.org/cms-hpt.txt,https://www.mvhospital.org/cms-hpt.txt,404.0,text/html; charset=utf-8,397,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:27:55+00:00
 mvhpayson.com,https://www.mvhpayson.com/cms-hpt.txt,https://www.mountainstar.com/locations/mountain-view-hospital-payson,200.0,text/html; charset=utf-8,291856,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:29:29+00:00
 mvmc.org,https://mvmc.org/cms-hpt.txt,https://www.mvmc.org/cms-hpt.txt,200.0,text/plain,272,,,live,1,,True,2026-11-15T03:29:27+00:00
-mvmedcenter.org,https://www.mvmedcenter.org/cms-hpt.txt,https://www.mvmedcenter.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:27:42+00:00
+mvmedcenter.org,https://www.mvmedcenter.org/cms-hpt.txt,https://www.mvmedcenter.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:27:42+00:00
 mvmedicalcenter.org,https://www.mvmedicalcenter.org/cms-hpt.txt,https://www.mvmedicalcenter.org/cms-hpt.txt,404.0,,0,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:23:38+00:00
 mvrrh.ernesthealth.com,https://mvrrh.ernesthealth.com/cms-hpt.txt,https://mvrrh.ernesthealth.com/cms-hpt.txt,200.0,text/plain,339,,,live,1,,True,2026-11-15T03:29:26+00:00
 mwmc.com,https://www.mwmc.com/cms-hpt.txt,https://www.mwmc.com/cms-hpt.txt,403.0,text/html; charset=UTF-8,5638,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:28:58+00:00
@@ -2193,7 +2193,7 @@ nchospital.org,https://nchospital.org/cms-hpt.txt,https://213ab887-dd12-4be5-ba5
 nchsi.com,https://nchsi.com/cms-hpt.txt,https://www.nchsi.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,285,,,live,1,,True,2026-11-15T03:36:33+00:00
 nchsi.org,https://nchsi.org/cms-hpt.txt,https://nchsi.org/cms-hpt.txt,200.0,text/plain,323,,,live,1,,True,2026-11-15T03:29:44+00:00
 ncltah.ernesthealth.com,https://ncltah.ernesthealth.com/cms-hpt.txt,https://ncltah.ernesthealth.com/cms-hpt.txt,200.0,text/plain,328,,,live,1,,True,2026-11-15T03:29:52+00:00
-ncmcla.com,https://www.ncmcla.com/cms-hpt.txt,https://www.ncmcla.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:29:43+00:00
+ncmcla.com,https://www.ncmcla.com/cms-hpt.txt,https://www.ncmcla.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:29:43+00:00
 ncrh.ernesthealth.com,https://ncrh.ernesthealth.com/cms-hpt.txt,https://ncrh.ernesthealth.com/cms-hpt.txt,200.0,text/plain,324,,,live,1,,True,2026-11-15T03:29:52+00:00
 ncspecialty.com,https://ncspecialty.com/cms-hpt.txt,https://ncspecialty.com/cms-hpt.txt,200.0,text/plain,356,,,live,1,,True,2026-11-15T03:29:43+00:00
 nd.gov,https://www.nd.gov/cms-hpt.txt,https://www.nd.gov/cms-hpt.txt,404.0,text/html; charset=UTF-8,31161,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:29:44+00:00
@@ -2237,7 +2237,7 @@ nkch.org,https://nkch.org/cms-hpt.txt,https://www.nkchealth.org/sites/default/fi
 nlh.org,https://nlh.org/cms-hpt.txt,https://nlh.org/cms-hpt.txt,200.0,text/plain,610,,,live,2,,True,2026-11-15T03:29:30+00:00
 nm.org,https://nm.org/cms-hpt.txt,https://www.nm.org/cms-hpt.txt,200.0,text/plain,2986,,,live,9,,True,2026-11-15T03:27:51+00:00
 nmh.org,https://www.nmh.org/cms-hpt.txt,https://www.nmh.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.nmh.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.nmh.org', port=443): Failed to resolve 'www.nmh",website address does not resolve,,0,,False,2026-11-15T03:30:23+00:00
-nmhcare.org,https://www.nmhcare.org/cms-hpt.txt,https://www.nmhcare.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:29:53+00:00
+nmhcare.org,https://www.nmhcare.org/cms-hpt.txt,https://www.nmhcare.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:29:53+00:00
 nmhealth.org,https://www.nmhealth.org/cms-hpt.txt,https://www.nmhealth.org/cms-hpt.txt,404.0,text/html; charset=UTF-8,46688,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:29:34+00:00
 nmhs.net,https://nmhs.net/cms-hpt.txt,https://www.nmhs.net/cms-hpt.txt,200.0,text/plain; charset=utf-8,2443,,,live,8,,True,2026-11-15T03:19:14+00:00
 nmmc.org,https://nmmc.org/cms-hpt.txt,https://nmmc.org/cms-hpt.txt,200.0,text/plain,261,,,live,1,,True,2026-11-15T03:29:53+00:00
@@ -2293,10 +2293,10 @@ novanthealth.org,https://novanthealth.org/cms-hpt.txt,https://www2.novanthealth.
 novanthealthuva.org,https://www.novanthealthuva.org/cms-hpt.txt,https://www.novanthealthuva.org/cms-hpt.txt,,,0,"ConnectTimeout: HTTPSConnectionPool(host='www.novanthealthuva.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.novanthealthuva.org', port=443) at ",timed out,,0,,False,2026-11-15T03:51:50+00:00
 npvmc.org,https://www.npvmc.org/cms-hpt.txt,https://www.npvmc.org/cms-hpt.txt,403.0,text/html; charset=UTF-8,4544,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:29:46+00:00
 nrmchealth.com,https://nrmchealth.com/cms-hpt.txt,https://irp.cdn-website.com/5b92682e/files/uploaded/cms-hpt-4ab8d9db.txt,200.0,text/plain,262,,,live,1,,True,2026-11-15T03:29:33+00:00
-nrmchospital.org,https://www.nrmchospital.org/cms-hpt.txt,https://www.nrmchospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:27:33+00:00
+nrmchospital.org,https://www.nrmchospital.org/cms-hpt.txt,https://www.nrmchospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:27:33+00:00
 ntcohosp.com,https://ntcohosp.com/cms-hpt.txt,https://ntcohosp.com/cms-hpt.txt,200.0,text/plain,263,,,live,1,,True,2026-11-15T03:30:00+00:00
 nthrive.com,https://www.nthrive.com/cms-hpt.txt,https://www.nthrive.com/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.nthrive.com', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.nthrive.com', port=443): Failed to resolve ",website address does not resolve,,0,,False,2026-11-15T03:18:07+00:00
-ntmconline.net,https://www.ntmconline.net/cms-hpt.txt,https://www.ntmconline.net/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:29:49+00:00
+ntmconline.net,https://www.ntmconline.net/cms-hpt.txt,https://www.ntmconline.net/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:29:49+00:00
 numc.edu,https://numc.edu/cms-hpt.txt,https://numc.edu/cms-hpt.txt,200.0,text/plain,371,,,live,1,,True,2026-11-15T03:29:30+00:00
 nurh.ernesthealth.com,https://nurh.ernesthealth.com/cms-hpt.txt,https://nurh.ernesthealth.com/cms-hpt.txt,200.0,text/plain,315,,,live,1,,True,2026-11-15T03:29:53+00:00
 nuvancehealth.org,https://nuvancehealth.org/cms-hpt.txt,https://www.northwell.edu/cms-hpt.txt,200.0,text/plain,8331,,,live,24,,True,2026-11-15T03:19:50+00:00
@@ -2310,7 +2310,7 @@ nwhc.net,https://www.nwhc.net/cms-hpt.txt,https://nwh.northwell.edu/,200.0,text/
 nwhealthlaporte.com,https://www.nwhealthlaporte.com/cms-hpt.txt,https://www.nwhealthlaporte.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,350,,,live,1,,True,2026-11-15T03:29:56+00:00
 nwhealthporter.com,https://www.nwhealthporter.com/cms-hpt.txt,https://www.nwhealthporter.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,352,,,live,1,,True,2026-11-15T03:29:55+00:00
 nwhealthstarke.com,https://www.nwhealthstarke.com/cms-hpt.txt,https://www.nwhealthstarke.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,345,,,live,1,,True,2026-11-15T03:29:56+00:00
-nwmrmc.org,https://www.nwmrmc.org/cms-hpt.txt,https://www.nwmrmc.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:29:58+00:00
+nwmrmc.org,https://www.nwmrmc.org/cms-hpt.txt,https://www.nwmrmc.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:29:58+00:00
 nwsurgicalokc.com,https://nwsurgicalokc.com/cms-hpt.txt,https://nwsurgicalokc.com/cms-hpt.txt,200.0,text/plain,281,,,live,5,,True,2026-11-15T03:29:58+00:00
 nwths.com,https://nwths.com/cms-hpt.txt,https://nwths.com/wp-content/uploads/2026/06/cms-hpt.txt,200.0,text/plain; charset=UTF-8,2549,,,live,7,,True,2026-11-15T03:29:59+00:00
 ny.gov,https://www.ny.gov/cms-hpt.txt,https://www.ny.gov/cms-hpt.txt,404.0,text/html; charset=UTF-8,187,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:18:26+00:00
@@ -2331,13 +2331,13 @@ oakdalecommunityhospital.ahmgt.com,https://oakdalecommunityhospital.ahmgt.com/cm
 oakdalecommunityhospital.com,https://www.oakdalecommunityhospital.com/cms-hpt.txt,https://www.oakdalecommunityhospital.com/cms-hpt.txt,404.0,text/html,1249,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:30:09+00:00
 oakeshospital.com,https://oakeshospital.com/cms-hpt.txt,https://oakeshospital.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,299,,,live,1,,True,2026-11-15T03:19:01+00:00
 oakhillhospital.com,https://www.oakhillhospital.com/cms-hpt.txt,https://oakhillhospital.com/cms-hpt.txt,404.0,text/html;charset=UTF-8,76933,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:22:17+00:00
-oaklawn.org,https://www.oaklawn.org/cms-hpt.txt,https://www.oaklawn.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:30:08+00:00
+oaklawn.org,https://www.oaklawn.org/cms-hpt.txt,https://www.oaklawn.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:30:08+00:00
 oaklawnhospital.org,https://oaklawnhospital.org/cms-hpt.txt,https://oaklawnhospital.org/cms-hpt.txt,200.0,text/plain,260,,,live,1,,True,2026-11-15T03:30:08+00:00
 oakleafsurgical.com,https://oakleafsurgical.com/cms-hpt.txt,https://oakleafsurgical.com/cms-hpt.txt,200.0,text/plain,296,,,live,1,,True,2026-11-15T03:30:09+00:00
 oakvalleycares.org,https://oakvalleycares.org/cms-hpt.txt,https://oakvalleycares.org/cms-hpt.txt,200.0,text/plain,300,,,live,1,,True,2026-11-15T03:30:07+00:00
 oakwoodsprings.com,https://oakwoodsprings.com/cms-hpt.txt,https://www.oakwoodsprings.com/cms-hpt.txt,200.0,text/plain,309,,,live,1,,True,2026-11-15T03:30:09+00:00
 obhhospital.com,https://www.obhhospital.com/cms-hpt.txt,https://www.obhhospital.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,381,,refused automated access (HTTP 403),,1,,True,2026-11-15T03:30:09+00:00
-oceanbeachhospital.com,https://www.oceanbeachhospital.com/cms-hpt.txt,https://www.oceanbeachhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:30:10+00:00
+oceanbeachhospital.com,https://www.oceanbeachhospital.com/cms-hpt.txt,https://www.oceanbeachhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:30:10+00:00
 oceanshealthcare.com,https://oceanshealthcare.com/cms-hpt.txt,https://oceanshealthcare.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,17427,,,live,43,,True,2026-11-15T03:18:15+00:00
 och.org,https://och.org/cms-hpt.txt,https://www.och.org/cms-hpt.txt,200.0,text/plain,263,,,live,1,,True,2026-11-15T03:18:04+00:00
 ochcares.com,https://www.ochcares.com/cms-hpt.txt,https://www.ochcares.com/cms-hpt.txt,,,0,"ConnectTimeout: HTTPSConnectionPool(host='www.ochcares.com', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.ochcares.com', port=443) at 0x7592cc787800",timed out,,0,,False,2026-11-15T03:45:43+00:00
@@ -2371,7 +2371,7 @@ okmh.org,https://okmh.org/cms-hpt.txt,https://irp.cdn-website.com/aa9dc3d6/files
 olathehealth.org,https://olathehealth.org/cms-hpt.txt,https://www.kansashealthsystem.com/cms-hpt.txt,200.0,text/plain,1717,,,live,4,,True,2026-11-15T03:28:59+00:00
 oldvineyardbhs.com,https://oldvineyardbhs.com/cms-hpt.txt,https://oldvineyardbhs.com/wp-content/uploads/2024/09/cms-hpt.txt,200.0,text/plain; charset=UTF-8,310,,,live,1,,True,2026-11-15T03:30:18+00:00
 olmmed.org,https://www.olmmed.org/cms-hpt.txt,https://www.olmmed.org/cms-hpt.txt,403.0,text/html,387,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:30:22+00:00
-olneyhamiltonhospital.com,https://www.olneyhamiltonhospital.com/cms-hpt.txt,https://www.olneyhamiltonhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:21:52+00:00
+olneyhamiltonhospital.com,https://www.olneyhamiltonhospital.com/cms-hpt.txt,https://www.olneyhamiltonhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:21:52+00:00
 oloah.org,https://www.oloah.org/cms-hpt.txt,https://www.fmolhs.org/locations/northshore,200.0,text/html; charset=utf-8,254838,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:31:06+00:00
 ololrmc.com,https://www.ololrmc.com/cms-hpt.txt,https://www.fmolhs.org/locations/greater-baton-rouge,200.0,text/html; charset=utf-8,258880,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:31:07+00:00
 ololsh.com,https://ololsh.com/cms-hpt.txt,https://static1.squarespace.com/static/653be0d8d9b7e57273a8e0f7/t/677eb8295f68cd7db943c444/1736357929957/cms-hpt.txt,200.0,text/plain,302,,,live,1,,True,2026-11-15T03:30:44+00:00
@@ -2396,7 +2396,7 @@ orchardhospital.com,https://orchardhospital.com/cms-hpt.txt,https://orchardhospi
 oregon.gov,https://www.oregon.gov/cms-hpt.txt,https://www.oregon.gov/cms-hpt.txt,404.0,text/html; charset=utf-8,91261,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:30:26+00:00
 orlando-rehabhospital.com,https://orlando-rehabhospital.com/cms-hpt.txt,https://01876fcb-d4aa-4b70-b61a-8cc25ad77dfb.usrfiles.com/ugd/01876f_464eef510b014c77b893bee8747f53e4.txt,200.0,text/plain,311,,,live,1,,True,2026-11-15T03:30:28+00:00
 orlandohealth.com,https://www.orlandohealth.com/cms-hpt.txt,https://www.orlandohealth.com/cms-hpt.txt,,,0,"RetryError: HTTPSConnectionPool(host='www.orlandohealth.com', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ResponseError('too many 429 error responses'))",rate-limited automated access (HTTP 429),,0,,False,2026-11-15T03:20:27+00:00
-orleanscommunityhealth.org,https://www.orleanscommunityhealth.org/cms-hpt.txt,https://www.orleanscommunityhealth.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:28:29+00:00
+orleanscommunityhealth.org,https://www.orleanscommunityhealth.org/cms-hpt.txt,https://www.orleanscommunityhealth.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:28:29+00:00
 orovillehospital.com,https://orovillehospital.com/cms-hpt.txt,https://www.orovillehospital.com/cms-hpt.txt,200.0,text/plain,318,,,live,1,,True,2026-11-15T03:30:28+00:00
 orthoindy.com,https://orthoindy.com/cms-hpt.txt,https://orthoindy.com/cms-hpt.txt,200.0,text/plain,1217,,,live,4,,True,2026-11-15T03:30:27+00:00
 orthonebraska.com,https://orthonebraska.com/cms-hpt.txt,https://orthonebraska.com/cms-hpt.txt,200.0,text/plain,269,,,live,1,,True,2026-11-15T03:29:31+00:00
@@ -2407,7 +2407,7 @@ osfsaintfrancis.org,https://www.osfsaintfrancis.org/cms-hpt.txt,https://www.osfh
 osmondhospital.org,https://osmondhospital.org/cms-hpt.txt,https://osmondhospital.org/cms-hpt.txt,200.0,text/plain,294,,,live,1,,True,2026-11-15T03:30:30+00:00
 osshealth.com,https://osshealth.com/cms-hpt.txt,https://osshealth.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,229,,,live,1,,True,2026-11-15T03:30:31+00:00
 osu.edu,https://www.osu.edu/cms-hpt.txt,https://www.osu.edu/cms-hpt.txt,404.0,text/html; charset=UTF-8,175525,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:24:36+00:00
-osumc.com,https://www.osumc.com/cms-hpt.txt,https://www.osumc.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:30:17+00:00
+osumc.com,https://www.osumc.com/cms-hpt.txt,https://www.osumc.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:30:17+00:00
 osumc.net,https://www.osumc.net/cms-hpt.txt,https://www.osumc.net/cms-hpt.txt,,,0,"SSLError: HTTPSConnectionPool(host='www.osumc.net', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by SSLError(SSLCertVerificationError(1, ""[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify fa",TLS certificate error,,0,,False,2026-11-15T03:31:10+00:00
 oswegohealth.org,https://oswegohealth.org/cms-hpt.txt,https://res.cloudinary.com/dpmykpsih/raw/upload/oswego-health-site-341/media/ce2ea52bc63b4fca90cc63e331a94ef1/cms-hpt.txt,200.0,text/plain,705,,,live,2,,True,2026-11-15T03:30:32+00:00
 othellocommunityhospital.org,https://othellocommunityhospital.org/cms-hpt.txt,https://d179ce16-41ac-4ae2-a294-93c91929cf5e.usrfiles.com/ugd/d179ce_a430e39e1f5b477dadc6f6711624caf0.txt,200.0,text/plain,328,,,live,1,,True,2026-11-15T03:30:32+00:00
@@ -2510,7 +2510,7 @@ pemiscot.org,https://pemiscot.org/cms-hpt.txt,https://c10344be-b267-4e74-851a-1d
 pennmedicine.org,https://pennmedicine.org/cms-hpt.txt,https://www.pennmedicine.org/cms-hpt.txt,200.0,text/plain;charset=utf-8,5501,,,live,14,,True,2026-11-15T03:19:01+00:00
 pennrehab.org,https://pennrehab.org/cms-hpt.txt,https://pennrehab.org/cms-hpt.txt,200.0,text/plain,952,,,live,3,,True,2026-11-15T03:21:28+00:00
 pennstatehealth.org,https://pennstatehealth.org/cms-hpt.txt,https://www.pennstatehealth.org/cms-hpt.txt,200.0,text/plain,2431,,,live,6,,True,2026-11-15T03:29:04+00:00
-perhamhealth.org,https://www.perhamhealth.org/cms-hpt.txt,https://www.perhamhealth.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:31:17+00:00
+perhamhealth.org,https://www.perhamhealth.org/cms-hpt.txt,https://www.perhamhealth.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:31:17+00:00
 perimeterhealthcare.com,https://www.perimeterhealthcare.com/cms-hpt.txt,https://www.perimeterhealthcare.com/cms-hpt.txt,,,0,ChunkedEncodingError: Response ended prematurely,connection failed,,0,,False,2026-11-15T03:18:11+00:00
 perrycounty.health,https://perrycounty.health/cms-hpt.txt,https://perrycounty.health/cms-hpt.txt,200.0,text/plain,270,,,live,1,,True,2026-11-15T03:31:17+00:00
 pershinghospital.org,https://pershinghospital.org/cms-hpt.txt,https://ad3230b5-b9c7-4f2c-a14b-3d713fd2a267.usrfiles.com/ugd/ad3230_89792fb0bf314ed0a68f669819044727.txt,200.0,text/plain,351,,,live,1,,True,2026-11-15T03:31:18+00:00
@@ -2557,7 +2557,7 @@ pmcmt.org,https://pmcmt.org/cms-hpt.txt,https://pmcmt.org/cms-hpt.txt,200.0,text
 pmcregionalhospital.com,https://www.pmcregionalhospital.com/cms-hpt.txt,https://pmcregionalhospital.com/cms-hpt.txt,404.0,text/html; charset=UTF-8,154001,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:31:27+00:00
 pmhd.org,https://pmhd.org/cms-hpt.txt,https://pmhd.org/cms-hpt.txt,200.0,text/plain,276,,,live,1,,True,2026-11-15T03:31:47+00:00
 pmhnet.com,https://pmhnet.com/cms-hpt.txt,https://www.pmhnet.com/cms-hpt.txt,200.0,text/plain,295,,,live,1,,True,2026-11-15T03:32:28+00:00
-pmhwv.org,https://www.pmhwv.org/cms-hpt.txt,https://www.pmhwv.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:31:59+00:00
+pmhwv.org,https://www.pmhwv.org/cms-hpt.txt,https://www.pmhwv.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:31:59+00:00
 pocahontashospital.org,https://pocahontashospital.org/cms-hpt.txt,https://pocahontashospital.org/cms-hpt.txt,200.0,text/plain,320,,,live,1,,True,2026-11-15T03:31:59+00:00
 polkhospital.org,https://www.polkhospital.org/cms-hpt.txt,https://www.atriumhealthfloydharbin.org/locations/hospital/polk-medical-center,200.0,text/html; charset=utf-8,113548,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:18:00+00:00
 pomerenehospital.org,https://pomerenehospital.org/cms-hpt.txt,https://www.pomerenehospital.org/cms-hpt.txt,200.0,text/plain,303,,,live,1,,True,2026-11-15T03:32:01+00:00
@@ -2567,7 +2567,7 @@ poplarbluffregional.com,https://www.poplarbluffregional.com/cms-hpt.txt,https://
 poplarsprings.com,https://poplarsprings.com/cms-hpt.txt,https://poplarsprings.com/wp-content/uploads/2024/09/cms-hpt.txt,200.0,text/plain; charset=UTF-8,291,,,live,1,,True,2026-11-15T03:32:12+00:00
 portalapprev.com,https://www.portalapprev.com/cms-hpt.txt,https://www.portalapprev.com/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.portalapprev.com', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.portalapprev.com', port=443): Failed t",website address does not resolve,,0,,False,2026-11-15T03:18:52+00:00
 portermedical.org,https://portermedical.org/cms-hpt.txt,https://www.uvmhealth.org/cms-hpt.txt,200.0,text/plain,1934,,,live,6,,True,2026-11-15T03:32:13+00:00
-porterstarke.org,https://www.porterstarke.org/cms-hpt.txt,https://www.porterstarke.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:32:14+00:00
+porterstarke.org,https://www.porterstarke.org/cms-hpt.txt,https://www.porterstarke.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:32:14+00:00
 portneuf.org,https://portneuf.org/cms-hpt.txt,https://www.portneuf.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,314,,,live,1,,True,2026-11-15T03:32:14+00:00
 portsmouthhospital.com,https://portsmouthhospital.com/cms-hpt.txt,https://www.portsmouthhospital.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,2285,,,live,4,,True,2026-11-15T03:32:14+00:00
 portstluciehospitalinc.com,https://portstluciehospitalinc.com/cms-hpt.txt,https://portstluciehospitalinc.com/cms-hpt.txt,200.0,text/plain,317,,,live,1,,True,2026-11-15T03:32:12+00:00
@@ -2635,7 +2635,7 @@ rchmtayr.org,https://rchmtayr.org/cms-hpt.txt,https://rchmtayr.org/cms-hpt.txt,2
 rchsd.org,https://rchsd.org/cms-hpt.txt,https://www.rchsd.org/cms-hpt.txt,200.0,text/plain,305,,,live,1,,True,2026-11-15T03:32:30+00:00
 reboundbehavioralhealth.com,https://www.reboundbehavioralhealth.com/cms-hpt.txt,https://www.reboundbehavioralhealth.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,392,,refused automated access (HTTP 403),,1,,True,2026-11-15T03:32:34+00:00
 redbudregional.com,https://redbudregional.com/cms-hpt.txt,https://redbudregional.com/cms-hpt.txt,200.0,text/plain,418,,,live,1,,True,2026-11-15T03:32:35+00:00
-redfieldcmh.org,https://www.redfieldcmh.org/cms-hpt.txt,https://www.redfieldcmh.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:19:27+00:00
+redfieldcmh.org,https://www.redfieldcmh.org/cms-hpt.txt,https://www.redfieldcmh.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:19:27+00:00
 redlandshospital.org,https://redlandshospital.org/cms-hpt.txt,https://www.redlandshospital.org/cms-hpt.txt,200.0,text/plain,304,,,live,1,,True,2026-11-15T03:32:37+00:00
 redriverbc.com,https://redriverbc.com/cms-hpt.txt,https://redriverbc.com/cms-hpt.txt,200.0,text/plain,261,,,live,1,,True,2026-11-15T03:32:35+00:00
 redriverhospital.com,https://www.redriverhospital.com/cms-hpt.txt,https://www.redriverhospital.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,355,,refused automated access (HTTP 403),,1,,True,2026-11-15T03:32:36+00:00
@@ -2675,7 +2675,7 @@ rhno.ernesthealth.com,https://rhno.ernesthealth.com/cms-hpt.txt,https://rhno.ern
 rhodeislandhospital.org,https://www.rhodeislandhospital.org/cms-hpt.txt,https://www.brownhealth.org/locations/rhode-island-hospital,200.0,text/html; charset=utf-8,153403,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:33:00+00:00
 rhs.care,https://rhs.care/cms-hpt.txt,https://rhs.care/cms-hpt.txt,200.0,text/plain; charset=UTF-8,246,,,live,1,,True,2026-11-15T03:32:42+00:00
 rhsc.ernesthealth.com,https://rhsc.ernesthealth.com/cms-hpt.txt,https://rhsc.ernesthealth.com/cms-hpt.txt,200.0,text/plain,325,,,live,1,,True,2026-11-15T03:32:46+00:00
-rhshc.com,https://www.rhshc.com/cms-hpt.txt,https://www.rhshc.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:32:40+00:00
+rhshc.com,https://www.rhshc.com/cms-hpt.txt,https://www.rhshc.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:32:40+00:00
 rhsnm.ernesthealth.com,https://rhsnm.ernesthealth.com/cms-hpt.txt,https://rhsnm.ernesthealth.com/cms-hpt.txt,200.0,text/plain,335,,,live,1,,True,2026-11-15T03:32:47+00:00
 ri.gov,https://www.ri.gov/cms-hpt.txt,https://www.ri.gov/cms-hpt.txt,404.0,text/html; charset=iso-8859-1,22305,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:20:25+00:00
 ricecommunityhealth.com,https://ricecommunityhealth.com/cms-hpt.txt,https://ricecommunityhealth.com/cms-hpt.txt,200.0,text/plain,303,,,live,1,,True,2026-11-15T03:23:43+00:00
@@ -2732,7 +2732,7 @@ rmchospital.com,https://rmchospital.com/cms-hpt.txt,https://www.rmchospital.com/
 rmhmt.org,https://rmhmt.org/cms-hpt.txt,https://www.rmhmt.org/cms-hpt.txt,200.0,text/plain,297,,,live,1,,True,2026-11-15T03:33:24+00:00
 rmlspecialtyhospital.org,https://rmlspecialtyhospital.org/cms-hpt.txt,http://www.rmlspecialtyhospital.org/cms-hpt.txt,200.0,text/plain,1385,,,live,4,,True,2026-11-15T03:33:18+00:00
 rmmhonline.com,https://www.rmmhonline.com/cms-hpt.txt,https://www.rmmhonline.com/cms-hpt.txt,404.0,text/html; charset=UTF-8,3802,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:33:20+00:00
-roanegeneralhospital.com,https://www.roanegeneralhospital.com/cms-hpt.txt,https://www.roanegeneralhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:33:18+00:00
+roanegeneralhospital.com,https://www.roanegeneralhospital.com/cms-hpt.txt,https://www.roanegeneralhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:33:18+00:00
 roanemedical.com,https://roanemedical.com/cms-hpt.txt,https://roanemedical.com/cms-hpt.txt,200.0,text/plain,3081,,,live,10,,True,2026-11-15T03:33:18+00:00
 rochellehospital.com,https://rochellehospital.com/cms-hpt.txt,https://rochellehospital.com/cms-hpt.txt,200.0,text/plain,300,,,live,1,,True,2026-11-15T03:33:18+00:00
 rochester.edu,https://www.rochester.edu/cms-hpt.txt,https://www.rochester.edu/cms-hpt.txt,404.0,text/html; charset=UTF-8,24974,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:20:47+00:00
@@ -2746,7 +2746,7 @@ rogersbh.org,https://rogersbh.org/cms-hpt.txt,https://rogersbh.org/cms-hpt.txt,2
 rollinghillshospital.com,https://www.rollinghillshospital.com/cms-hpt.txt,https://www.rollinghillshospital.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,364,,refused automated access (HTTP 403),,1,,True,2026-11-15T03:33:21+00:00
 rollinghillshospital.org,https://rollinghillshospital.org/cms-hpt.txt,https://rollinghillshospital.org/wp-content/uploads/2024/09/cms-hpt.txt,200.0,text/plain; charset=UTF-8,296,,,live,1,,True,2026-11-15T03:33:24+00:00
 romehospital.org,https://www.romehospital.org/cms-hpt.txt,https://www.romehealth.org/,200.0,text/html; charset=utf-8,90151,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:33:22+00:00
-rookscountyhealthcenter.com,https://www.rookscountyhealthcenter.com/cms-hpt.txt,https://www.rookscountyhealthcenter.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:33:23+00:00
+rookscountyhealthcenter.com,https://www.rookscountyhealthcenter.com/cms-hpt.txt,https://www.rookscountyhealthcenter.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:33:23+00:00
 rooseveltmedical.org,https://rooseveltmedical.org/cms-hpt.txt,https://rooseveltmedical.org/cms-hpt.txt,200.0,text/plain,273,,,live,1,,True,2026-11-15T03:33:23+00:00
 rosebudhcc.org,https://rosebudhcc.org/cms-hpt.txt,https://rosebudhcc.org/cms-hpt.txt,200.0,text/plain,310,,,live,1,,True,2026-11-15T03:33:24+00:00
 roselandhospital.org,https://roselandhospital.org/cms-hpt.txt,https://roselandhospital.org/cms-hpt.txt,200.0,text/plain,316,,,live,1,,True,2026-11-15T03:33:24+00:00
@@ -2781,14 +2781,14 @@ rwjbh.org,https://rwjbh.org/cms-hpt.txt,https://www.rwjbh.org/cms-hpt.txt,200.0,
 rwjuh.edu,https://www.rwjuh.edu/cms-hpt.txt,https://www.rwjuh.edu/cms-hpt.txt,,,0,"ConnectTimeout: HTTPSConnectionPool(host='www.rwjuh.edu', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.rwjuh.edu', port=443) at 0x759310293dd0>, 'Co",timed out,,0,,False,2026-11-15T03:48:49+00:00
 rwmc.org,https://www.rwmc.org/cms-hpt.txt,https://www.chartercare.org/locations/rwmc/,200.0,text/html; charset=utf-8,61982,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:33:22+00:00
 rwstroud.com,https://rwstroud.com/cms-hpt.txt,https://rwstroud.com/cms-hpt.txt,200.0,text/plain,286,,,live,1,,True,2026-11-15T03:33:25+00:00
-sabinecountyhospital.com,https://www.sabinecountyhospital.com/cms-hpt.txt,https://www.sabinecountyhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:33:27+00:00
+sabinecountyhospital.com,https://www.sabinecountyhospital.com/cms-hpt.txt,https://www.sabinecountyhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:33:27+00:00
 sabinemedicalcenter.net,https://sabinemedicalcenter.net/cms-hpt.txt,https://sabinemedicalcenter.net/cms-hpt.txt,200.0,text/plain,247,,,live,1,,True,2026-11-15T03:33:27+00:00
 sacred-heart.org,https://www.sacred-heart.org/cms-hpt.txt,https://healthcare.ascension.org/sacred-heart,200.0,text/html; charset=utf-8,201122,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:33:29+00:00
 sage-rehab.org,https://www.sage-rehab.org/cms-hpt.txt,https://www.sage-rehab.org/cms-hpt.txt,,,0,"ConnectTimeout: HTTPSConnectionPool(host='www.sage-rehab.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.sage-rehab.org', port=443) at 0x75931029",timed out,,0,,False,2026-11-15T03:48:57+00:00
 sagehospitals.com,https://sagehospitals.com/cms-hpt.txt,https://sagehospitals.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,2729,,,live,40,,True,2026-11-15T03:33:27+00:00
 sagememorial.com,https://www.sagememorial.com/cms-hpt.txt,https://sagememorial.com/cms-hpt.txt,404.0,text/html; charset=UTF-8,312728,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:33:29+00:00
 sagewesthealthcare.com,https://sagewesthealthcare.com/cms-hpt.txt,https://www.sagewesthealthcare.com/cms-hpt.txt,200.0,text/plain; charset=ISO-8859-1,594,,,live,2,,True,2026-11-15T03:33:28+00:00
-sahchicago.org,https://www.sahchicago.org/cms-hpt.txt,https://www.sahchicago.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:33:29+00:00
+sahchicago.org,https://www.sahchicago.org/cms-hpt.txt,https://www.sahchicago.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:33:29+00:00
 sahealth.com,https://sahealth.com/cms-hpt.txt,https://www.sahealth.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,12812,,,live,24,,True,2026-11-15T03:20:12+00:00
 sahpendleton.org,https://sahpendleton.org/cms-hpt.txt,https://www.sahpendleton.org/cms-hpt.txt,200.0,text/plain;charset=iso-8859-1,372,,,live,1,,True,2026-11-15T03:34:22+00:00
 saintalphonsus.org,https://saintalphonsus.org/cms-hpt.txt,https://www.saintalphonsus.org/sites/default/files/cms-hpt.txt,200.0,text/plain,2201,,,live,6,,True,2026-11-15T03:33:29+00:00
@@ -2862,14 +2862,14 @@ scenicmountainmedical.com,https://www.scenicmountainmedical.com/cms-hpt.txt,http
 scenicmountainmedical.org,https://www.scenicmountainmedical.org/cms-hpt.txt,https://www.scenicmountainmedical.org/cms-hpt.txt,,,0,"ConnectTimeout: HTTPSConnectionPool(host='www.scenicmountainmedical.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.scenicmountainmedical.org', p",timed out,,0,,False,2026-11-15T04:03:52+00:00
 sch-hollywood.com,https://www.sch-hollywood.com/cms-hpt.txt,https://search.hospitalpriceindex.com/7923/cms-hpt.txt,200.0,text/html,2843,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:34:14+00:00
 schealth.org,https://schealth.org/cms-hpt.txt,https://schealth.org/cms-hpt.txt,200.0,text/plain,364,,,live,1,,True,2026-11-15T03:33:46+00:00
-schealthnd.com,https://www.schealthnd.com/cms-hpt.txt,https://www.schealthnd.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:34:06+00:00
+schealthnd.com,https://www.schealthnd.com/cms-hpt.txt,https://www.schealthnd.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:34:06+00:00
 scheurer.org,https://scheurer.org/cms-hpt.txt,https://res.cloudinary.com/dpmykpsih/raw/upload/scheurer-site-278/media/r/3da11b9db9914f388a3eaed444eae609/cms-hpt.txt,200.0,text/plain,340,,,live,1,,True,2026-11-15T03:33:42+00:00
 schneckmed.org,https://schneckmed.org/cms-hpt.txt,https://www.schneckmed.org/cms-hpt.txt,200.0,text/plain,381,,,live,1,,True,2026-11-15T03:33:43+00:00
 schosp.com,https://schosp.com/cms-hpt.txt,https://schosp.com/cms-hpt.txt,200.0,text/plain,318,,,live,1,,True,2026-11-15T03:34:52+00:00
-schuylerhospital.org,https://www.schuylerhospital.org/cms-hpt.txt,https://www.schuylerhospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:33:43+00:00
+schuylerhospital.org,https://www.schuylerhospital.org/cms-hpt.txt,https://www.schuylerhospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:33:43+00:00
 schwabrehab.org,https://www.schwabrehab.org/cms-hpt.txt,https://www.schwabrehab.org/cms-hpt.txt,404.0,,0,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:33:43+00:00
 sclhealth.org,https://www.sclhealth.org/cms-hpt.txt,https://www.intermountainhealth.org/,200.0,text/html; charset=utf-8,447071,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:21:28+00:00
-scmchealth.com,https://www.scmchealth.com/cms-hpt.txt,https://www.scmchealth.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:33:42+00:00
+scmchealth.com,https://www.scmchealth.com/cms-hpt.txt,https://www.scmchealth.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:33:42+00:00
 scmcinc.org,https://scmcinc.org/cms-hpt.txt,https://www.scmcinc.org/wp-content/uploads/2026/07/NEW-source-pg-url_website-072126.txt,200.0,text/plain; charset=UTF-8,336,,,live,1,,True,2026-11-15T03:34:49+00:00
 scmh.org,https://www.scmh.org/cms-hpt.txt,https://scmh.org/cms-hpt.txt,404.0,text/html; charset=UTF-8,368350,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:33:45+00:00
 scmhks.org,https://scmhks.org/cms-hpt.txt,http://www.scmhks.org/cms-hpt.txt,200.0,text/plain,315,,,live,1,,True,2026-11-15T03:34:02+00:00
@@ -2882,7 +2882,7 @@ scottmemorial.com,https://www.scottmemorial.com/cms-hpt.txt,https://www.scottmem
 scripps.org,https://scripps.org/cms-hpt.txt,https://www.scripps.org/cms-hpt.txt,200.0,text/plain,1702,,,live,5,,True,2026-11-15T03:33:44+00:00
 scrmc.com,https://scrmc.com/cms-hpt.txt,https://scrmc.com/cms-hpt.txt,200.0,text/plain,275,,,live,1,,True,2026-11-15T03:34:06+00:00
 scrmc.org,https://scrmc.org/cms-hpt.txt,https://www.scrmc.org/cms-hpt.txt,200.0,text/plain,359,,,live,1,,True,2026-11-15T03:34:27+00:00
-scsh.com,https://www.scsh.com/cms-hpt.txt,https://www.scsh.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:34:25+00:00
+scsh.com,https://www.scsh.com/cms-hpt.txt,https://www.scsh.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:34:25+00:00
 scvh.org,https://www.scvh.org/cms-hpt.txt,https://www.scvh.org/cms-hpt.txt,403.0,text/html; charset=UTF-8,4543,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:32:41+00:00
 scvmc.scvh.org,https://www.scvmc.scvh.org/cms-hpt.txt,https://www.scvmc.scvh.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.scvmc.scvh.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.scvmc.scvh.org', port=443): Failed to re",refused automated access (HTTP 403),,0,,False,2026-11-15T03:33:49+00:00
 sdch.com,https://www.sdch.com/cms-hpt.txt,https://sdch.com/cms-hpt.txt,404.0,text/html; charset=UTF-8,94362,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:36:50+00:00
@@ -2910,7 +2910,7 @@ serenityhospital.com,https://serenityhospital.com/cms-hpt.txt,https://serenityho
 seton.net,https://www.seton.net/cms-hpt.txt,https://healthcare.ascension.org,200.0,text/html; charset=utf-8,101843,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:17:58+00:00
 setonharkerheights.net,https://setonharkerheights.net/cms-hpt.txt,https://setonharkerheights.net/cms-hpt.txt,200.0,text/plain; charset=UTF-8,339,,,live,1,,True,2026-11-15T03:33:52+00:00
 seymourhospital.com,https://seymourhospital.com/cms-hpt.txt,https://seymourhospital.com/cms-hpt.txt,200.0,text/plain,262,,,live,1,,True,2026-11-15T03:33:52+00:00
-sf.gov,https://www.sf.gov/cms-hpt.txt,https://www.sf.gov/cms-hpt.txt,202.0,text/html; charset=UTF-8,0,,HTTP 202,,0,,False,2026-11-15T03:26:51+00:00
+sf.gov,https://www.sf.gov/cms-hpt.txt,https://www.sf.gov/cms-hpt.txt,202.0,text/html; charset=UTF-8,0,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:26:51+00:00
 sfcjl.org,https://sfcjl.org/cms-hpt.txt,https://sfcjl.org/cms-hpt.txt,200.0,text/plain,261,,,live,1,,True,2026-11-15T03:25:56+00:00
 sfcommunityhospitals.ucsfhealth.org,https://sfcommunityhospitals.ucsfhealth.org/cms-hpt.txt,https://sfcommunityhospitals.ucsfhealth.org/cms-hpt.txt,200.0,text/plain,826,,,live,2,,True,2026-11-15T03:36:00+00:00
 sfmc.net,https://sfmc.net/cms-hpt.txt,https://www.sfmc.net/wp-content/uploads/cms-hpt.txt,200.0,text/plain,313,,,live,1,,True,2026-11-15T03:33:32+00:00
@@ -2920,7 +2920,7 @@ sghs.org,https://sghs.org/cms-hpt.txt,https://www.sghs.org/cms-hpt.txt,200.0,tex
 sgmc.org,https://sgmc.org/cms-hpt.txt,https://www.sgmc.org/cms-hpt.txt,200.0,text/plain,874,,,live,3,,True,2026-11-15T03:33:52+00:00
 sgmh.org,https://sgmh.org/cms-hpt.txt,https://www.sgmh.org/cms-hpt.txt,200.0,text/plain; charset=utf-8,304,,,live,1,,True,2026-11-15T03:33:35+00:00
 shamrock.health,https://shamrock.health/cms-hpt.txt,https://shamrock.health/cms-hpt.txt,200.0,text/plain,267,,,live,1,,True,2026-11-15T03:23:54+00:00
-shamrockhospital.com,https://www.shamrockhospital.com/cms-hpt.txt,https://www.shamrockhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:33:53+00:00
+shamrockhospital.com,https://www.shamrockhospital.com/cms-hpt.txt,https://www.shamrockhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:33:53+00:00
 shannonhealth.com,https://shannonhealth.com/cms-hpt.txt,https://www.shannonhealth.com/cms-hpt.txt,200.0,text/plain,1832,,,live,5,,True,2026-11-15T03:33:53+00:00
 sharonregionalhealthsystem.org,https://sharonregionalhealthsystem.org/cms-hpt.txt,https://sharonregionalhealthsystem.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,320,,,live,1,,True,2026-11-15T03:33:53+00:00
 sharonregionalmedical.org,https://www.sharonregionalmedical.org/cms-hpt.txt,https://www.sharonregionalmedical.org/cms-hpt.txt,404.0,,0,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:33:54+00:00
@@ -3055,7 +3055,7 @@ spartanburgregional.com,https://spartanburgregional.com/cms-hpt.txt,https://www.
 speakcdn.com,https://www.speakcdn.com/cms-hpt.txt,https://www.speakcdn.com/cms-hpt.txt,404.0,text/html,594,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:18:11+00:00
 spearehospital.com,https://spearehospital.com/cms-hpt.txt,https://spearehospital.com/cms-hpt.txt,200.0,text/plain,289,,,live,1,,True,2026-11-15T03:34:19+00:00
 specialistshospitalshreveport.com,https://specialistshospitalshreveport.com/cms-hpt.txt,https://specialistshospitalshreveport.com/cms-hpt.txt,200.0,text/plain,316,,,live,1,,True,2026-11-15T03:34:19+00:00
-specialtyhospitalcj.com,https://www.specialtyhospitalcj.com/cms-hpt.txt,https://www.specialtyhospitalcj.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:34:19+00:00
+specialtyhospitalcj.com,https://www.specialtyhospitalcj.com/cms-hpt.txt,https://www.specialtyhospitalcj.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:34:19+00:00
 specialtymonroe.com,https://specialtymonroe.com/cms-hpt.txt,https://www.specialtymonroe.com/cms-hpt.txt,200.0,text/plain,383,,,live,1,,True,2026-11-15T03:18:06+00:00
 specialtyrehabhospital.com,https://specialtyrehabhospital.com/cms-hpt.txt,https://069553eb-49d2-4fc3-a7ef-65716d56e82c.usrfiles.com/ugd/069553_9a723b5ab5264117900d69889ad3f2cd.txt,200.0,text/plain,244,,,live,1,,True,2026-11-15T03:34:19+00:00
 spectrumhealth.org,https://www.spectrumhealth.org/cms-hpt.txt,https://www.spectrumhealth.org/cms-hpt.txt,403.0,text/html,919,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:18:13+00:00
@@ -3106,7 +3106,7 @@ starvalleyhealth.org,https://starvalleyhealth.org/cms-hpt.txt,https://starvalley
 state.ms.us,https://www.state.ms.us/cms-hpt.txt,https://www.state.ms.us/cms-hpt.txt,,,0,"SSLError: HTTPSConnectionPool(host='www.state.ms.us', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by SSLError(SSLCertVerificationError(1, ""[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify ",TLS certificate error,,0,,False,2026-11-15T03:30:05+00:00
 state.sc.us,https://www.state.sc.us/cms-hpt.txt,https://www.state.sc.us/cms-hpt.txt,,,0,"ConnectTimeout: HTTPSConnectionPool(host='www.state.sc.us', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.state.sc.us', port=443) at 0x7592dc17f560>,",timed out,,0,,False,2026-11-15T03:29:05+00:00
 state.tx.us,https://www.state.tx.us/cms-hpt.txt,https://www.state.tx.us/cms-hpt.txt,,,0,"ConnectTimeout: HTTPSConnectionPool(host='www.state.tx.us', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.state.tx.us', port=443) at 0x7593187c9ca0>,",timed out,,0,,False,2026-11-15T03:41:33+00:00
-stauntonhospital.org,https://www.stauntonhospital.org/cms-hpt.txt,https://www.stauntonhospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:19:26+00:00
+stauntonhospital.org,https://www.stauntonhospital.org/cms-hpt.txt,https://www.stauntonhospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:19:26+00:00
 stbernards.info,https://www.stbernards.info/cms-hpt.txt,https://www.stbernards.info/cms-hpt.txt,403.0,text/html,390,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:19:47+00:00
 stbh.org,https://stbh.org/cms-hpt.txt,https://stbh.org/cms-hpt.txt,200.0,text/plain,282,,,live,1,,True,2026-11-15T03:34:23+00:00
 stcatherinehospital.org,https://www.stcatherinehospital.org/cms-hpt.txt,https://www.stcatherinehospital.org/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.stcatherinehospital.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NewConnectionError(""HTTPSConnection(host='www.stcatherinehospital.org', port=4",connection failed,,0,,False,2026-11-15T03:34:48+00:00
@@ -3212,11 +3212,11 @@ summitoakshospital.com,https://summitoakshospital.com/cms-hpt.txt,https://summit
 summitpacificmedicalcenter.org,https://summitpacificmedicalcenter.org/cms-hpt.txt,https://summitpacificmedicalcenter.org/cms-hpt.txt,200.0,text/plain,316,,,live,1,,True,2026-11-15T03:34:53+00:00
 summitridgehospital.net,https://summitridgehospital.net/cms-hpt.txt,https://summitridgehospital.net/wp-content/uploads/2024/09/cms-hpt.txt,200.0,text/plain; charset=UTF-8,291,,,live,1,,True,2026-11-15T03:34:56+00:00
 sumnercountyhospital.org,https://www.sumnercountyhospital.org/cms-hpt.txt,https://www.sumnercountyhospital.org/cms-hpt.txt,404.0,,0,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:18:29+00:00
-sunbehavioral.com,https://www.sunbehavioral.com/cms-hpt.txt,https://www.sunbehavioral.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:34:54+00:00
-suncolumbus.com,https://www.suncolumbus.com/cms-hpt.txt,https://www.suncolumbus.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:34:54+00:00
-sundelaware.com,https://www.sundelaware.com/cms-hpt.txt,https://www.sundelaware.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:34:54+00:00
-sunhouston.com,https://www.sunhouston.com/cms-hpt.txt,https://www.sunhouston.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:34:55+00:00
-sunkentucky.com,https://www.sunkentucky.com/cms-hpt.txt,https://www.sunkentucky.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:34:54+00:00
+sunbehavioral.com,https://www.sunbehavioral.com/cms-hpt.txt,https://www.sunbehavioral.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:34:54+00:00
+suncolumbus.com,https://www.suncolumbus.com/cms-hpt.txt,https://www.suncolumbus.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:34:54+00:00
+sundelaware.com,https://www.sundelaware.com/cms-hpt.txt,https://www.sundelaware.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:34:54+00:00
+sunhouston.com,https://www.sunhouston.com/cms-hpt.txt,https://www.sunhouston.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:34:55+00:00
+sunkentucky.com,https://www.sunkentucky.com/cms-hpt.txt,https://www.sunkentucky.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:34:54+00:00
 sunrisehealthinfo.com,https://sunrisehealthinfo.com/cms-hpt.txt,https://www.sunrisehealthinfo.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,15638,,,live,26,,True,2026-11-15T03:29:27+00:00
 sunrisehospital.com,https://sunrisehospital.com/cms-hpt.txt,https://sunrisehospital.com/cms-hpt.txt,200.0,text/plain;charset=UTF-8,6113,,,live,16,,True,2026-11-15T03:34:55+00:00
 supportsierranevada.org,https://www.supportsierranevada.org/cms-hpt.txt,https://supportsierranevada.org/cms-hpt.txt,404.0,text/html,1245,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:33:59+00:00
@@ -3247,7 +3247,7 @@ swhealthcare.net,https://swhealthcare.net/cms-hpt.txt,https://swhealthcare.net/f
 swhealthcaresystem.com,https://swhealthcaresystem.com/cms-hpt.txt,https://www.southwesthealthcare.com:443/wp-content/uploads/2026/01/cms-hpt.txt,200.0,text/plain; charset=UTF-8,1398,,,live,4,unknown keys: https,True,2026-11-15T03:34:17+00:00
 swhpalmdaleregional.com,https://swhpalmdaleregional.com/cms-hpt.txt,https://swhpalmdaleregional.com/wp-content/uploads/2025/12/cms-hpt.txt,200.0,text/plain; charset=UTF-8,341,,,live,1,,True,2026-11-15T03:30:54+00:00
 swhtemeculavalley.com,https://swhtemeculavalley.com/cms-hpt.txt,https://swhtemeculavalley.com/wp-content/uploads/2025/11/cms-hpt.txt,200.0,text/plain; charset=UTF-8,323,,,live,1,,True,2026-11-15T03:35:19+00:00
-swisherhospital.com,https://www.swisherhospital.com/cms-hpt.txt,https://www.swisherhospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:35:00+00:00
+swisherhospital.com,https://www.swisherhospital.com/cms-hpt.txt,https://www.swisherhospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:35:00+00:00
 swmconline.com,https://www.swmconline.com/cms-hpt.txt,https://www.swmconline.com/cms-hpt.txt,,,0,"SSLError: HTTPSConnectionPool(host='www.swmconline.com', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by SSLError(SSLCertVerificationError(1, ""[SSL: CERTIFICATE_VERIFY_FAILED] certificate veri",TLS certificate error,,0,,False,2026-11-15T03:35:08+00:00
 swmedcenter.com,https://swmedcenter.com/cms-hpt.txt,https://res.cloudinary.com/dpmykpsih/raw/upload/southwest-medical-site-481/media/r/9261d12c745f4be0821109dec7ecac48/cms-hpt.txt,200.0,text/plain,336,,,live,1,,True,2026-11-15T03:34:17+00:00
 sycamorespringshealth.com,https://sycamorespringshealth.com/cms-hpt.txt,https://www.sycamorespringshealth.com/cms-hpt.txt,200.0,text/plain,326,,,live,1,,True,2026-11-15T03:35:01+00:00
@@ -3334,7 +3334,7 @@ threecrossesregional.com,https://threecrossesregional.com/cms-hpt.txt,https://th
 threeriversbehavioral.org,https://threeriversbehavioral.org/cms-hpt.txt,https://threeriversbehavioral.org/wp-content/uploads/2025/10/cms-hpt.txt,200.0,text/plain; charset=UTF-8,315,,,live,1,,True,2026-11-15T03:35:48+00:00
 threerivershospital.net,https://threerivershospital.net/cms-hpt.txt,https://threerivershospital.net/cms-hpt.txt,200.0,text/plain,255,,,live,1,,True,2026-11-15T03:35:47+00:00
 threeriversmedicalcenter.com,https://threeriversmedicalcenter.com/cms-hpt.txt,https://threeriversmedicalcenter.com/cms-hpt.txt,200.0,text/plain,301,,,live,1,,True,2026-11-15T03:35:47+00:00
-thrivehospital.com,https://www.thrivehospital.com/cms-hpt.txt,https://www.thrivehospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:35:48+00:00
+thrivehospital.com,https://www.thrivehospital.com/cms-hpt.txt,https://www.thrivehospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:35:48+00:00
 throckmortonhospital.com,https://throckmortonhospital.com/cms-hpt.txt,https://throckmortonhospital.com/cms-hpt.txt,200.0,text/plain,372,,,live,1,,True,2026-11-15T03:35:48+00:00
 tidalhealth.org,https://tidalhealth.org/cms-hpt.txt,https://tidalhealth.org/cms-hpt.txt,200.0,text/plain,1064,,,live,3,,True,2026-11-15T03:17:59+00:00
 tidelandshealth.org,https://www.tidelandshealth.org/cms-hpt.txt,https://www.tidelandshealth.org/cms-hpt.txt,403.0,text/html,394,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:35:48+00:00
@@ -3428,7 +3428,7 @@ ucvh.org,https://ucvh.org/cms-hpt.txt,https://www.ucvh.org/cms-hpt/ucvh/cms-hpt.
 ufhealth.org,https://ufhealth.org/cms-hpt.txt,https://ufhealth.org/cms-hpt.txt,200.0,text/plain; charset=utf-8,1922,,,live,7,,True,2026-11-15T03:20:53+00:00
 ufhealthjax.org,https://ufhealthjax.org/cms-hpt.txt,https://ufhealthjax.org/cms-hpt.txt,200.0,text/plain; charset=utf-8,1922,,,live,7,,True,2026-11-15T03:33:53+00:00
 uhcc.com,https://uhcc.com/cms-hpt.txt,https://www.uhcc.com/cms-hpt.txt,200.0,text/plain,280,,,live,1,,True,2026-11-15T03:36:04+00:00
-uhd.org,https://www.uhd.org/cms-hpt.txt,https://www.uhd.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:36:04+00:00
+uhd.org,https://www.uhd.org/cms-hpt.txt,https://www.uhd.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:36:04+00:00
 uhhg.org,https://uhhg.org/cms-hpt.txt,https://union.health/cms-hpt.txt,200.0,text/plain,854,,,live,3,,True,2026-11-15T03:27:35+00:00
 uhhospitals.org,https://uhhospitals.org/cms-hpt.txt,https://www.uhhospitals.org/cms-hpt.txt,200.0,text/plain,5514,,,live,14,,True,2026-11-15T03:19:03+00:00
 uhnj.org,https://uhnj.org/cms-hpt.txt,https://uhnj.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,295,,,live,1,,True,2026-11-15T03:35:41+00:00
@@ -3582,7 +3582,7 @@ vistahealth.com,https://vistahealth.com/cms-hpt.txt,https://vistahealth.com/cms-
 vitruvianhealth.com,https://vitruvianhealth.com/cms-hpt.txt,https://vitruvianhealth.com/cms-hpt.txt,200.0,text/plain,1056,,,live,3,,True,2026-11-15T03:17:55+00:00
 vmfh.org,https://vmfh.org/cms-hpt.txt,https://www.vmfh.org/cms-hpt.txt,200.0,text/plain;charset=iso-8859-1,2888,,,live,8,,True,2026-11-15T03:22:58+00:00
 vmh.org,https://vmh.org/cms-hpt.txt,https://www.vmh.org/cms-hpt.txt,200.0,text/plain,333,,,live,1,unknown keys: hospital-location-name,True,2026-11-15T03:36:27+00:00
-voyageshealth.com,https://www.voyageshealth.com/cms-hpt.txt,https://www.voyageshealth.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:36:32+00:00
+voyageshealth.com,https://www.voyageshealth.com/cms-hpt.txt,https://www.voyageshealth.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:36:32+00:00
 vrh.org,https://vrh.org/cms-hpt.txt,https://vrh.org/cms-hpt.txt,200.0,text/plain,458,,,live,1,,True,2026-11-15T03:36:24+00:00
 vrhamarillo.com,https://www.vrhamarillo.com/cms-hpt.txt,https://vrhamarillo.com/cms-hpt.txt,403.0,text/html; charset=UTF-8,7836,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:30:15+00:00
 vrhdenver.com,https://www.vrhdenver.com/cms-hpt.txt,https://www.vrhdenver.com/cms-hpt.txt,,,0,"ConnectionError: HTTPSConnectionPool(host='www.vrhdenver.com', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by NameResolutionError(""HTTPSConnection(host='www.vrhdenver.com', port=443): Failed to reso",website address does not resolve,,0,,False,2026-11-15T03:20:21+00:00
@@ -3630,7 +3630,7 @@ wchs-wy.org,https://wchs-wy.org/cms-hpt.txt,https://783f2ce5-aaa6-4179-b159-820a
 wchsystems.com,https://wchsystems.com/cms-hpt.txt,https://wchsystems.com/cms-hpt.txt,200.0,text/plain,283,,,live,1,,True,2026-11-15T03:36:42+00:00
 wcmh.net,https://wcmh.net/cms-hpt.txt,https://www.wcmh.net/cms-hpt.txt,200.0,text/plain; charset=UTF-8,302,,,live,1,,True,2026-11-15T03:37:11+00:00
 wcmhosp.org,https://www.wcmhosp.org/cms-hpt.txt,https://www.wcmhosp.org/cms-hpt.txt,404.0,text/html,146,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:36:36+00:00
-wcrmc.com,https://www.wcrmc.com/cms-hpt.txt,https://www.wcrmc.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:36:36+00:00
+wcrmc.com,https://www.wcrmc.com/cms-hpt.txt,https://www.wcrmc.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:36:36+00:00
 wdhospital.com,https://www.wdhospital.com/cms-hpt.txt,https://www.wdhospital.com/cms-hpt.txt,,,0,"SSLError: HTTPSConnectionPool(host='www.wdhospital.com', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate veri",TLS certificate error,,0,,False,2026-11-15T03:37:33+00:00
 wdhospital.org,https://www.wdhospital.org/cms-hpt.txt,https://www.wdhospital.org/cms-hpt.txt,404.0,text/html; charset=utf-8,397,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:36:41+00:00
 wearememorial.com,https://wearememorial.com/cms-hpt.txt,https://wearememorial.com/cms-hpt.txt,200.0,text/plain,866,,,live,3,,True,2026-11-15T03:28:32+00:00
@@ -3677,7 +3677,7 @@ wexnermedical.osu.edu,https://wexnermedical.osu.edu/cms-hpt.txt,https://wexnerme
 wfhealthcare.org,https://www.wfhealthcare.org/cms-hpt.txt,https://www.wfhealthcare.org/cms-hpt.txt,,,0,"ConnectTimeout: HTTPSConnectionPool(host='www.wfhealthcare.org', port=443): Max retries exceeded with url: /cms-hpt.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.wfhealthcare.org', port=443) at 0x7593",timed out,,0,,False,2026-11-15T03:33:47+00:00
 wfph.org,https://wfph.org/cms-hpt.txt,https://www.wfph.org/cms-hpt.txt,200.0,text/plain,333,,,live,1,,True,2026-11-15T03:36:43+00:00
 wgh.org,https://wgh.org/cms-hpt.txt,https://pub-dd9ed2ce8da741aba680475ac31af6a3.r2.dev/cms-hpt.txt,200.0,text/plain,285,,,live,1,,True,2026-11-15T03:36:35+00:00
-wghospital.com,https://www.wghospital.com/cms-hpt.txt,https://www.wghospital.com/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:36:56+00:00
+wghospital.com,https://www.wghospital.com/cms-hpt.txt,https://www.wghospital.com/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:36:56+00:00
 wheatlandmemorial.org,https://www.wheatlandmemorial.org/cms-hpt.txt,https://www.swaller.net/,403.0,text/html; charset=UTF-8,5565,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:36:53+00:00
 wheelinghospital.org,https://www.wheelinghospital.org/cms-hpt.txt,https://wvumedicine.org/locations/wheeling/,200.0,text/html; charset=UTF-8,180415,,returned a web page instead of a text file,,0,"fatal: response is HTML, not a cms-hpt.txt file",False,2026-11-15T03:36:50+00:00
 whhs.com,https://whhs.com/cms-hpt.txt,https://www.whhs.com/cms-hpt.txt,200.0,text/plain,334,,,live,1,,True,2026-11-15T03:36:36+00:00
@@ -3776,7 +3776,7 @@ www.doctorscenterhospital.com,https://www.doctorscenterhospital.com/cms-hpt.txt,
 www.ellinwooddistricthospital.org,https://www.ellinwooddistricthospital.org/cms-hpt.txt,https://ab5607d9-30d6-4a07-abf0-9492f9141abf.usrfiles.com/ugd/ab5607_5c966f5b116443029cd43e2c686e1b33.txt,200.0,text/plain,299,,,live,1,,True,2026-11-15T03:20:27+00:00
 www.ferrellhospital.org,https://www.ferrellhospital.org/cms-hpt.txt,https://www.ferrellhospital.org/cms-hpt.txt,200.0,text/plain,366,,,live,1,,True,2026-11-15T03:20:50+00:00
 www.geisingerbehavioral.com,https://www.geisingerbehavioral.com/cms-hpt.txt,https://www.geisingerbehavioral.com/cms-hpt.txt,200.0,text/plain; charset=utf-8,783,,,live,2,,True,2026-11-15T03:21:19+00:00
-www.gwch.org,https://gwch.org/cms-hpt.txt,https://gwch.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:21:38+00:00
+www.gwch.org,https://gwch.org/cms-hpt.txt,https://gwch.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:21:38+00:00
 www.hamptonregional.org,https://www.hamptonregional.org/cms-hpt.txt,https://www.hamptonregional.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,307,,,live,1,,True,2026-11-15T03:21:58+00:00
 www.hansenfamilyhospital.com,https://www.hansenfamilyhospital.com/cms-hpt.txt,https://www.hansenfamilyhospital.com/cms-hpt.txt,200.0,text/plain,333,,,live,1,,True,2026-11-15T03:21:56+00:00
 www.hazelhawkins.com,https://www.hazelhawkins.com/cms-hpt.txt,https://www.hazelhawkins.com/cms-hpt.txt,200.0,text/plain,685,,,live,1,,True,2026-11-15T03:22:11+00:00
@@ -3810,7 +3810,7 @@ www.ocspecialtyhealth.com,https://www.ocspecialtyhealth.com/cms-hpt.txt,https://
 www.ottawacountyhealthcenter.org,https://www.ottawacountyhealthcenter.org/cms-hpt.txt,https://www.ottawacountyhealthcenter.org/cms-hpt.txt,200.0,text/plain,292,,,live,1,,True,2026-11-15T03:30:32+00:00
 www.phhealthcare.org,https://www.phhealthcare.org/cms-hpt.txt,https://www.phhealthcare.org/cms-hpt.txt,200.0,text/plain,2428,,,live,9,,True,2026-11-15T03:31:15+00:00
 www.polarahealth.com,https://www.polarahealth.com/cms-hpt.txt,https://static1.squarespace.com/static/641cdb99a1fef46a48846e0c/t/6adfa6bcf699856e462fc19d/1793042108724/cms-hpt-1.txt,200.0,text/plain,249,,,live,1,,True,2026-11-15T03:35:31+00:00
-www.rankinhealth.org,https://rankinhealth.org/cms-hpt.txt,https://rankinhealth.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:32:33+00:00
+www.rankinhealth.org,https://rankinhealth.org/cms-hpt.txt,https://rankinhealth.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:32:33+00:00
 www.rchc.us,https://www.rchc.us/cms-hpt.txt,https://www.rchc.us/cms-hpt.txt,200.0,text/plain,283,,,live,1,,True,2026-11-15T03:32:33+00:00
 www.reevesregional.com,https://www.reevesregional.com/cms-hpt.txt,https://www.reevesregional.com/cms-hpt.txt,200.0,text/plain,330,,,live,1,,True,2026-11-15T03:32:38+00:00
 www.ridgeviewmonroe.com,https://www.ridgeviewmonroe.com/cms-hpt.txt,https://www.ridgeviewmonroe.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,472,,,live,1,,True,2026-11-15T03:33:01+00:00
@@ -3827,7 +3827,7 @@ www.silveroaksbehavioralhospital.com,https://www.silveroaksbehavioralhospital.co
 www.sistemamenonita.com,https://www.sistemamenonita.com/cms-hpt.txt,https://cdn.prod.website-files.com/62c6ed29952ea4d1578a5968/68378d96e3d5747e9451f98b_cms-hpt.txt,200.0,text/plain,3703,,,live,13,,True,2026-11-15T03:23:45+00:00
 www.sonomavalleyhospital.org,https://www.sonomavalleyhospital.org/cms-hpt.txt,https://www.sonomavalleyhospital.org/cms-hpt.txt,200.0,text/plain,304,,,live,1,,True,2026-11-15T03:34:03+00:00
 www.swarmc.org,https://www.swarmc.org/cms-hpt.txt,https://www.swarmc.org/cms-hpt.txt,200.0,text/plain; charset=UTF-8,317,,,live,1,,True,2026-11-15T03:34:17+00:00
-www.tchospital.us,https://tchospital.us/cms-hpt.txt,https://tchospital.us/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:35:58+00:00
+www.tchospital.us,https://tchospital.us/cms-hpt.txt,https://tchospital.us/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:35:58+00:00
 www.tidelandshealth.org,https://tidelandshealth.org/cms-hpt.txt,https://www.tidelandshealth.org/cms-hpt.txt,403.0,text/html,394,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:35:48+00:00
 www.trivalleyhealth.com,https://www.trivalleyhealth.com/cms-hpt.txt,https://www.trivalleyhealth.com/uploads/8/0/9/2/80927396/cms-hpt.txt,200.0,text/plain,315,,,live,1,,True,2026-11-15T03:35:52+00:00
 www.ubhhospital.com,https://www.ubhhospital.com/cms-hpt.txt,https://www.ubhhospital.com/cms-hpt.txt,200.0,text/plain,271,,,live,1,,True,2026-11-15T03:36:05+00:00
@@ -3848,7 +3848,7 @@ ych.us,https://ych.us/cms-hpt.txt,https://ych.us/cms-hpt.txt,200.0,text/plain; c
 ykhc.org,https://ykhc.org/cms-hpt.txt,https://www.ykhc.org/cms-hpt.txt,200.0,text/plain; charset=utf8,206,,,live,1,,True,2026-11-15T03:37:18+00:00
 ynhh.org,https://www.ynhh.org/cms-hpt.txt,https://www.ynhh.org/YNHHAssets%5Ccms-hpt.txt,403.0,text/html; charset=UTF-8,5750,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:37:16+00:00
 ynhhs.org,https://www.ynhhs.org/cms-hpt.txt,https://www.ynhhs.org/cms-hpt.txt,403.0,text/html; charset=UTF-8,5703,,refused automated access (HTTP 403),,0,,False,2026-11-15T03:18:25+00:00
-yoakumhospital.org,https://www.yoakumhospital.org/cms-hpt.txt,https://www.yoakumhospital.org/cms-hpt.txt,202.0,text/html,179,,HTTP 202,,0,,False,2026-11-15T03:37:17+00:00
+yoakumhospital.org,https://www.yoakumhospital.org/cms-hpt.txt,https://www.yoakumhospital.org/cms-hpt.txt,202.0,text/html,179,,refused automated access (HTTP 202),,0,,False,2026-11-15T03:37:17+00:00
 yorkhospital.com,https://yorkhospital.com/cms-hpt.txt,https://www.yorkhospital.com/cms-hpt.txt,200.0,text/plain,282,,,live,1,,True,2026-11-15T03:37:17+00:00
 yourcareeverywhere.com,https://www.yourcareeverywhere.com/cms-hpt.txt,https://www.yourcareeverywhere.com/cms-hpt.txt,404.0,text/html; charset=iso-8859-1,236,,no cms-hpt.txt (HTTP 404),,0,,False,2026-11-15T03:18:21+00:00
 yourcommunityhospital.com,https://yourcommunityhospital.com/cms-hpt.txt,https://yourcommunityhospital.com/cms-hpt.txt,200.0,text/plain; charset=UTF-8,333,,,live,1,,True,2026-11-15T03:19:24+00:00
