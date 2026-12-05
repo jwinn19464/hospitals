@@ -165,7 +165,6 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 061316,Q38251689,Spanish Peaks Regional Health Center,https://www.wikidata.org/wiki/Q38251689,http://www.sprhc.org/,1.0
 061321,Q60742324,Mt. San Rafael Hospital,https://www.wikidata.org/wiki/Q60742324,http://www.msrhc.org/,1.0
 070003,Q48977221,Day Kimball Hospital,https://www.wikidata.org/wiki/Q48977221,https://www.daykimball.org/,1.0
-070005,Q30281090,Waterbury Hospital,https://www.wikidata.org/wiki/Q30281090,http://www.waterburyhospital.org/,1.0
 070006,Q7597401,Stamford Hospital,https://www.wikidata.org/wiki/Q7597401,http://www.stamfordhospital.org/,1.0
 070010,Q4966597,Bridgeport Hospital,https://www.wikidata.org/wiki/Q4966597,http://www.bridgeporthospital.org/,1.0
 070011,Q16918162,Charlotte Hungerford Hospital,https://www.wikidata.org/wiki/Q16918162,http://www.charlottehungerford.org/,1.0
@@ -211,6 +210,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 100062,Q6936845,AdventHealth Ocala,https://www.wikidata.org/wiki/Q6936845,https://www.adventhealth.com/hospital/adventhealth-ocala,1.0
 100067,Q7587062,St. Anthony's Hospital,https://www.wikidata.org/wiki/Q7587062,https://baycare.org/sah,0.806
 100068,Q30269896,AdventHealth Daytona Beach,https://www.wikidata.org/wiki/Q30269896,https://www.adventhealth.com/hospital/adventhealth-daytona-beach,1.0
+100075,Q30280986,St. Joseph's Hospital,https://www.wikidata.org/wiki/Q30280986,https://www.baycare.org/sjh,0.818
 100087,Q7423233,Sarasota Memorial Hospital,https://www.wikidata.org/wiki/Q7423233,http://www.smh.com/,1.0
 100093,Q4857646,Baptist Hospital,https://www.wikidata.org/wiki/Q4857646,http://www.baptisthospital.com,1.0
 100099,Q14686090,AdventHealth Lake Wales,https://www.wikidata.org/wiki/Q14686090,https://adventhealth.com/hospital/adventhealth-lake-wales,1.0
@@ -223,6 +223,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 100127,Q14686234,Morton Plant Hospital,https://www.wikidata.org/wiki/Q14686234,https://baycare.org/mph,1.0
 100137,Q118903926,AdventHealth Heart of Florida,https://www.wikidata.org/wiki/Q118903926,https://www.adventhealth.com/hospital/adventhealth-heart-florida,1.0
 100168,Q4936104,Boca Raton Regional Hospital,https://www.wikidata.org/wiki/Q4936104,http://www.brrh.com/,1.0
+100173,Q30281511,AdventHealth Tampa,https://www.wikidata.org/wiki/Q30281511,https://www.adventhealth.com/hospital/adventhealth-tampa,1.0
 100187,Q30281260,Palmetto General Hospital,https://www.wikidata.org/wiki/Q30281260,https://www.palmettogeneral.com/,1.0
 100211,Q122363686,AdventHealth Dade City,https://www.wikidata.org/wiki/Q122363686,https://www.adventhealth.com/hospital/adventhealth-dade-city,1.0
 100220,Q18357534,Gulf Coast Medical Center,https://www.wikidata.org/wiki/Q18357534,https://www.leehealth.org/find-a-location/gulf-coast-medical-center-1,0.829
@@ -230,6 +231,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 100253,Q30288257,Jupiter Medical Center,https://www.wikidata.org/wiki/Q30288257,https://www.jupitermed.com/,1.0
 100258,Q50036579,Delray Medical Center,https://www.wikidata.org/wiki/Q50036579,https://www.delraymedicalctr.com/,1.0
 100265,Q6804151,Mease Countryside Hospital,https://www.wikidata.org/wiki/Q6804151,https://baycare.org/mch,1.0
+100271,Q6010468,H. Lee Moffitt Cancer Center & Research Institute,https://www.wikidata.org/wiki/Q6010468,https://www.moffitt.org/,0.944
 100277,Q30288010,Douglas Gardens Hospital,https://www.wikidata.org/wiki/Q30288010,http://www.miamijewishhealthsystems.org/healthcare-services-programs/hospital/,1.0
 100287,Q5582916,Good Samaritan Medical Center,https://www.wikidata.org/wiki/Q5582916,https://www.goodsamaritanmc.com/,1.0
 100289,Q30281796,Cleveland Clinic Florida,https://www.wikidata.org/wiki/Q30281796,http://my.clevelandclinic.org/florida,0.804
@@ -318,7 +320,6 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 143302,Q30282036,Shriners Hospitals for Children - Chicago,https://www.wikidata.org/wiki/Q30282036,http://www.shrinershospitalsforchildren.org/,0.844
 150001,Q87932404,Johnson Memorial Hospital,https://www.wikidata.org/wiki/Q87932404,http://www.johnsonmemorial.org,1.0
 150002,Q87932279,Methodist Hospitals,https://www.wikidata.org/wiki/Q87932279,http://www.methodisthospitals.org,1.0
-150005,Q87932417,Hendricks Regional Health,https://www.wikidata.org/wiki/Q87932417,http://www.hendrickshospital.org,1.0
 150006,Q30287846,La Porte Hospital,https://www.wikidata.org/wiki/Q30287846,https://www.nwhealthlaporte.com/,0.755
 150008,Q87932431,St. Catherine Hospital,https://www.wikidata.org/wiki/Q87932431,http://www.stcatherinehospital.org,1.0
 150012,Q87932106,Saint Joseph Regional Medical Center,https://www.wikidata.org/wiki/Q87932106,https://www.sjmed.com/location/saint-joseph-health-system-mishawaka-medical-center,1.0
@@ -442,7 +443,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 190036,Q7076440,Ochsner Medical Center,https://www.wikidata.org/wiki/Q7076440,http://www.ochsner.org/locations/ochsner-medical-center/,0.789
 190039,Q7985582,West Jefferson Medical Center,https://www.wikidata.org/wiki/Q7985582,http://www.wjmc.org/,1.0
 190044,Q96757837,Acadia General Hospital,https://www.wikidata.org/wiki/Q96757837,https://www.lafayettegeneral.com/location/acadia-general-hospital,1.0
-190064,Q7111020,Our Lady of the Lake Regional Medical Center,https://www.wikidata.org/wiki/Q7111020,https://ololrmc.com/Pages/Regional-Medical-Center.aspx,1.0
+190064,Q7111020,Our Lady of the Lake Regional Medical Center,https://www.wikidata.org/wiki/Q7111020,https://ololrmc.com/Pages/Regional-Medical-Center.aspx,0.794
 190065,Q4869470,Baton Rouge General Medical Center – Bluebonnet Campus,https://www.wikidata.org/wiki/Q4869470,http://www.bascompalmer.org,0.821
 190102,Q14502241,Our Lady of Lourdes Regional Medical Center,https://www.wikidata.org/wiki/Q14502241,https://lourdesrmc.com/Pages/Home.aspx,1.0
 190128,Q20160829,Woman's Hospital,https://www.wikidata.org/wiki/Q20160829,https://www.womans.org,0.796
@@ -517,6 +518,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 240066,Q50036818,Lakeview Hospital,https://www.wikidata.org/wiki/Q50036818,http://www.lakeviewhealth.org/lakeviewhospital,0.937
 240076,Q4985763,Buffalo Hospital,https://www.wikidata.org/wiki/Q4985763,https://www.allinahealth.org/Buffalo-Hospital/,1.0
 240078,Q30280170,Fairview Southdale Hospital,https://www.wikidata.org/wiki/Q30280170,http://www.fairview.org/Hospitals/Southdale/index.htm,0.84
+240080,Q7895801,University of Minnesota Medical Center,https://www.wikidata.org/wiki/Q7895801,http://www.uofmmedicalcenter.org/,0.774
 240104,Q19604563,St. Francis Regional Medical Center,https://www.wikidata.org/wiki/Q19604563,http://www.stfrancis-shakopee.com/,1.0
 240106,Q7309280,Regions Hospital,https://www.wikidata.org/wiki/Q7309280,http://www.regionshospital.com/rh/index.html,1.0
 240207,Q50036633,Fairview Ridges Hospital,https://www.wikidata.org/wiki/Q50036633,https://www.fairview.org/locations/fairview-ridges-hospital,0.836
@@ -538,6 +540,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 260137,Q118123456,Freeman Hospital West,https://www.wikidata.org/wiki/Q118123456,https://www.freemanhealth.com/location/freeman-hospital-west,0.904
 260141,Q7895835,University of Missouri Hospital,https://www.wikidata.org/wiki/Q7895835,https://stage.muhealth.org/locations/university-hospital/,0.823
 260142,Q108861048,Fitzgibbon Hospital,https://www.wikidata.org/wiki/Q108861048,https://www.fitzgibbon.org/,1.0
+260180,Q142382759,Christian Hospital,https://www.wikidata.org/wiki/Q142382759,https://www.bjc.org/locations/christian-hospital,0.76
 260186,Q30280633,Lake Regional Hospital,https://www.wikidata.org/wiki/Q30280633,http://www.lakeregional.com/,0.908
 261316,Q98136974,Mercy Medical Center - Aurora,https://www.wikidata.org/wiki/Q98136974,https://mercymedcenter.com/,0.9
 261337,Q50036973,Missouri Baptist Sullivan Hospital,https://www.wikidata.org/wiki/Q50036973,https://www.missouribaptistsullivan.org/,1.0
@@ -611,6 +614,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 330102,Q107026260,Kenmore Mercy Hospital,https://www.wikidata.org/wiki/Q107026260,https://www.chsbuffalo.org/kenmore-mercy-hospital,1.0
 330103,Q7085963,Olean General Hospital,https://www.wikidata.org/wiki/Q7085963,http://www.ogh.org/,1.0
 330104,Q30280958,Nyack Hospital,https://www.wikidata.org/wiki/Q30280958,https://www.montefiorenyack.org/,1.0
+33011F,Q4868960,Bath VA Medical Center,https://www.wikidata.org/wiki/Q4868960,https://www.va.gov/finger-lakes-health-care/locations/bath-va-medical-center/,1.0
 330140,Q30280882,St Joseph's Hospital Health Center,https://www.wikidata.org/wiki/Q30280882,https://www.sjhsyr.org/,1.0
 330151,Q50039305,St. James Mercy Hospital,https://www.wikidata.org/wiki/Q50039305,http://www.stjamesmercy.org/,0.786
 330153,Q30280058,Ellis Hospital,https://www.wikidata.org/wiki/Q30280058,http://www.ellishospital.org/,1.0
@@ -618,6 +622,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 330162,Q20880712,Northern Westchester Hospital,https://www.wikidata.org/wiki/Q20880712,http://www.nwhc.net,1.0
 330164,Q5758846,Highland Hospital,https://www.wikidata.org/wiki/Q5758846,https://www.urmc.rochester.edu/highland.aspx,1.0
 330175,Q64160636,Guthrie Cortland Medical Center,https://www.wikidata.org/wiki/Q64160636,https://www.guthrie.org/location/guthrie-cortland-medical-center,0.962
+330180,Q30288496,Samaritan Hospital,https://www.wikidata.org/wiki/Q30288496,http://www.nehealth.com/Medical_Care/SAM/,1.0
 330184,Q7564711,Montefiore New Rochelle Hospital,https://www.wikidata.org/wiki/Q7564711,http://www.montefiorehealthsystem.org/landing.cfm?id=16&_ga=1.194349293.1168836750.1468557391,1.0
 330193,Q30280272,Flushing Hospital Medical Center,https://www.wikidata.org/wiki/Q30280272,http://www.flushinghospital.org/,1.0
 330194,Q6735870,Maimonides Medical Center,https://www.wikidata.org/wiki/Q6735870,https://maimo.org/,1.0
@@ -820,8 +825,9 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 450035,Q16899615,St. Joseph Medical Center,https://www.wikidata.org/wiki/Q16899615,https://www.sjmctx.org/,1.0
 450044,Q43896485,William P. Clements Jr. University Hospital,https://www.wikidata.org/wiki/Q43896485,http://www.utswmedicine.org/hospitals-clinics/clements/,0.799
 450054,Q139681503,Baylor Scott & White McLane Children's Medical Center - Temple,https://www.wikidata.org/wiki/Q139681503,https://www.bswhealth.com/mclane-childrens/locations/temple-hospital,0.831
+450058,Q85745317,Baptist Medical Center,https://www.wikidata.org/wiki/Q85745317,https://www.baptisthealthsystem.com/location/detail/baptist-medical-center,1.0
 450068,Q6815447,Memorial Hermann–Texas Medical Center,https://www.wikidata.org/wiki/Q6815447,http://www.memorialhermann.org/locations/texas-medical-center/,1.0
-450076,Q1525831,The University of Texas MD Anderson Cancer Center,https://www.wikidata.org/wiki/Q1525831,https://www.mdanderson.org/,0.803
+450076,Q1525831,The University of Texas MD Anderson Cancer Center,https://www.wikidata.org/wiki/Q1525831,https://www.mdanderson.org/,0.804
 450079,Q139073814,Baylor Scott & White Medical Center – Irving,https://www.wikidata.org/wiki/Q139073814,https://www.bswhealth.com/locations/hospital/irving,0.989
 450083,Q98600524,UT Health East Texas-Tyler,https://www.wikidata.org/wiki/Q98600524,https://uthealtheasttexas.com/,0.923
 450101,Q139073630,Baylor Scott & White Medical Center – Hillcrest,https://www.wikidata.org/wiki/Q139073630,https://www.bswhealth.com/locations/hospital/hillcrest,1.0
@@ -831,8 +837,10 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 450148,Q123637876,Texas Health Harris Methodist Hospital Cleburne,https://www.wikidata.org/wiki/Q123637876,https://www.texashealth.org/locations/texas-health-cleburne,1.0
 450152,Q141446508,AdventHealth Central Texas,https://www.wikidata.org/wiki/Q141446508,https://www.adventhealth.com/hospital/adventhealth-central-texas,1.0
 450184,Q6815444,Memorial Hermann Healthcare System,https://www.wikidata.org/wiki/Q6815444,https://memorialhermann.org/,0.909
+450237,Q5113614,Christus Santa Rosa health system,https://www.wikidata.org/wiki/Q5113614,https://www.christushealth.org/santa-rosa,0.906
 450358,Q7751188,Houston Methodist Hospital,https://www.wikidata.org/wiki/Q7751188,http://www.houstonmethodist.org,1.0
 450372,Q139681488,Baylor Scott & White Hospital Medicine - Waxahachie,https://www.wikidata.org/wiki/Q139681488,https://www.bswhealth.com/locations/hospital/waxahachie,0.874
+450388,Q85785056,Methodist Hospital,https://www.wikidata.org/wiki/Q85785056,https://sahealth.com/locations/methodist-hospital/,1.0
 450422,Q139681469,Baylor Scott & White Medical Center - Uptown,https://www.wikidata.org/wiki/Q139681469,https://bayloruptown.com/,0.986
 450424,Q61439272,Houston Methodist Baytown Hospital,https://www.wikidata.org/wiki/Q61439272,https://www.houstonmethodist.org/locations/baytown/,1.0
 450462,Q7240782,Presbyterian Hospital of Dallas,https://www.wikidata.org/wiki/Q7240782,http://www.texashealth.org/dallas,0.817
@@ -845,9 +853,8 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 450820,Q50036718,Houston Methodist Sugar Land Hospital,https://www.wikidata.org/wiki/Q50036718,http://www.houstonmethodist.org/locations/sugar-land/,0.963
 450844,Q61439277,Houston Methodist Willowbrook Hospital,https://www.wikidata.org/wiki/Q61439277,https://www.houstonmethodist.org/locations/willowbrook/,1.0
 450853,Q139072302,Baylor Scott & White Medical Center – Frisco,https://www.wikidata.org/wiki/Q139072302,https://baylorfrisco.com,1.0
-450869,Q50036600,Doctors Hospital at Renaissance,https://www.wikidata.org/wiki/Q50036600,http://www.dhr-rgv.com/,0.878
+450869,Q50036600,Doctors Hospital at Renaissance,https://www.wikidata.org/wiki/Q50036600,http://www.dhr-rgv.com/,1.0
 450885,Q139067793,Baylor Scott & White Medical Center – Centennial,https://www.wikidata.org/wiki/Q139067793,https://www.bswhealth.com/locations/hospital/centennial,1.0
-450890,Q60749329,Baylor Scott & White Medical Center – Plano,https://www.wikidata.org/wiki/Q60749329,https://www.bswhealth.com/locations/hospital/plano,1.0
 451374,Q139101986,Baylor Scott & White Medical Center – Taylor,https://www.wikidata.org/wiki/Q139101986,https://www.bswhealth.com/locations/hospital/taylor,1.0
 451387,Q112128765,Uvalde Memorial Hospital,https://www.wikidata.org/wiki/Q112128765,http://www.umhtx.org,1.0
 451397,Q139040140,Baylor Scott & White Medical Center – Brenham,https://www.wikidata.org/wiki/Q139040140,https://www.bswhealth.com/locations/hospital/brenham,0.937
@@ -860,6 +867,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 453313,Q30294627,El Paso Children's Hospital,https://www.wikidata.org/wiki/Q30294627,https://elpasochildrens.org,1.0
 453314,Q7707955,Scottish Rite for Children,https://www.wikidata.org/wiki/Q7707955,http://www.tsrhc.org/,0.845
 454006,Q30639003,Terrell State Hospital,https://www.wikidata.org/wiki/Q30639003,https://dshs.texas.gov/mhhospitals/TerrellSH/default.shtm,1.0
+454011,Q30280955,San Antonio State Chest Hospital,https://www.wikidata.org/wiki/Q30280955,https://www.dshs.texas.gov/tcid,0.765
 454076,Q5664844,Harris County Psychiatric Center,https://www.wikidata.org/wiki/Q5664844,http://hcpc.uth.tmc.edu,1.0
 460001,Q7902518,Utah Valley Hospital,https://www.wikidata.org/wiki/Q7902518,https://intermountainhealthcare.org/locations/utah-valley-hospital/,0.78
 460003,Q7405892,Holy Cross Hospital - Salt Lake,https://www.wikidata.org/wiki/Q7405892,http://www.saltlakeregional.com https://www.mountain.commonspirit.org/location/holy-cross-hospital-salt-lake,1.0
@@ -870,7 +878,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 460013,Q6925376,Mountain View Hospital,https://www.wikidata.org/wiki/Q6925376,http://www.mvhpayson.com,1.0
 460014,Q6925434,Mountain West Medical Center,https://www.wikidata.org/wiki/Q6925434,https://www.mountainwestmc.com/,1.0
 460023,Q4743841,American Fork Hospital,https://www.wikidata.org/wiki/Q4743841,http://www.intermountainhealthcare.org/hospitals/americanfork/,1.0
-460039,Q130435950,Bear RIver Valley Hospital,https://www.wikidata.org/wiki/Q130435950,https://intermountainhealthcare.org/locations/bear-river-valley-hospital,1.0
+460039,Q130435950,Bear RIver Valley Hospital,https://www.wikidata.org/wiki/Q130435950,https://intermountainhealthcare.org/locations/bear-river-valley-hospital,0.826
 460043,Q7101531,Orem Community Hospital,https://www.wikidata.org/wiki/Q7101531,http://intermountainhealthcare.org/hospitals/orem/Pages/home.aspx,1.0
 460047,Q30281054,St. Mark's Hospital,https://www.wikidata.org/wiki/Q30281054,https://mountainstar.com/locations/st-marks-hospital/,1.0
 460052,Q7807642,Timpanogos Regional Hospital,https://www.wikidata.org/wiki/Q7807642,http://www.timpanogosregionalhospital.com/,1.0
@@ -924,7 +932,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 500151,Q121461248,St. Anthony Hospital,https://www.wikidata.org/wiki/Q121461248,https://www.vmfh.org/our-hospitals/st-anthony-hospital,1.0
 501322,Q50039175,Ferry County Memorial Hospital,https://www.wikidata.org/wiki/Q50039175,http://www.fcphd.org/,1.0
 501323,Q16892891,Jefferson Healthcare Hospital,https://www.wikidata.org/wiki/Q16892891,http://www.jeffersonhealthcare.org/,0.945
-501327,Q50039349,Whitman Hospital & Medical Center,https://www.wikidata.org/wiki/Q50039349,https://www.whitmanhospital.org/ https://www.whmc.org/,0.982
+501327,Q50039349,Whitman Hospital & Medical Center,https://www.wikidata.org/wiki/Q50039349,https://www.whmc.org/ https://www.whitmanhospital.org/,0.982
 501335,Q7587851,St. Elizabeth Hospital,https://www.wikidata.org/wiki/Q7587851,https://www.vmfh.org/our-hospitals/st-elizabeth-hospital,1.0
 503300,Q7442069,Seattle Children's,https://www.wikidata.org/wiki/Q7442069,https://seattlechildrens.org,0.94
 503302,Q30282041,Shriners Hospitals for Children - Spokane,https://www.wikidata.org/wiki/Q30282041,http://www.shrinershospitalsforchildren.org/en/Locations/spokane,0.844
@@ -932,6 +940,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 510006,Q30292520,United Hospital Center,https://www.wikidata.org/wiki/Q30292520,https://wvumedicine.org/united-hospital-center/,1.0
 510007,Q7590351,St. Mary's Medical Center,https://www.wikidata.org/wiki/Q7590351,http://www.st-marys.org/,0.808
 510022,Q5084102,Charleston Area Medical Center,https://www.wikidata.org/wiki/Q5084102,https://www.camc.org/,1.0
+510024,Q6901810,Mon Health Medical Center,https://www.wikidata.org/wiki/Q6901810,https://www.monhealth.com/,1.0
 510038,Q104563412,Stonewall Jackson Memorial Hospital,https://www.wikidata.org/wiki/Q104563412,https://www.stonewalljacksonhospital.com/,0.853
 510050,Q30281153,Wheeling Hospital,https://www.wikidata.org/wiki/Q30281153,https://wheelinghospital.org/,1.0
 510055,Q5015353,Cabell Huntington Hospital,https://www.wikidata.org/wiki/Q5015353,https://cabellhuntington.org/,1.0
@@ -956,7 +965,7 @@ ccn,wikidata_id,wikidata_label,wikidata_url,official_website,match_score
 531313,Q17063054,Star Valley Health,https://www.wikidata.org/wiki/Q17063054,http://www.svmcwy.org,0.905
 531319,Q137772066,Evanston Regional Hospital,https://www.wikidata.org/wiki/Q137772066,https://evanstonregionalhospital.com/,1.0
 650001,Q16891909,Guam Memorial Hospital,https://www.wikidata.org/wiki/Q16891909,http://gmha.org/,0.769
-670025,Q30269519,Heart Hospital Baylor Plano,https://www.wikidata.org/wiki/Q30269519,https://www.thehearthospitalbaylor.com/Pages/default.aspx,0.791
+670025,Q60749329,Baylor Scott & White Medical Center – Plano,https://www.wikidata.org/wiki/Q60749329,https://www.bswhealth.com/locations/hospital/plano,0.857
 670034,Q139101140,Baylor Scott & White Medical Center – Round Rock,https://www.wikidata.org/wiki/Q139101140,https://www.bswhealth.com/locations/hospital/round-rock,1.0
 670060,Q139101343,Baylor Scott & White Medical Center – Sunnyvale,https://www.wikidata.org/wiki/Q139101343,https://bswhealthsunnyvale.com/,0.987
 670108,Q139096502,Baylor Scott & White Medical Center – Marble Falls,https://www.wikidata.org/wiki/Q139096502,https://www.bswhealth.com/locations/hospital/marble-falls,1.0
