@@ -186,3 +186,53 @@ def test_ein_from_server_filename():
 def test_http_202_is_refused():
     # AWS WAF answers a bot challenge with HTTP 202 and no file (issue #2)
     assert access_issue(202, "") == "refused automated access (HTTP 202)"
+    
+    
+def test_period_key_reads_dcat_v3_and_older_temporal():
+    from hpthub.registry import _period_key
+
+    assert _period_key({"temporal": [{"@type": "PeriodOfTime", "startDate": "2026-07-01",
+                                      "endDate": "2026-09-30"}]}) == "2026-09-30"
+    assert _period_key({"temporal": "2026-04-01/2026-06-30"}) == "2026-04-01/2026-06-30"
+    assert _period_key({"modified": "2026-01-15"}) == "2026-01-15"
+    assert _period_key({}) == ""
+
+
+def test_download_cms_picks_latest_pos_file_from_dcat_v3_catalog(tmp_path):
+    from hpthub import registry
+
+    title = "Provider of Services File - Quality Improvement and Evaluation System"
+
+    def dist(url, start, end):
+        return {"downloadURL": url,
+                "temporal": [{"@type": "PeriodOfTime", "startDate": start, "endDate": end}]}
+
+    catalog = {"dataset": [
+        {"title": f"{title} : 2026-04-01",
+         "distribution": [dist("https://cms.test/pos_q2.csv", "2026-04-01", "2026-06-30")]},
+        {"title": f"{title} : 2026-07-01",
+         "distribution": [dist("https://cms.test/pos_q3.csv", "2026-07-01", "2026-09-30")]},
+    ]}
+    hgi = {"distribution": [{"downloadURL": "https://cms.test/hgi.csv"}]}
+    files = {
+        "https://cms.test/hgi.csv": b"Facility ID,Facility Name\n010001,A Hospital\n",
+        "https://cms.test/pos_q2.csv": b"PRVDR_NUM,PRVDR_CTGRY_CD\n010001,01\n",
+        "https://cms.test/pos_q3.csv": b"PRVDR_NUM,PRVDR_CTGRY_CD\n010001,01\n",
+    }
+
+    class Resp:
+        def __init__(self, url):
+            self.url, self.content = url, files.get(url, b"")
+
+        def json(self):
+            return {registry.HGI_METASTORE: hgi, registry.CMS_CATALOG: catalog}[self.url]
+
+        def raise_for_status(self):
+            pass
+
+    class Session:
+        def get(self, url, timeout=None):
+            return Resp(url)
+
+    registry.download_cms(tmp_path, sess=Session())
+    assert "pos_q3.csv" in (tmp_path / "pos_source.txt").read_text()

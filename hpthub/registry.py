@@ -116,6 +116,18 @@ def _download_csv(sess, url: str) -> pd.DataFrame:
     return pd.read_csv(io.BytesIO(r.content), dtype=str, keep_default_na=False, low_memory=False)
 
 
+def _period_key(dist: dict) -> str:
+    """Sort key for a data.json distribution: the end of its period as YYYY-MM-DD.
+
+    DCAT-US v3 catalogs give ``temporal`` as a list of PeriodOfTime objects
+    (``[{"startDate": ..., "endDate": ...}]``); older ones give a string such as
+    ``"2026-07-01/2026-09-30"``. Lists of dicts can't be sorted, so always return a string."""
+    t = dist.get("temporal")
+    if isinstance(t, list) and t and isinstance(t[0], dict):
+        return str(t[0].get("endDate") or t[0].get("startDate") or "")
+    return str(t or dist.get("modified") or "")
+
+
 def download_cms(out_dir: Path = CMS_DIR, sess=None) -> None:
     """Download Hospital General Information + the latest POS hospital file to ``out_dir``."""
     sess = sess or http.session()
@@ -132,7 +144,7 @@ def download_cms(out_dir: Path = CMS_DIR, sess=None) -> None:
             for d in ds.get("distribution", []):
                 url = str(d.get("downloadURL", ""))
                 if url.endswith(".csv"):
-                    dists.append((d.get("temporal", "") or d.get("modified", "") or title, url, title))
+                    dists.append((_period_key(d) or title, url, title))
     dists.sort(reverse=True)
     _, url, title = dists[0]
     pos = _download_csv(sess, url)
