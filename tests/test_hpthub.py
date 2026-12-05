@@ -236,3 +236,12 @@ def test_download_cms_picks_latest_pos_file_from_dcat_v3_catalog(tmp_path):
 
     registry.download_cms(tmp_path, sess=Session())
     assert "pos_q3.csv" in (tmp_path / "pos_source.txt").read_text()
+
+
+def test_decode_falls_back_to_windows_1252():
+    # the Q3 2026 POS file has a cp1252 en dash (byte 0x96) and is not valid UTF-8
+    from hpthub.registry import _decode
+
+    assert _decode("Sainte–Marie,01\n".encode("cp1252")) == "Sainte–Marie,01\n"
+    assert _decode("Café\n".encode("utf-8")) == "Café\n"
+    assert _decode("\ufeffPRVDR_NUM\n".encode("utf-8")) == "PRVDR_NUM\n"

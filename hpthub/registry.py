@@ -113,7 +113,15 @@ def candidate_hosts(*urls: str) -> list[str]:
 def _download_csv(sess, url: str) -> pd.DataFrame:
     r = sess.get(url, timeout=300)
     r.raise_for_status()
-    return pd.read_csv(io.BytesIO(r.content), dtype=str, keep_default_na=False, low_memory=False)
+    return pd.read_csv(io.StringIO(_decode(r.content)), dtype=str, keep_default_na=False, low_memory=False)
+
+
+def _decode(raw: bytes) -> str:
+    """CMS files are usually UTF-8, but some (e.g. the Q3 2026 POS file) are Windows-1252."""
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("cp1252", errors="replace")
 
 
 def _period_key(dist: dict) -> str:
