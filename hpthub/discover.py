@@ -87,6 +87,8 @@ def access_issue(status, error: str, body: bytes = b"") -> str:
         return ""
     if status == 403:
         return "refused automated access (HTTP 403)"
+    if status == 202:  # AWS WAF and similar bot checks answer a challenge with 202
+        return "refused automated access (HTTP 202)"
     if status == 429 or "429" in e:
         return "rate-limited automated access (HTTP 429)"
     if status == 404:
