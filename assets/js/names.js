@@ -1,3 +1,5 @@
+import { own } from "./format.js";
+
 // Hospital name handling: consistent capitalization, and a check for whether two names fit together.
 
 const LOWER_WORDS = new Set(["of", "and", "the", "at", "for", "in", "on", "by", "a", "an", "de", "del", "la", "las", "los", "y"]);
@@ -8,16 +10,16 @@ const BRAND_SHARE = 0.2;
 // Brand and acronym spellings (AdventHealth, UCSF, McAllen) are learned from the mixed-case location
 // names hospitals write in their own cms-hpt.txt files. Returns nameCase() bound to what it learned.
 export function makeNameCase(locationNames = []) {
-  const counts = {};
+  const counts = Object.create(null);
   for (const t of locationNames.map(String)) {
     if (!/[a-z]/.test(t) || !/[A-Z]/.test(t) || t === t.toUpperCase()) continue;
     for (const w of t.split(/[^A-Za-z0-9'.]+/)) {
       const k = w.toLowerCase();
       if (!k || !/[a-z]/.test(k)) continue;
-      (counts[k] ??= {})[w] = (counts[k][w] || 0) + 1;
+      (counts[k] ??= Object.create(null))[w] = (counts[k][w] || 0) + 1;
     }
   }
-  const brand = {};
+  const brand = Object.create(null);
   for (const [k, spellings] of Object.entries(counts)) {
     const ranked = Object.entries(spellings).sort((a, b) => b[1] - a[1]);
     const total = ranked.reduce((t, e) => t + e[1], 0);
@@ -50,7 +52,7 @@ const COMMON_WORDS = new Set(["hospital", "medical", "center", "the", "of", "and
 const ABBREVIATIONS = { hosp: "hospital", hlth: "health", mem: "memorial", med: "medical", ctr: "center", centre: "center", st: "saint", mt: "mount", univ: "university", reg: "regional", comm: "community" };
 const distinctiveWords = (s) =>
   new Set(String(s ?? "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").split(" ")
-    .map((w) => ABBREVIATIONS[w] || w).filter((w) => w && !COMMON_WORDS.has(w)));
+    .map((w) => own(ABBREVIATIONS, w) || w).filter((w) => w && !COMMON_WORDS.has(w)));
 
 // Share of the shorter name's words that the other name also has (1 when a name has no distinctive words).
 export function sharedWords(a, b) {

@@ -70,3 +70,15 @@ test("type options leave out types only exempt hospitals have, until they are sh
   assert.deepEqual(typeOptions(hospitals, true), ["Acute Care Hospitals", "Psychiatric"]);
   assert.ok(typeOptions(hospitals, false).includes("Acute Care - Veterans Administration"));
 });
+
+test("equal values are ordered by state, then by name", () => {
+  const tied = buildHospitals(dataOf([
+    row({ ccn: "1", name: "ZED HOSPITAL", state: "AL", beds: "100" }), row({ ccn: "2", name: "ABLE HOSPITAL", state: "TX", beds: "100" }),
+    row({ ccn: "3", name: "BAKER HOSPITAL", state: "AL", beds: "100" }),
+  ]));
+  assert.deepEqual(names(sortHospitals(tied, view({ sortKey: "beds" }))), ["Baker Hospital", "Zed Hospital", "Able Hospital"]);
+});
+
+test("inherited object names are not sort keys", () => {
+  for (const key of ["__proto__", "hasOwnProperty", "valueOf", "constructor"]) assert.equal(parseQuery(`?sort=${key}:asc`).sortKey, "name", key);
+});

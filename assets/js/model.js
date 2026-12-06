@@ -1,6 +1,6 @@
 // Turns data.json into hospital objects for the page, and computes counts from them. Pure: no DOM.
 import { makeNameCase } from "./names.js";
-import { webUrl } from "./format.js";
+import { webUrl, own } from "./format.js";
 
 export const STATE_NAMES = {
   AL: "Alabama", AK: "Alaska", AS: "American Samoa", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado",
@@ -87,14 +87,14 @@ export function buildHospitals(data) {
     const h = {
       id, ccn: r.ccn, name: nameCase(r.name), fileName: nameCase(listed), posName: r.pos_name,
       state: r.state, city: r.city, address: r.address, zip: r.zip,
-      type: r.facility_type, typeLabel: TYPE_LABELS[r.facility_type] || r.facility_type,
+      type: r.facility_type, typeLabel: own(TYPE_LABELS, r.facility_type) || r.facility_type,
       ownership: r.ownership, beds: +r.beds || 0, campuses: +r.n_campuses || 0,
       system: r.system, owners: r.owners, publicParent: r.public_parent,
       status, reason: status === "exempt" ? r.exempt_note : r.txt_check_reason,
       domain: r.hpt_txt_domain, accessIssue: r.hpt_txt_access_issue, source: r.hpt_txt_source, txtUrl: r.hpt_txt_url,
       matchStatus: r.match_status, confidence, eins, ein990: r.ein_990,
       npis: words(r.npis), npiSource: r.npi_source, careCompare: r.care_compare,
-      osmId: r.osm_id, wikidataId: r.wikidata_id, files,
+      osmId: /^(node|way|relation)\/\d+$/.test(r.osm_id) ? r.osm_id : "", wikidataId: /^Q\d+$/.test(r.wikidata_id) ? r.wikidata_id : "", files,
       webSources: WEB_SOURCES.map(([key, label]) => ({ label, domains: words(r[key]) })).filter((s) => s.domains.length),
       raw: r,
     };
@@ -112,8 +112,8 @@ export function ownerLists(data) {
 
 // Where an EIN should link: the best public source for that organization's finances.
 export function einLink(ein, h, { exempt, fac }) {
-  const type = exempt[ein];
-  const audit = fac[ein];
+  const type = own(exempt, ein);
+  const audit = own(fac, ein);
   const propublica = `https://projects.propublica.org/nonprofits/organizations/${+ein.replace(/-/g, "")}`;
   const facUrl = audit && `https://app.fac.gov/dissemination/summary/${encodeURIComponent(audit[0])}`;
   const government = /^Government/.test(h.ownership || "") && !/Federal/.test(h.ownership || "");
@@ -151,7 +151,7 @@ export function summarize(hospitals) {
   }
   return {
     nation: withShare(nation),
-    states: Object.fromEntries(Object.entries(states).map(([abbr, c]) => [abbr, { abbr, name: STATE_NAMES[abbr] || abbr, ...withShare(c) }])),
+    states: Object.fromEntries(Object.entries(states).map(([abbr, c]) => [abbr, { abbr, name: own(STATE_NAMES, abbr) || abbr, ...withShare(c) }])),
   };
 }
 
@@ -162,7 +162,7 @@ const PER_FILE = new Set(["location_name", "source_page_url", "mrf_url", "mrf_fo
 export function exportRows(hospitals) {
   const rows = [EXPORT_COLUMNS];
   for (const h of hospitals) {
-    const shared = { ...h.raw, name: h.fileName || h.name, cms_name: h.name, ein: h.eins.join(" "), npis: h.npis.join(" "), confidence: h.confidence || "" };
+    const shared = { ...h.raw, name: h.fileName || h.name, cms_name: h.raw.name, ein: h.eins.join(" "), npis: h.npis.join(" "), confidence: h.confidence || "" };
     for (const f of h.files.length ? h.files : [null]) {
       rows.push(EXPORT_COLUMNS.map((k) => (f && PER_FILE.has(k) ? f.raw[k] : shared[k])));
     }

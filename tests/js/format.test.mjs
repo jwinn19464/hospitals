@@ -12,7 +12,7 @@ test("esc escapes the five HTML characters and tolerates null", () => {
 test("webUrl keeps only http(s) links that have a host", () => {
   assert.equal(webUrl("https://example.org/a b"), "https://example.org/a b");
   assert.equal(webUrl("  http://example.org  "), "http://example.org");
-  for (const bad of ["javascript:alert(1)", "data:text/html,x", "ftp://example.org", "mailto:a@b.org", "//example.org/x", "/prices.csv", "www.example.org/x", "https://", "http:///x", "", null, undefined, "https:www.x.org"]) {
+  for (const bad of ["javascript:alert(1)", "data:text/html,x", "ftp://example.org", "mailto:a@b.org", "//example.org/x", "/prices.csv", "www.example.org/x", "https://", "http:///x", "", null, undefined, "https:www.x.org", "https://:80", "https://[::", "https://exa mple.org"]) {
     assert.equal(webUrl(bad), "", String(bad));
   }
 });

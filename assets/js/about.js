@@ -7,3 +7,10 @@
   secs.forEach(s=>s&&io.observe(s));set('what');
   document.querySelectorAll('[data-copy-target]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.copyTarget).innerText;navigator.clipboard?.writeText(t);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)});
 })();
+
+// The date of the data, for the citation and the footer.
+fetch("data.json").then((r) => r.json()).then((d) => {
+  const day = String(d.generated_at).slice(0, 10);
+  document.getElementById("cite-date").textContent = `Data as of ${day}.`;
+  document.getElementById("foot-date").textContent = ` · data updated ${day}`;
+}).catch(() => {});

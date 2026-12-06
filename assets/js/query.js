@@ -25,6 +25,7 @@ export const SORTERS = {
   modified: (h) => h.files[0]?.modified || "",
   confidence: (h) => h.confidence || "",
   match: (h) => h.matchStatus,
+  pos: (h) => h.posName,
 };
 const NUMERIC = new Set(["beds", "campuses", "files", "size", "confidence"]);
 
@@ -41,7 +42,7 @@ export function parseQuery(search) {
   if (WEBS.includes(p.get("web"))) query.web = p.get("web");
   if (p.get("exempt") === "1" || query.check === "exempt") query.exclExempt = false;
   const [key, dir] = (p.get("sort") || "").split(":");
-  if (key in SORTERS) { query.sortKey = key; query.sortDir = dir === "desc" ? -1 : 1; }
+  if (Object.hasOwn(SORTERS, key)) { query.sortKey = key; query.sortDir = dir === "desc" ? -1 : 1; }
   return query;
 }
 

@@ -2,7 +2,7 @@
 import { ICONS } from "./icons.js";
 import { esc, webUrl, dateLabel, sizeLabel } from "./format.js";
 import { STATUS, einLink, confidenceLevel } from "./model.js";
-import { badge, careCompareUrl } from "./table.js";
+import { badge, careCompareUrl, einHtml } from "./table.js";
 
 const EXPLANATIONS = {
   pass: "A live cms-hpt.txt at the hospital's website lists this hospital.",
@@ -51,10 +51,9 @@ export function drawerHtml(h, ctx) {
   const care = careCompareUrl(h);
   const site = h.domain ? webUrl(`https://${h.domain}`) : "";
   const txt = webUrl(h.txtUrl) || (h.domain ? webUrl(`https://${h.domain}/cms-hpt.txt`) : "");
-  const einRows = h.eins.map((e) => {
-    const l = einLink(e, h, ctx.lists);
-    return `<div>${l.url ? ext(l.url, esc(e), "mono") : `<span class="mono">${esc(e)}</span>`}<span class="muted note"> ${esc(l.title)}</span></div>`;
-  }).join("");
+  const einRows = h.eins.map((e) => `<div>${einHtml(e, h, ctx.lists)}<span class="muted note"> ${esc(einLink(e, h, ctx.lists).title)}</span></div>`).join("");
+  const filer = h.ein990 && !h.eins.includes(h.ein990) ? `<div>${einHtml(h.ein990, h, ctx.lists)}<span class="muted note"> Reports this hospital on its Form 990, Schedule H</span></div>` : "";
+  const records = [h.osmId && ext(`https://www.openstreetmap.org/${h.osmId}`, "OpenStreetMap record"), h.wikidataId && ext(`https://www.wikidata.org/wiki/${h.wikidataId}`, `Wikidata ${esc(h.wikidataId)}`)].filter(Boolean).join(" · ");
   const level = confidenceLevel(h.confidence);
   return `<div class="dr-head">
     <div class="top"><div class="dr-title">${badge(h.status)}<h2 id="dr-title">${esc(h.name)}</h2></div>
@@ -73,7 +72,7 @@ export function drawerHtml(h, ctx) {
       ["CCN", `<span class="mono">${esc(h.ccn)}</span> <button type="button" class="copy-btn" data-copy="${esc(h.ccn)}" aria-label="Copy CCN">${ICONS.copy}</button>`],
       ["NPI", h.npis.map((n) => ext(`https://npiregistry.cms.hhs.gov/provider-view/${encodeURIComponent(n)}`, esc(n), "mono")).join("<br>")],
       ["EIN", einRows],
-      ["Form 990 filer", h.ein990 && !h.eins.includes(h.ein990) ? esc(h.ein990) : ""],
+      ["Form 990 filer", filer],
     ])}</section>
     <section class="dr-sec"><h3>Hospital</h3>${kv([
       ["Name in CMS", esc(h.name)], ["Name in its file", h.fileName && h.fileName !== h.name ? esc(h.fileName) : ""],
@@ -85,6 +84,7 @@ export function drawerHtml(h, ctx) {
         const read = s.domains.includes(h.domain);
         return `<li class="${read ? "read" : ""}">${read ? "✓ " : ""}${esc(s.label)}: ${esc(s.domains.join(" "))}</li>`;
       }).join("")}</ul><p class="muted small-print">✓ marks the website whose cms-hpt.txt was read${txt ? ` (${ext(txt, "open it")})` : ""}.</p>` : '<p class="muted flush">No source gave a website for this hospital.</p>'}
+      ${records ? `<p class="small-print">${records}</p>` : ""}
       ${h.confidence ? `<div class="conf-row"><span class="meter"><i style="width:120px"><b style="width:${h.confidence}%;background:${CONFIDENCE_COLORS[level]}"></b></i></span><span><strong>${h.confidence}</strong>/100 confidence · ${level}</span></div>` : ""}
     </section>
     <p class="muted small-print">Wrong website or flag? <a href="https://github.com/Moqri-Lab/hospitals/issues" target="_blank" rel="noopener">Report it on GitHub</a> with the CCN.</p>

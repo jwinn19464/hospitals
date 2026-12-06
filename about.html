@@ -156,7 +156,7 @@
       <section id="exempt">
         <h2><span class="n">08</span>Exempt hospitals</h2>
         <p>Federally owned or operated hospitals (VA, DoD and Indian Health Service) are deemed compliant and are not checked. State forensic hospitals that treat only people in penal custody are also deemed compliant; state psychiatric hospitals are listed as "possibly exempt", because public data does not say which are purely forensic. Tribally operated hospitals are not exempt (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180/subpart-A/section-180.30">45 CFR 180.30(b)</a>).</p>
-        <p>They are in the <a href="index.html?check=exempt">main table</a> with a grey <span class="badge exempt">– Exempt</span> in the compliance column, hidden by default: untick "Exclude exempt" to show them. Hovering the symbol shows why each one is exempt.</p>
+        <p>They are in the <a href="index.html?check=exempt">main table</a> with a grey <span class="badge exempt">– Exempt</span> in the compliance column, hidden by default: untick "Exclude exempt" to show them. Select a hospital to see why it is exempt.</p>
       </section>
 
       <section id="run">
@@ -171,7 +171,7 @@ python -m hpthub site                  <span class="c"># data/catalog.csv, CATAL
 
       <section id="cite">
         <h2><span class="n">10</span>How to cite</h2>
-        <div class="cite"><button class="copy" data-copy-target="cite-text">Copy</button><span id="cite-text">Moqri, M. <em>Hospital Price Transparency Hub</em>. <a href="https://moqri-lab.org/hospitals/">https://moqri-lab.org/hospitals/</a></span></div>
+        <div class="cite"><button class="copy" data-copy-target="cite-text">Copy</button><span id="cite-text">Moqri, M. <em>Hospital Price Transparency Hub</em>. <a href="https://moqri-lab.org/hospitals/">https://moqri-lab.org/hospitals/</a> <span id="cite-date"></span></span></div>
         <p>Please also credit the underlying sources where you use them: CMS (public domain), Wikidata (CC0), © OpenStreetMap contributors (ODbL) and TPAFS/DoltHub transparency-data (CC BY-SA 4.0).</p>
       </section>
 
@@ -191,7 +191,7 @@ python -m hpthub site                  <span class="c"># data/catalog.csv, CATAL
 
 <footer class="site-footer">
   <div class="wrap">
-    <span>Developed by <a href="https://moqri-lab.org/">Mahdi Moqri</a> in a personal capacity.</span>
+    <span>Developed by <a href="https://moqri-lab.org/">Mahdi Moqri</a> in a personal capacity<span id="foot-date"></span>.</span>
     <nav aria-label="Footer"><a href="index.html">Map &amp; table</a><a href="data.html">Downloads</a><a href="https://github.com/Moqri-Lab/hospitals">GitHub</a></nav>
   </div>
 </footer>

@@ -127,11 +127,15 @@
       </div>
     </div>
 
-    <div class="active-row" id="active-row" role="status"></div>
+    <div class="active-row" id="active-row" role="status">Loading hospitals…</div>
 
     <div class="card tbl-card">
       <div class="tbl-wrap" id="tbl-wrap" tabindex="0" role="region" aria-label="Hospital table, scrollable">
-        <table class="data" id="tbl"><caption class="sr-only">Hospitals and their price transparency files</caption></table>
+        <table class="data" id="tbl"></table>
+      </div>
+      <div class="sort-pick">
+        <label class="field"><span>Sort by</span><select class="select" id="m-sort"></select></label>
+        <button type="button" class="btn" id="m-dir" aria-label="Reverse the sort order"></button>
       </div>
       <div class="cards" id="cards"></div>
       <div class="pager" id="pager"></div>

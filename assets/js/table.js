@@ -49,12 +49,16 @@ function confidenceCell(h) {
   return `<span class="meter" title="${level} confidence"><i><b style="width:${h.confidence}%;background:${CONFIDENCE_COLORS[level]}"></b></i>${h.confidence}</span>`;
 }
 
-function einCell(h, { lists }) {
-  if (!h.eins.length) return dash;
-  return h.eins.map((e) => {
-    const l = einLink(e, h, lists);
-    return l.url ? `<a class="mono" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.title)}"${l.dim ? ' style="opacity:.65"' : ""}>${esc(e)}</a>` : `<span class="mono" title="${esc(l.title)}">${esc(e)}</span>`;
-  }).join("<br>");
+export function einHtml(e, h, lists) {
+  const l = einLink(e, h, lists);
+  return l.url ? `<a class="mono${l.dim ? " dim" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.title)}">${esc(e)}</a>` : `<span class="mono" title="${esc(l.title)}">${esc(e)}</span>`;
+}
+
+// The hospital's own EINs, then the Form 990 filer that reports its finances when that is another organization.
+export function einCell(h, { lists }) {
+  const lines = h.eins.map((e) => einHtml(e, h, lists));
+  if (h.ein990 && !h.eins.includes(h.ein990)) lines.push(`<span class="muted" title="Form 990 filer that lists this hospital on Schedule H">990:</span> ${einHtml(h.ein990, h, lists)}`);
+  return lines.length ? lines.join("<br>") : dash;
 }
 
 const npiCell = (h) => h.npis.length
@@ -88,6 +92,7 @@ export const COLUMNS = [
   { key: "campuses", label: "Campuses", sort: "campuses", num: true, hidden: true, cell: (h) => h.campuses || dash },
   { key: "owners", label: "Owners (CMS)", sort: "owners", hidden: true, cell: text((h) => h.owners) },
   { key: "parent", label: "Public parent", sort: "parent", hidden: true, cell: text((h) => h.publicParent) },
+  { key: "pos", label: "POS name", sort: "pos", hidden: true, cell: text((h) => h.posName) },
   { key: "match", label: "Match", sort: "match", hidden: true, cell: text((h) => h.matchStatus) },
 ];
 
@@ -102,7 +107,7 @@ export function tableHtml(rows, columns, query, ctx) {
   const body = rows.length
     ? rows.map((h) => `<tr data-open="${h.id}">${columns.map((c) => `<td class="${c.num ? "num" : ""}">${c.cell(h, ctx)}</td>`).join("")}</tr>`).join("")
     : `<tr><td colspan="${columns.length}" class="empty-cell"><div class="empty"><h3>No hospitals match these filters</h3>Try removing a filter, or search by CCN.</div></td></tr>`;
-  return `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+  return `<caption class="sr-only">Hospitals and their price transparency files</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
 }
 
 export function cardsHtml(rows, ctx) {

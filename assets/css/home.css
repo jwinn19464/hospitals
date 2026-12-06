@@ -233,3 +233,11 @@ table.data th:first-child{z-index:3}
 body:has(dialog[open]){overflow:hidden}
 .reason a{color:inherit}
 .rank+.rank{margin-top:18px}
+.dim{opacity:.65}
+.split{display:inline-flex;flex-wrap:wrap;gap:4px 14px;margin-right:6px;font-size:13px;color:var(--ink-2)}
+.split span{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.sort-pick{display:none}
+@media (max-width:760px){.sort-pick{display:flex;align-items:flex-end;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-2)}.sort-pick .field{flex:1}}
+.callout:focus-visible{outline:none}
+.callout:focus-visible rect{stroke:var(--ink);stroke-width:2.5}
+.callout:focus-visible text{text-decoration:underline}

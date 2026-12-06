@@ -79,7 +79,10 @@ test("an EIN links to the best source for that organization", () => {
   assert.match(einLink("12-3456789", h(), lists({ "12-3456789": "full" })).url, /propublica\.org\/nonprofits\/organizations\/123456789$/);
   const gov = einLink("12-3456789", h({ ownership: "Government - Local" }), lists({}, { "12-3456789": ["abc", "FY2024"] }));
   assert.match(gov.url, /app\.fac\.gov\/dissemination\/summary\/abc/);
-  assert.equal(einLink("12-3456789", h({ ownership: "Government - Local" }), lists()).url, undefined);
+  assert.match(gov.title, /^Government entity \(no Form 990 required\)/);
+  const govNoAudit = einLink("12-3456789", h({ ownership: "Government - Local" }), lists());
+  assert.equal(govNoAudit.url, undefined);
+  assert.match(govNoAudit.title, /no Federal single audit found/);
   assert.equal(einLink("12-3456789", h({ ownership: "Government - Federal" }), lists()).url, undefined);
   assert.equal(einLink("12-3456789", h({ ownership: "Government - Local" }), lists({ "12-3456789": "government" })).dim, true);
   const post = einLink("12-3456789", h(), lists({ "12-3456789": "postcard" }));
@@ -109,4 +112,28 @@ test("the CSV has one row per price file, one row for a hospital without files, 
   const text = toCsv(rows);
   assert.ok(text.includes("'=HYPERLINK(1)"));
   assert.equal(text.split("\r\n").length, 4);
+});
+
+test("words like constructor in data never reach Object.prototype", () => {
+  const [h] = build([row({ name: "CONSTRUCTOR HOSPITAL", facility_type: "constructor", state: "ZZ", ein: "__proto__" })]);
+  assert.equal(h.name, "Constructor Hospital");
+  assert.equal(h.typeLabel, "constructor");
+  assert.equal(summarize([h]).states.ZZ.name, "ZZ");
+  assert.equal(einLink("constructor", h, ownerLists({})).title, "Not a tax-exempt organization");
+  assert.equal(Object.constructor.Constructor, undefined);
+});
+
+test("a hospital's Form 990 filer and OpenStreetMap and Wikidata ids are kept only in valid form", () => {
+  const [h] = build([row({ ein: "11-1111111", ein_990: "22-2222222", osm_id: "way/623687923", wikidata_id: "Q42" })]);
+  assert.equal(h.ein990, "22-2222222");
+  assert.equal(h.osmId, "way/623687923");
+  assert.equal(h.wikidataId, "Q42");
+  const [bad] = build([row({ osm_id: "javascript:alert(1)", wikidata_id: "Q1/../x" })]);
+  assert.deepEqual([bad.osmId, bad.wikidataId], ["", ""]);
+});
+
+test("the CSV keeps the CMS spelling of the hospital name", () => {
+  const rows = exportRows(build([row({ name: "PEACEHEALTH ST JOHN MEDICAL CTR", mrf_url: "https://a.org/1" })]));
+  assert.equal(rows[1][rows[0].indexOf("cms_name")], "PEACEHEALTH ST JOHN MEDICAL CTR");
+  assert.equal(rows[1][rows[0].indexOf("name")], "Peacehealth St John Medical CTR");
 });

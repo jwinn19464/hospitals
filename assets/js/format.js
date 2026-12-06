@@ -9,11 +9,15 @@ export function webUrl(v) {
   const s = String(v ?? "").trim();
   if (!/^https?:\/\/[^/?#\s]/i.test(s)) return "";
   try {
-    return new URL(s).hostname ? s : "";
+    new URL(s);
+    return s;
   } catch {
     return "";
   }
 }
+
+// Reads a property only if the object itself has it, so words like "constructor" in data never reach Object.prototype.
+export const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined);
 
 export const fmt = (n) => Number(n).toLocaleString("en-US");
 

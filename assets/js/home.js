@@ -1,7 +1,7 @@
 // Entry point of the main page: loads the data, then wires the map, filters, table and detail panel together.
-import { buildHospitals, summarize, ownerLists, exportRows, STATE_NAMES, STATUS } from "./model.js";
+import { buildHospitals, summarize, ownerLists, exportRows, STATUS } from "./model.js";
 import { parseQuery, toSearch, filterHospitals, sortHospitals, typeOptions, defaultQuery } from "./query.js";
-import { esc, fmt, compact, dateLabel, toCsv } from "./format.js";
+import { esc, fmt, compact, dateLabel, toCsv, own } from "./format.js";
 import { COLUMNS, defaultColumns, tableHtml, cardsHtml } from "./table.js";
 import { initDrawer } from "./drawer.js";
 import { createMap, legendHtml } from "./map.js";
@@ -15,8 +15,12 @@ const TOAST_MS = 1800;
 const MIN_RANKED = 10; // a state needs this many covered hospitals to appear in the highest/lowest lists
 
 const view = { query: parseQuery(location.search), page: 1, size: PAGE_SIZES[1], metric: "pct", density: readJson("hpt-density", "comfortable"), cols: new Set(), lists: null };
-const savedCols = readJson("hpt-cols", null);
-view.cols = new Set(Array.isArray(savedCols) && savedCols.length ? savedCols : defaultColumns());
+// A new key: the previous version of the site saved other column names under "hpt-cols".
+const COLS_KEY = "hpt-table-cols";
+const known = new Set(COLUMNS.map((c) => c.key));
+const savedCols = readJson(COLS_KEY, null);
+const validCols = Array.isArray(savedCols) ? savedCols.filter((k) => known.has(k)) : [];
+view.cols = new Set(validCols.length ? validCols : defaultColumns());
 
 let hospitals = [];
 let summary;
@@ -24,6 +28,17 @@ let current = [];
 let mappedStates = new Set();
 let paintMap = () => {};
 let openDrawer = () => {};
+
+// Re-rendering replaces the buttons a keyboard user just pressed. Put focus back on the same control.
+function focusSelector(el) {
+  for (const a of ["data-sort", "data-page", "data-chip", "data-cols"]) if (el?.hasAttribute?.(a)) return `[${a}="${el.getAttribute(a)}"]`;
+  return el?.id === "psize" ? "#psize" : "";
+}
+function keepFocus(render, fallback) {
+  const selector = focusSelector(document.activeElement);
+  render();
+  if (selector) (document.querySelector(selector) || document.querySelector(fallback))?.focus();
+}
 
 function toast(message) {
   const t = $("#toast");
@@ -53,7 +68,7 @@ const stackBar = (s) => {
   return `<div class="stack" aria-hidden="true">${["pass", "amber", "fail", "exempt"].map((k) => `<i style="width:${(s[k] / t) * 100}%;background:var(--${{ pass: "ok", amber: "warn", fail: "bad", exempt: "exempt" }[k]})"></i>`).join("")}</div>`;
 };
 const breakdown = (s) => `<dl class="breakdown">${["pass", "amber", "fail", "exempt"].map((k) => `<div><dt><i class="dot ${STATUS[k].cls}"></i>${STATUS[k].label}</dt><dd>${fmt(s[k])}</dd></div>`).join("")}</dl>`;
-const rankItem = (s) => `<li><button type="button" data-st="${s.abbr}"><span class="tag">${s.abbr}</span><span class="rank-name">${esc(s.name)}</span><span class="mini"><i style="width:${s.pct * 100}%"></i></span><b>${Math.round(s.pct * 100)}%</b></button></li>`;
+const rankItem = (s) => `<li><button type="button" data-st="${esc(s.abbr)}"><span class="tag">${esc(s.abbr)}</span><span class="rank-name">${esc(s.name)}</span><span class="mini"><i style="width:${s.pct * 100}%"></i></span><b>${Math.round(s.pct * 100)}%</b></button></li>`;
 
 function renderSummary() {
   const sel = view.query.state;
@@ -85,13 +100,14 @@ function selectState(abbr) {
 function renderTerritories() {
   const rest = Object.values(summary.states).filter((s) => !mappedStates.has(s.abbr)).sort((a, b) => a.abbr.localeCompare(b.abbr));
   $("#territories").innerHTML = rest.length
-    ? `<span class="muted">Territories</span>${rest.map((s) => `<button type="button" class="chip${view.query.state === s.abbr ? " on" : ""}" data-st="${s.abbr}" aria-pressed="${view.query.state === s.abbr}" title="${esc(s.name)}: ${fmt(s.total)} hospitals">${s.abbr} ${Math.round(s.pct * 100)}%</button>`).join("")}` : "";
+    ? `<span class="muted">Territories</span>${rest.map((s) => `<button type="button" class="chip${view.query.state === s.abbr ? " on" : ""}" data-st="${esc(s.abbr)}" aria-pressed="${view.query.state === s.abbr}" title="${esc(s.name)}: ${fmt(s.total)} hospitals">${esc(s.abbr)} ${Math.round(s.pct * 100)}%</button>`).join("")}` : "";
 }
 
 // ---------- Filters ----------
 function fillSelects() {
-  const options = Object.keys(summary.states).sort((a, b) => STATE_NAMES[a].localeCompare(STATE_NAMES[b]))
-    .map((a) => `<option value="${a}">${esc(STATE_NAMES[a])}</option>`).join("");
+  const label = (a) => summary.states[a].name;
+  const options = Object.keys(summary.states).sort((a, b) => label(a).localeCompare(label(b)))
+    .map((a) => `<option value="${esc(a)}">${esc(label(a))}</option>`).join("");
   $("#f-state").innerHTML = '<option value="">All states</option>' + options;
   $("#state-pick").innerHTML = '<option value="">All states</option>' + options;
   fillTypes();
@@ -116,12 +132,14 @@ function syncControls() {
 function renderChips(count) {
   const q = view.query;
   const labels = {
-    q: q.q && `"${q.q}"`, state: q.state && STATE_NAMES[q.state], type: q.type,
+    q: q.q && `"${q.q}"`, state: q.state && (own(summary.states, q.state)?.name || q.state), type: q.type,
     check: q.check && STATUS[q.check].label, web: q.web && (q.web === "known" ? "Website known" : "Website unknown"),
     exempt: !q.exclExempt && q.check !== "exempt" && "Including exempt",
   };
   const chips = Object.entries(labels).filter(([, l]) => l);
-  $("#active-row").innerHTML = `<span class="result-count"><strong>${fmt(count)}</strong> of ${fmt(hospitals.length)} hospitals</span>` +
+  const split = Object.keys(STATUS).filter((k) => current.some((h) => h.status === k))
+    .map((k) => `<span><i class="dot ${STATUS[k].cls}"></i>${fmt(current.filter((h) => h.status === k).length)} ${STATUS[k].label.toLowerCase()}</span>`).join("");
+  $("#active-row").innerHTML = `<span class="result-count"><strong>${fmt(count)}</strong> of ${fmt(hospitals.length)} hospitals</span>${split ? `<span class="split">${split}</span>` : ""}` +
     chips.map(([k, l]) => `<button type="button" class="chip" data-chip="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)}${ICONS.x}</button>`).join("") +
     (chips.length > 1 ? '<button type="button" class="btn ghost sm" data-chip="all">Clear all</button>' : "");
   const n = chips.filter(([k]) => k !== "q").length;
@@ -146,7 +164,6 @@ function clearFilter(key) {
 function update() {
   current = sortHospitals(filterHospitals(hospitals, view.query), view.query);
   history.replaceState(null, "", location.pathname + toSearch(view.query));
-  renderChips(current.length);
   const pages = Math.max(1, Math.ceil(current.length / view.size));
   view.page = Math.min(view.page, pages);
   const slice = current.slice((view.page - 1) * view.size, view.page * view.size);
@@ -154,9 +171,19 @@ function update() {
   const ctx = { q: view.query.q, lists: view.lists };
   const table = $("#tbl");
   table.classList.toggle("compact", view.density === "compact");
-  table.innerHTML = tableHtml(slice, columns, view.query, ctx);
-  $("#cards").innerHTML = cardsHtml(slice, ctx);
-  renderPager(pages);
+  keepFocus(() => {
+    renderChips(current.length);
+    table.innerHTML = tableHtml(slice, columns, view.query, ctx);
+    $("#cards").innerHTML = cardsHtml(slice, ctx);
+    renderPager(pages);
+  }, "#q");
+  syncMobileSort();
+}
+
+function syncMobileSort() {
+  const sortable = COLUMNS.filter((c) => c.fixed || view.cols.has(c.key));
+  $("#m-sort").innerHTML = sortable.map((c) => `<option value="${c.sort}"${c.sort === view.query.sortKey ? " selected" : ""}>${esc(c.label)}</option>`).join("");
+  $("#m-dir").textContent = view.query.sortDir > 0 ? "A to Z" : "Z to A";
 }
 
 function renderPager(pages) {
@@ -249,7 +276,7 @@ function wire() {
   }
   const colsMenu = $("#cols");
   colsMenu.addEventListener("toggle", () => { if (colsMenu.open) renderColumnsMenu(); });
-  const saveCols = () => writeJson("hpt-cols", [...view.cols]);
+  const saveCols = () => writeJson(COLS_KEY, [...view.cols]);
   $("#cols-panel").addEventListener("change", (e) => {
     if (e.target.matches("input")) { e.target.checked ? view.cols.add(e.target.value) : view.cols.delete(e.target.value); saveCols(); update(); }
   });
@@ -257,13 +284,19 @@ function wire() {
     const b = e.target.closest("[data-cols]");
     if (!b) return;
     view.cols = new Set(b.dataset.cols === "all" ? COLUMNS.map((c) => c.key) : defaultColumns());
-    saveCols(); renderColumnsMenu(); update();
+    saveCols(); keepFocus(renderColumnsMenu, "#cols summary"); update();
   });
   document.addEventListener("click", (e) => { if (colsMenu.open && !colsMenu.contains(e.target)) colsMenu.open = false; });
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("#q").focus(); }
-    if (e.key === "Escape") colsMenu.open = false;
+    if (e.key === "Escape" && colsMenu.open) {
+      if (colsMenu.contains(document.activeElement)) colsMenu.querySelector("summary").focus();
+      colsMenu.open = false;
+    }
   });
+
+  $("#m-sort").addEventListener("change", (e) => { view.query.sortKey = e.target.value; update(); });
+  $("#m-dir").addEventListener("click", () => { view.query.sortDir *= -1; update(); });
 
   $("#export").addEventListener("click", () => {
     const a = document.createElement("a");
@@ -293,6 +326,7 @@ async function start() {
   hospitals = buildHospitals(data);
   view.lists = ownerLists(data);
   summary = summarize(hospitals);
+  if (!own(summary.states, view.query.state)) view.query.state = "";
   renderKpis(data.totals, data.generated_at);
   fillSelects();
   syncControls();
