@@ -1,0 +1,31 @@
+.page-hero{padding:clamp(28px,4vw,56px) 0 28px}
+.page-hero h1{font-size:clamp(30px,3.6vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:12px 0 12px}
+.page-hero p{font-size:clamp(16px,1.3vw,18px);color:var(--ink-2);margin:0;max-width:62ch}
+.feature{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:40px}
+.fcard{padding:22px;display:flex;flex-direction:column;gap:12px}
+.fcard .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fcard h2{font:700 18px/1.2 var(--mono);letter-spacing:-.01em}
+.fcard p{margin:0;color:var(--ink-2);font-size:14.5px;flex:1}
+.fcard .btn{align-self:flex-start}
+.browser{overflow:hidden}
+.b-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.crumbs{font:500 14px var(--mono);display:flex;gap:6px;align-items:center;color:var(--muted)}
+.crumbs a{text-decoration:none}
+.tree{list-style:none;margin:0;padding:0}
+.tree ul{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 90px 40px;gap:16px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line-2);font-size:14px}
+.tree ul .row{padding-left:46px}
+.row:hover{background:var(--surface-2)}
+.row .nm{display:flex;align-items:center;gap:10px;font:500 14px var(--mono);min-width:0}
+.row .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.row .desc{color:var(--ink-2)}
+.row .sz{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.row .dl{justify-self:end}
+.folder-btn{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;font:600 14px var(--mono)}
+.row .nm svg{width:18px;height:18px}
+.folder-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.folder-btn .chev{width:14px;height:14px;transition:rotate .15s;color:var(--muted)}
+.folder-btn[aria-expanded="true"] .chev{rotate:90deg}
+.folder-btn .ic{width:18px;height:18px;color:var(--accent)}
+@media (max-width:760px){.row{grid-template-columns:minmax(0,1fr) auto 36px;gap:4px 12px}.row .desc{grid-column:1/-1;grid-row:2;font-size:13px}.tree ul .row{padding-left:30px}}

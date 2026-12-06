@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { buildHospitals, summarize, STATE_NAMES } from "../../assets/js/model.js";
+import { filterHospitals, defaultQuery } from "../../assets/js/query.js";
+
+const data = JSON.parse(readFileSync(new URL("../../data.json", import.meta.url), "utf8"));
+const hospitals = buildHospitals(data);
+
+test("the real data.json builds one hospital per CCN", () => {
+  assert.equal(new Set(hospitals.map((h) => h.ccn)).size, hospitals.length);
+  assert.ok(hospitals.length > 5000);
+  assert.ok(hospitals.every((h) => h.ccn && h.name && h.state));
+});
+
+test("every state in the data has a name, and the statuses add up", () => {
+  const { nation, states } = summarize(hospitals);
+  for (const abbr of Object.keys(states)) assert.ok(STATE_NAMES[abbr], abbr);
+  assert.equal(nation.pass + nation.amber + nation.fail + nation.exempt, nation.total);
+  assert.equal(filterHospitals(hospitals, defaultQuery()).length, nation.covered);
+});
+
+test("no price-file link reaches the page unless it is a full http(s) link", () => {
+  for (const f of hospitals.flatMap((h) => h.files)) assert.ok(f.url === "" || /^https?:\/\/[^/]/i.test(f.url));
+});
