@@ -9,284 +9,149 @@
 <meta property="og:title" content="Hospital Price Transparency Hub">
 <meta property="og:description" content="Where US hospitals publish their price transparency files, with a direct link to every price file.">
 <meta property="og:url" content="https://moqri-lab.org/hospitals/">
-<base target="_blank">
-<style>
-:root{--passbg:#e6f4ec;--failbg:#fde8e6;--blockbg:#fdf0dc;--bg:#fbfaf8;--fg:#1d1d1b;--muted:#6b6a66;--line:#e4e2dc;--card:#fff;--accent:#0b6e4f;--warn:#a35a00;--bad:#b42318;--chip:#f1efea}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ecebe6;--muted:#a3a19a;--line:#2e2d2a;--card:#1c1c1a;--accent:#4cc79a;--warn:#e0a24a;--bad:#f07167;--chip:#262522;--passbg:#14301f;--failbg:#3a1a17;--blockbg:#3a2a12}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:24px 16px 8px;max-width:1400px;margin:auto}
-h1{font-size:22px;margin:0 0 4px}
-.sub{color:var(--muted)}
-.controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;max-width:1400px;margin:auto}
-input,select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit}
-input[type=search]{flex:1 1 260px}
-label{display:flex;gap:6px;align-items:center;color:var(--muted)}
-.stats{max-width:1400px;margin:auto;padding:0 16px 8px;color:var(--muted)}
-.wrap{max-width:1400px;margin:auto;padding:0 16px 32px;overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{position:sticky;top:0;background:var(--card);cursor:pointer;white-space:nowrap;font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
-a{color:var(--accent)}
-.chip{display:inline-block;padding:1px 7px;border-radius:10px;background:var(--chip);font-size:12px;white-space:nowrap}
-.ftype{display:inline-block;padding:1px 6px;border:1px solid var(--line);border-radius:4px;background:var(--chip);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
-.flag.sym{padding:0;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;font-size:12px}
-.flag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}.flag.pass{background:var(--passbg);color:var(--accent)}.flag.fail{background:var(--failbg);color:var(--bad)}.flag.blocked{background:var(--blockbg);color:var(--warn)}.flag.unknown{background:var(--chip);color:var(--muted)}
-tr.exempt td:first-child{box-shadow:inset 4px 0 var(--line)}.flag.sym.exempt{background:var(--chip);color:var(--muted)}tr.pass td:first-child{box-shadow:inset 4px 0 var(--accent)}tr.fail td:first-child{box-shadow:inset 4px 0 var(--bad)}tr.blocked td:first-child{box-shadow:inset 4px 0 var(--warn)}
-.ok{color:var(--accent)}.low{color:var(--warn)}.no{color:var(--bad)}
-.small{font-size:12px;color:var(--muted)}
-table{table-layout:auto}
-td{font-size:13px}
-td.clip{max-width:240px}
-td.clip a,td.clip span.t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-td.loc{min-width:300px;max-width:420px}
-.file{margin-bottom:4px}.file .small a{color:var(--muted)}
-details.locs summary{cursor:pointer;list-style:none;color:var(--accent)}
-details.locs summary::-webkit-details-marker{display:none}
-details.locs ul{margin:4px 0 0;padding-left:16px}
-td.hosp{min-width:180px;max-width:260px}
-td.chk{width:28px;padding-left:4px;padding-right:4px;text-align:center}
-.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;padding-top:16px}
-.top h1{margin:0}
-.nav{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
-.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:1400px;margin:-20px auto 0;padding:0 16px 24px;color:var(--muted)}
-.pager button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
-.pager button:disabled{opacity:.4;cursor:default}
-.sources{max-width:1400px;margin:8px auto 0;padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-.sources summary{cursor:pointer;font-weight:600}
-.sources ul{margin:8px 0 0;padding-left:18px}.sources li{margin:4px 0}
-@media (min-width:1432px){.sources{margin:8px auto 0}}
-footer{max-width:1400px;margin:auto;padding:0 16px 32px;color:var(--muted);font-size:12px}
-
-.hero{max-width:1400px;margin:8px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.hero .k{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px}
-.hero .k b{display:block;font-size:26px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}
-.hero .k span{font-size:12px;color:var(--muted)}
-.hero .k.big{border-left-color:#e8833a}.hero .k.big b{color:#c25e12}
-@media (prefers-color-scheme:dark){.hero .k.big b{color:#f0a060}}
-.mapbox{max-width:1400px;margin:8px auto 0;padding:0 16px}
-.mapwrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
-#usmap{display:grid;grid-template-columns:repeat(12,minmax(26px,44px));grid-auto-rows:minmax(26px,40px);gap:3px}
-#usmap .st{border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;cursor:pointer;line-height:1.1;border:2px solid transparent}
-#usmap .st small{font-weight:400;font-size:10px;opacity:.85}
-#usmap .st.sel{border-color:var(--fg)}
-.legend{font-size:12px;color:var(--muted);max-width:300px}
-.legend .sw{display:inline-block;width:22px;height:12px;border-radius:2px;vertical-align:middle}
-
-.xbtn{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:6px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer}.xbtn:hover{filter:brightness(1.1)}
-@media (prefers-color-scheme:dark){.xbtn{color:#0e1a14}}
-.colmenu{position:relative}.colmenu summary{cursor:pointer;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;color:var(--fg)}
-.colmenu summary::-webkit-details-marker{display:none}
-.colmenu .menu{position:absolute;right:0;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;box-shadow:0 6px 20px #0002;min-width:220px}
-.colmenu .menu label{display:flex;gap:8px;padding:3px 0;color:var(--fg);white-space:nowrap}
-.tabs{max-width:1400px;margin:0 auto;padding:0 16px;display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.tabs a{padding:9px 14px;text-decoration:none;color:var(--muted);border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;margin-bottom:-1px;font-weight:600;font-size:14px}
-.tabs a:hover{color:var(--fg)}
-.tabs a.on{color:var(--fg);background:var(--card);border-color:var(--line)}
-.tabs a.ext{margin-left:auto;font-weight:400}
-.brand{max-width:1400px;margin:auto;padding:18px 16px 10px}.brand{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand .about{flex:none;font-size:14px;font-weight:600;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);text-decoration:none}.brand .about:hover{border-color:var(--accent)}.brand h1{margin:0;font-size:22px}.brand .sub{color:var(--muted);font-size:13px;margin-top:2px}
-</style>
+<script>try{var t=JSON.parse(localStorage.getItem("hpt-theme"))}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/home.css">
+<script type="module" src="assets/js/theme.js"></script>
+<script type="module" src="assets/js/home.js"></script>
 </head>
 <body>
-<header class="brand"><div><h1>Hospital Price Transparency Hub</h1><div class="sub">Where every US hospital publishes its price transparency files. Links to price data.</div></div><a class="about" href="about.html" target="_self">Data &amp; methods</a></header>
-<section class="hero" id="hero" aria-label="Totals"></section>
-<section class="mapbox"><div class="mapwrap">
-  <div id="usmap" role="img" aria-label="Map of US states shaded by share of hospitals that are cms-hpt.txt compliant"></div>
-  <div class="legend"><b style="color:var(--fg)">Compliant hospitals by state</b><br>Share of hospitals in each state whose cms-hpt.txt lists them (green flag). Number = percent compliant; hover for counts; click a state to filter the table.<div id="legend" style="margin-top:8px"></div></div>
-</div></section>
-<div class="controls">
-  <select id="state"><option value="">All states</option></select>
-  <input type="search" id="q" placeholder="Search hospital, city, system, CCN (provider ID)…">
-  <select id="ftype"><option value="">All types</option></select>
-  <select id="fcheck"><option value="">Any compliance</option><option value="pass">Compliant</option><option value="amber">Not machine readable</option><option value="fail">Not compliant</option></select>
-  <select id="fweb" title="Website unknown: no website could be found in any source (these count as not machine readable)"><option value="">Website known or unknown</option><option value="known" selected>Website known</option><option value="unknown">Website unknown</option></select>
-  <label class="small" style="white-space:nowrap;display:inline-flex;align-items:center;gap:4px" title="Federal (VA, military, Indian Health Service) hospitals are exempt from the price transparency rule; some state psychiatric hospitals may be"><input type="checkbox" id="noexempt" checked> Exclude exempt</label>
-  <button type="button" id="export" class="xbtn" title="Download the hospitals shown (current search and filters) as a CSV file, one row per price file">⬇ Export CSV</button>
-  <details class="colmenu"><summary>Columns ▾</summary><div class="menu" id="colmenu"></div></details>
-</div>
-<div class="stats" id="stats">Loading…</div>
-<div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
-<div class="pager" id="pager"></div>
-<footer id="foot">Developed by <a href="https://moqri-lab.org/">Mahdi Moqri</a> in a personal capacity. <a href="about.html" target="_self">Learn more about the data sources and methods</a>.</footer>
-<script>
-const COLS=[["state","State"],["name","Hospital"],["txt_check","✓"],["ccn","CCN"],["ein","EIN"],["npis","NPI"],["cms_name","CMS name"],["pos_name","POS name"],["facility_type","Type"],["city","City"],["beds","Beds"],["n_campuses","Campuses"],["system","System"],["owners","Owners (CMS)"],["public_parent","Public parent"],["web_wikidata","Web: Wikidata"],["hpt_txt_domain","cms-hpt.txt"],["n_files","Price files"],["contact_name","Contact"],["confidence","Confidence"],["match_status","Match"],["web_system_rule","Web: system rule"],["web_tpafs","Web: TPAFS"],["web_sutton","Web: nathansutton"],["web_osm","Web: OpenStreetMap"],["web_inferred","Web: inferred"],["web_llm","Web: LLM"],["web_claude","Web: Claude"]];
-// Consistent capitalization for hospital names. Brand and acronym casing (AdventHealth, UCSF, McAllen)
-// is learned from the mixed-case location names hospitals write in their own cms-hpt.txt files.
-const CASE={},SMALL=new Set(["of","and","the","at","for","in","on","by","a","an","de","del","la","las","los","y"]);
-const ACR=new Set(["llc","lp","llp","pc","er","icu","nicu","va","dc","us","usa","ii","iii","iv","ltac","ltach","irf","snf","md","phs","ihs","hca","chi","ssm","osf","uab","ucsf","ucla","uc","ut","unc","upmc","nyu","musc","hshs","amc","ach","rmc","mc","cmc","hmc","nw","ne","sw","se","sbh","afb","ucf","usf","uf","osu","ou","ku","uva","vcu","ecu","uams","utmb","uci","ucsd","ucd","uw","uvm","ohsu","luhs","mgh","nyc","er&","ama"]);
-function buildCasing(rows){const n={};for(const r of rows){const t=String(r.location_name||"");if(!/[a-z]/.test(t)||!/[A-Z]/.test(t)||t===t.toUpperCase())continue;
-  for(const w of t.split(/[^A-Za-z0-9'.]+/)){const k=w.toLowerCase();if(!k||!/[a-z]/.test(k))continue;(n[k]=n[k]||{})[w]=(n[k][w]||0)+1}}
-  for(const k in n){const E=Object.entries(n[k]).sort((a,b)=>b[1]-a[1]),tot=E.reduce((t,e)=>t+e[1],0);const camel=E.find(([w,c])=>/[a-z][A-Z]/.test(w)&&c>=0.2*tot);const best=camel?camel[0]:E[0][0];if(best!==best.toLowerCase()&&(best!==best.toUpperCase()||best.length<=5))CASE[k]=best}}
-function nameCase(s){s=String(s||"").replace(/\s+/g," ").trim().replace(/^\d[\d-]{4,}\s*[-_:,]?\s*(?=\D)/,"");if(!s)return s;let i=0;
-  return s.replace(/[A-Za-z0-9'.]+/g,w=>{const k=w.toLowerCase(),first=i++===0;
-    if(SMALL.has(k)&&!first)return k;
-    if(ACR.has(k.replace(/\./g,"")))return k.replace(/\./g,"")===k?k.toUpperCase():w.toUpperCase();
-    if(CASE[k]&&!(SMALL.has(k)))return CASE[k];
-    if(!/[aeiouy]/.test(k)&&/^[a-z]{2,4}$/.test(k)&&k!=="st"&&k!=="mt"&&k!=="ft"&&k!=="dr")return k.toUpperCase();
-    if(/^mc[a-z]{3,}$/.test(k))return "Mc"+k.charAt(2).toUpperCase()+k.slice(3);
-    return k.charAt(0).toUpperCase()+k.slice(1)})}
-// Words most hospital names share, and the CMS abbreviations, so "Smith Mem Hosp" and "Smith Memorial Hospital" compare as equal.
-const COMMON=new Set(["hospital","medical","center","the","of","and","health","healthcare","system","inc","llc","campus","regional","memorial","community"]);
-const ABBR={hosp:"hospital",hlth:"health",mem:"memorial",med:"medical",ctr:"center",centre:"center",st:"saint",mt:"mount",univ:"university",reg:"regional",comm:"community"};
-const words=s=>new Set(String(s||"").toLowerCase().replace(/['\u2019]/g,"").replace(/[^a-z0-9]+/g," ").split(" ").map(w=>ABBR[w]||w).filter(w=>w&&!COMMON.has(w)));
-// Share of the shorter name's words that the other name also has (1 when a name has no distinctive words).
-function sharedWords(a,b){const A=words(a),B=words(b),m=Math.min(A.size,B.size);if(!m)return 1;let n=0;for(const w of A)if(B.has(w))n++;return n/m}
-let EXEMPT={},FAC={},lastF=[],rows=[],hosps=[],sortKey="state",sortDir=1,page=0;const PAGE=100;
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const web=u=>/^https?:\/\//i.test(u||"")?u:"";  // links come from the hospitals' own files: only http(s) may become an href
-const num=k=>k==="beds"||k==="n_files"||k==="n_campuses"||k==="confidence";
-// CCN link: the hospital's Medicare Care Compare profile (hospital, inpatient rehab or LTCH), when CMS lists one.
-const CC_LABEL={"hospital":"Medicare Care Compare hospital profile","inpatient-rehabilitation":"Medicare Care Compare inpatient rehabilitation profile","long-term-care-hospital":"Medicare Care Compare long-term care hospital profile"};
-function ccnLink(r){return r.care_compare?[`https://www.medicare.gov/care-compare/details/${r.care_compare}/${encodeURIComponent(r.ccn||"")}/`,CC_LABEL[r.care_compare]||"Medicare Care Compare"]:null}
-const FTYPE={"Acute Care Hospitals":"Acute care","Critical Access Hospitals":"Critical access","Psychiatric":"Psychiatric","Rehabilitation":"Rehabilitation","Long-term":"Long-term care","Childrens":"Children's","Rural Emergency Hospital":"Rural emergency","Acute Care - Veterans Administration":"VA","Acute Care - Department of Defense":"Military"};
-const STN={"AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California","CO":"Colorado","CT":"Connecticut","DE":"Delaware","DC":"District of Columbia","FL":"Florida","GA":"Georgia","HI":"Hawaii","ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa","KS":"Kansas","KY":"Kentucky","LA":"Louisiana","ME":"Maine","MD":"Maryland","MA":"Massachusetts","MI":"Michigan","MN":"Minnesota","MS":"Mississippi","MO":"Missouri","MT":"Montana","NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey","NM":"New Mexico","NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma","OR":"Oregon","PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina","SD":"South Dakota","TN":"Tennessee","TX":"Texas","UT":"Utah","VT":"Vermont","VA":"Virginia","WA":"Washington","WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming","PR":"Puerto Rico","GU":"Guam","VI":"U.S. Virgin Islands","AS":"American Samoa","MP":"Northern Mariana Islands"};
-function cell(r,k){const v=r[k]??"";
-  if(k==="state")return `<span title="${esc(STN[v]||v)}">${esc(v)}</span>`;
-  if(k==="facility_type")return v?`<span class="ftype" title="Hospital type (CMS): ${esc(v)}">${esc(FTYPE[v]||v)}</span>`:"";
-  if(k==="name"){const cms=nameCase(r.cms_name||v),
-      note=r.files.length&&sharedWords(r.cms_name,r.name)<0.5?`<div class="small" title="The name in this hospital's own cms-hpt.txt shares few words with the CMS name. Check that the price file belongs to this hospital.">file lists: ${esc(r.name)}</div>`:"";
-    return (r.hpt_txt_domain?`<a href="https://${esc(r.hpt_txt_domain)}" title="Hospital website: ${esc(r.hpt_txt_domain)}">${esc(cms)}</a>`:esc(cms))+(r.exempt_note?`<span class="chip ${r.exempt_note.startsWith("exempt")?"ok":"low"}" title="${esc(r.exempt_note)}">${r.exempt_note.startsWith("exempt")?"exempt":"possibly exempt"}</span>`:"")+note}
-  if(k==="txt_check"&&(r.hpt_exempt==="True"||String(r.exempt_note).startsWith("possibly")))return `<span class="flag sym exempt" title="${esc(r.exempt_note||"exempt")}" aria-label="exempt">–</span>`;
-  if(k==="txt_check"){if(!v)return"";const L={pass:"✓ compliant",fail:"✗ not compliant",blocked:"⚠ not machine readable",unknown:"⚠ not machine readable"}[v]||v;
-    const sym={pass:"✓",fail:"✗"}[v]||"⚠";
-    return `<span class="flag sym ${v==="unknown"?"blocked":esc(v)}" title="${esc(L.slice(2))}: ${esc(r.txt_check_reason)}" aria-label="${esc(L.slice(2))}">${sym}</span>`}
-  if(k==="ccn"){const L=ccnLink(r);return L?`<a style="white-space:nowrap" href="${esc(L[0])}" title="${esc(L[1])} for CCN ${esc(v)}">${esc(v)}</a>`:`<span style="white-space:nowrap" title="No CMS profile page for this CCN">${esc(v)}</span>`}
-  if(k==="npis")return (v||"").split(" ").filter(Boolean).map(n=>`<a style="white-space:nowrap" href="https://npiregistry.cms.hhs.gov/provider-view/${esc(n)}" title="CMS NPI Registry: NPI ${esc(n)}${r.npi_source?" (from "+esc(r.npi_source)+")":""}">${esc(n)}</a>`).join("<br>");
-  if(k==="ein"){const gov=/^Government/.test(r.ownership||"")&&!/Federal/.test(r.ownership||"");
-    const L=e=>{const t=EXEMPT[e],f=FAC[e],n=+e.replace(/-/g,""),pp=`https://projects.propublica.org/nonprofits/organizations/${n}`,
-        a=(u,tt,dim)=>`<a style="white-space:nowrap${dim?";opacity:.6":""}" href="${esc(u)}" title="${esc(tt)}">${esc(e)}</a>`,
-        fu=f&&`https://app.fac.gov/dissemination/summary/${encodeURIComponent(f[0])}`;
-      if(t==="full")return a(pp,`ProPublica Nonprofit Explorer: Form 990 filings for EIN ${e}`);
-      if(t==="government"||(!t&&gov))return f?a(fu,`Government entity (no Form 990 required). Federal Audit Clearinghouse: single audit with financial statements, ${f[1]}`)
-        :t?a(pp,`Government entity: the IRS does not require a Form 990, so Nonprofit Explorer has no finances`,1)
-        :`<span style="white-space:nowrap" title="Government entity: no Form 990 required, and no Federal single audit found for this EIN">${esc(e)}</span>`;
-      if(t)return f?a(fu,`EIN ${e} files no full Form 990 (postcard or group return). Federal Audit Clearinghouse: single audit, ${f[1]}`)
-        :a(pp,`EIN ${e} files no full Form 990 (postcard or group return), so its Nonprofit Explorer page has no finances`,1);
-      if(r.public_parent)return a(`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=10-K&company=${encodeURIComponent(r.public_parent.replace(/,? (Inc|Corp|Corporation|Company, Inc)\.?$/i,""))}`,`Owned by ${r.public_parent}, a public company: its SEC filings (10-K) report this hospital's finances`);
-      if(f)return a(fu,`Federal Audit Clearinghouse: single audit, ${f[1]}`);
-      return `<span style="white-space:nowrap" title="Not a tax-exempt organization${r.owners?`. Owners (CMS): ${esc(r.owners)}`:""}">${esc(e)}</span>`};
-    const es=(v||"").split(" ").filter(Boolean);let h=es.map(L).join("<br>");
-    if(r.ein_990&&!es.includes(r.ein_990))h+=`${h?"<br>":""}<span class="small" title="Form 990 filer that lists this hospital on Schedule H">990: </span>${L(r.ein_990)}`;
-    return h}
-  if(k.startsWith("web_")){if(!v)return"";const ds=String(v).split(/\s+/).filter(Boolean);
-    let h=ds.map(d=>d===r.hpt_txt_domain?`<span class="ok" title="${esc(d)}: the website whose cms-hpt.txt was read">✓</span>`:`<span class="t" title="${esc(d)}">${esc(d)}</span>`).join(" ");
-    if(k==="web_osm"&&r.osm_id)h+=` <a class="small" href="https://www.openstreetmap.org/${esc(r.osm_id)}">OSM</a>`;
-    if(k==="web_wikidata"&&r.wikidata_id)h+=` <a class="small" href="https://www.wikidata.org/wiki/${esc(r.wikidata_id)}">${esc(r.wikidata_id)}</a>`;
-    return h}
-  if(k==="hpt_txt_domain"){const m=r.match_status,src=r.hpt_txt_source||"",iss=r.hpt_txt_access_issue||"";
-    const txtUrl=(src==="live"||src==="")&&/^https?:\/\//.test(r.hpt_txt_url||"")?r.hpt_txt_url:`https://${v}/cms-hpt.txt`;
-    const noFile=m==="no-hpt-txt"||/^(no cms-hpt\.txt|returned a web page)/.test(iss);
-    const link=!v?"":noFile?`<span title="No cms-hpt.txt file was found on this website">${esc(v)}</span>`:`<a href="${esc(txtUrl)}" title="${esc(txtUrl)}">${esc(v)}/cms-hpt.txt</a>`;
-    const legal="CMS requires hospitals to post cms-hpt.txt at their website root so price files can be found automatically (45 CFR 180.50(d)(6)); price files must be machine-readable and accessible without barriers (45 CFR 180.50(d)(3)).";
-    let out=link;
-    if(iss)out+=`<span class="t small no" title="${esc(legal)}">${esc(iss)}</span>`;
-    if(src.startsWith("Internet Archive")||src.startsWith("Common Crawl"))out+=`<span class="t small low">read from <a href="${esc(web(r.hpt_txt_url))}">${esc(src.replace(/^(Internet Archive|Common Crawl)/,"$1 copy of"))}</a></span>`;
-    else if(src==="saved copy")out+=`<span class="t small low" title="Copy saved from a browser, committed to data/discovery/hpt_txt_snapshots/.">read from saved copy</span>`;
-    else if(!iss&&m==="no-domain")out+=`<span class="t small no">website unknown</span>`;
-    else if(!iss&&m==="no-hpt-txt")out+=`<span class="t small no">no cms-hpt.txt</span>`;
-    return out}
-  if(k==="n_files"){const F=r.files;if(!F.length)return"";
-    const one=x=>{let f=x.mrf_url.split("?")[0].split("/").pop();try{f=decodeURIComponent(f)}catch(e){}
-      const L=String(x.location_name).split(";").map(y=>y.trim()).filter(Boolean);
-      const same=L.length&&nameCase(L[0])===nameCase(r.cms_name||r.name);const nm=L.length?(same?"":`<span title="${esc(L.join("; "))}">${esc(nameCase(L[0]))}</span>`)+(L.length>1?`<details class="locs"><summary>+${L.length-1} more location${L.length>2?"s":""} in this file</summary>${L.slice(1).map(esc).join("<br>")}</details>`:""):"";
-      const code=String(x.mrf_http_status||"").split(".")[0];
-      const viaGet=/^GET/.test(x.mrf_check_method||"");
-      const meta=[code&&!/^2/.test(code)?`<span class="${code==="404"||code==="410"?"no":"low"}" title="Response to an HTTP HEAD request for the price file${viaGet?" and to a first-byte GET":""}">link returns HTTP ${esc(code)}</span>`:"",viaGet&&/^2/.test(code)?`<span class="small" title="This server refuses HEAD requests, so the file was checked with a GET for its first byte only, closed after the headers">checked by GET</span>`:"",x.mrf_format?`<span class="chip">${esc(x.mrf_format)}</span>`:"",x.mrf_size_mb?`<span style="white-space:nowrap">${esc(x.mrf_size_mb)} MB</span>`:"",x.mrf_last_modified?`<span style="white-space:nowrap">${esc(x.mrf_last_modified)}</span>`:""].filter(Boolean).join(" · ");
-      const links=[web(x.source_page_url)?`<a href="${esc(x.source_page_url)}" title="${esc(x.source_page_url)}">source page</a>`:"",web(x.mrf_url)?`<a href="${esc(x.mrf_url)}" title="${esc(f||x.mrf_url)}\n${esc(x.mrf_url)}">price file</a>`:`<span class="small" title="${esc(x.mrf_url)}">price file link unusable</span>`].filter(Boolean).join(" · ");
-      return `<div class="file">${nm}<div class="small">${links}${meta?" · "+meta:""}</div></div>`};
-    const head=F.slice(0,2).map(one).join("");
-    return head+(F.length>2?`<details class="locs"><summary>+${F.length-2} more price file${F.length>3?"s":""}</summary>${F.slice(2).map(one).join("")}</details>`:"")}
-  if(k==="contact_name")return `<span class="t" title="${esc(v)}">${esc(v)}</span>`+(r.contact_email?`<span class="t small" title="${esc(r.contact_email)}">${esc(r.contact_email)}</span>`:"");
-  if(k==="confidence"){if(!v)return"";const n=+v,l=n>=80?"high":n>=60?"medium":"low";
-    const per=r.files.length>1?" Per file: "+r.files.map(x=>x.confidence).join(", "):"";
-    return `<span class="${l==="high"?"ok":l==="medium"?"low":"no"}" title="Confidence that the price files belong to this CMS hospital (0-100): match method and name similarity, plus agreement between website sources, minus a little for archived copies.${per}">${n} ${l}</span>`}
-  if(k==="match_status"){return [...new Set(r.files.length?r.files.map(x=>x.match_status):[v])].filter(Boolean).map(m=>`<span class="t ${m.startsWith("matched")?"ok":m==="low-confidence"?"low":"no"}">${esc(m)}</span>`).join("")}
-  if(k==="contact_name"){const C=[...new Map((r.files.length?r.files:[r]).filter(x=>x.contact_name||x.contact_email).map(x=>[x.contact_name+"|"+x.contact_email,x])).values()];
-    return C.slice(0,2).map(x=>`<span class="t" title="${esc(x.contact_name)}">${esc(x.contact_name)}</span>`+(x.contact_email?`<span class="t small" title="${esc(x.contact_email)}">${esc(x.contact_email)}</span>`:"")).join("")+(C.length>2?`<span class="small">+${C.length-2} more</span>`:"")}
-  return esc(v)}
+<a class="skip" href="#catalog">Skip to hospital table</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">HPT</span><span>Price Transparency Hub<small>Moqri Lab · open research catalog</small></span></a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="index.html" aria-current="page">Map &amp; table</a>
+      <a href="about.html">Data &amp; methods</a>
+      <a href="data.html">Downloads</a>
+      <a href="https://github.com/Moqri-Lab/hospitals" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <button type="button" class="icon-btn menu-btn" data-menu-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button type="button" class="icon-btn theme-btn" data-theme-toggle><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  </div>
+</header>
 
-const TILES={AK:[0,0],ME:[0,11],WI:[1,6],VT:[1,10],NH:[1,11],WA:[2,1],ID:[2,2],MT:[2,3],ND:[2,4],MN:[2,5],IL:[2,6],MI:[2,7],NY:[2,9],MA:[2,10],OR:[3,1],NV:[3,2],WY:[3,3],SD:[3,4],IA:[3,5],IN:[3,6],OH:[3,7],PA:[3,8],NJ:[3,9],CT:[3,10],RI:[3,11],CA:[4,1],UT:[4,2],CO:[4,3],NE:[4,4],MO:[4,5],KY:[4,6],WV:[4,7],VA:[4,8],MD:[4,9],DE:[4,10],AZ:[5,2],NM:[5,3],KS:[5,4],AR:[5,5],TN:[5,6],NC:[5,7],SC:[5,8],DC:[5,9],OK:[6,4],LA:[6,5],MS:[6,6],AL:[6,7],GA:[6,8],HI:[7,0],TX:[7,4],FL:[7,9],PR:[7,11]};
-const BINS=[[0,"#c0392b"],[50,"#e8833a"],[70,"#f2c94c"],[85,"#7bc47f"],[95,"#1f7a4a"]];
-const binColor=p=>{let c=BINS[0][1];for(const [t,col] of BINS)if(p>=t)c=col;return c};
-function drawMap(){
-  const by={};for(const h of hosps){if(h.hpt_exempt==="True"||String(h.exempt_note).startsWith("possibly")||!h.txt_check)continue;
-    const o=by[h.state]??={n:0,pass:0,amber:0,fail:0};o.n++;if(h.txt_check==="pass")o.pass++;else if(h.txt_check==="fail")o.fail++;else o.amber++}
-  const sel=document.getElementById("state").value;
-  document.getElementById("usmap").innerHTML=Object.entries(TILES).map(([st,[r,c]])=>{const o=by[st];
-    const pct=o?Math.round(100*o.pass/o.n):null,bg=o?binColor(pct):"var(--chip)",fg=o&&(pct>=95||pct<50)?"#fff":"#1d1d1b";
-    const tip=o?`${st}: ${o.pass} of ${o.n} hospitals compliant (${pct}%); ${o.amber} not machine readable, ${o.fail} not compliant`:`${st}: no data`;
-    return `<div class="st${sel===st?" sel":""}" data-st="${st}" title="${tip}" style="grid-row:${r+1};grid-column:${c+1};background:${bg};color:${o?fg:"var(--muted)"}">${st}<small>${o?pct+"%":"–"}</small></div>`}).join("");
-  document.getElementById("legend").innerHTML=BINS.map(([t,c],i)=>`<span class="sw" style="background:${c}"></span> ${i===0?"under 50%":t+"%"+(i<BINS.length-1?"–"+(BINS[i+1][0]-1)+"%":"+")}`).reverse().join("<br>")+'<br><span class="sw" style="background:var(--chip)"></span> no data';
-}
-document.getElementById("usmap").onclick=e=>{const t=e.target.closest(".st");if(!t)return;const s=document.getElementById("state");s.value=s.value===t.dataset.st?"":t.dataset.st;page=0;render()};
-document.getElementById("pager").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;page=+b.dataset.p;render();document.querySelector(".controls").scrollIntoView({behavior:"smooth"})};
-// Type options: when "Exclude exempt" is ticked, leave out types that only exempt hospitals have.
-function fillTypes(){const sel=document.getElementById("ftype"),cur=sel.value,noEx=document.getElementById("noexempt").checked;
-  const isEx=r=>r.hpt_exempt==="True"||String(r.exempt_note).startsWith("possibly");
-  const ts=[...new Set(hosps.filter(h=>!noEx||!isEx(h)).map(h=>h.facility_type))].sort();
-  sel.querySelectorAll("option:not([value=''])").forEach(o=>o.remove());
-  ts.forEach(t=>{const o=document.createElement("option");o.value=o.textContent=t;sel.appendChild(o)});
-  sel.value=ts.includes(cur)?cur:""}
-function render(){
-  const q=document.getElementById("q").value.toLowerCase().trim(),st=document.getElementById("state").value,ty=document.getElementById("ftype").value,ck=document.getElementById("fcheck").value;
-  const isEx=r=>r.hpt_exempt==="True"||String(r.exempt_note).startsWith("possibly");
-  const match=r=>(!ty||r.facility_type===ty)&&(!st||r.state===st)&&(!q||[r.name,r.cms_name,r.pos_name,r.city,r.system,r.ccn,r.hpt_txt_domain,...r.files.map(x=>x.location_name)].join(" ").toLowerCase().includes(q));
-  const noEx=document.getElementById("noexempt").checked,fw=document.getElementById("fweb").value;
-  let f=hosps.filter(r=>match(r)&&(!fw||isEx(r)||(fw==="known")===!!r.hpt_txt_domain)&&(isEx(r)?!noEx&&!ck:(!ck||(ck==="amber"?["blocked","unknown"].includes(r.txt_check):r.txt_check===ck))));
-  const nEx=f.filter(isEx).length;
-  const cmp=(a,b,k)=>{if(k==="name")k="cms_name";let x=a[k]??"",y=b[k]??"";if(num(k)){x=+x||0;y=+y||0;return x>y?1:x<y?-1:0}return String(x).localeCompare(String(y),"en",{sensitivity:"base",numeric:true})};
-  // Chosen column first; ties by state, then hospital name (A to Z).
-  f.sort((a,b)=>cmp(a,b,sortKey)*sortDir||cmp(a,b,"state")||cmp(a,b,"name"));
-  lastF=f;
-  const files=f.reduce((n,r)=>n+r.files.length,0);
-  drawMap();
-  const cnt=k=>f.filter(r=>!isEx(r)&&r.txt_check===k).length;
-  document.getElementById("stats").innerHTML=`${f.length.toLocaleString()} hospitals · <span class="ok"><span class="flag sym pass">✓</span> ${cnt("pass").toLocaleString()} compliant</span> · <span class="low"><span class="flag sym blocked">⚠</span> ${(cnt("blocked")+cnt("unknown")).toLocaleString()} not machine readable</span> · <span class="no"><span class="flag sym fail">✗</span> ${cnt("fail").toLocaleString()} not compliant</span>${nEx?` · <span style="color:var(--muted)" title="Federal (VA, military, Indian Health Service) hospitals are exempt from the price transparency rule; some state psychiatric hospitals may be."><span class="flag sym exempt">–</span> ${nEx.toLocaleString()} exempt</span>`:""}`;
-  const pages=Math.max(1,Math.ceil(f.length/PAGE));if(page>=pages)page=pages-1;
-  document.getElementById("pager").innerHTML=f.length>PAGE?`<button data-p="0"${page?"":" disabled"}>« First</button><button data-p="${page-1}"${page?"":" disabled"}>‹ Prev</button><span>Page ${page+1} of ${pages} (${(page*PAGE+1).toLocaleString()}–${Math.min(f.length,(page+1)*PAGE).toLocaleString()} of ${f.length.toLocaleString()})</span><button data-p="${page+1}"${page<pages-1?"":" disabled"}>Next ›</button><button data-p="${pages-1}"${page<pages-1?"":" disabled"}>Last »</button>`:"";
-  document.getElementById("body").innerHTML=f.slice(page*PAGE,(page+1)*PAGE).map(r=>`<tr class="${r.hpt_exempt==="True"||String(r.exempt_note).startsWith("possibly")?"exempt":r.txt_check==="unknown"?"blocked":esc(r.txt_check)}">`+vis().map(([k])=>`<td class="${k==="txt_check"?"chk":k==="n_files"?"loc":num(k)?"num":k==="contact_name"||k==="hpt_txt_domain"||k.startsWith("web_")?"clip":k==="n_files"?"loc":k==="name"?"hosp":""}">${cell(r,k)}</td>`).join("")+"</tr>").join("");
-}
-const TIPS={"npis":"National Provider Identifier(s) of the hospital, from CMS Hospital Enrollments (and price-file names); links to the CMS NPI Registry","name": "Hospital name from CMS. When the name in the hospital's own cms-hpt.txt shares few words with it, that name is shown below as 'file lists'", "cms_name": "Name in CMS Hospital General Information, or the Provider of Services when that list leaves the hospital out", "pos_name": "Name in the CMS Provider of Services, the source of the hospital list and its CCN", "ein": "Employer Identification Number(s), read from the price-file names (CMS naming rule EIN_hospital-name_standardcharges). One EIN can cover several hospitals of a system", "txt_check": "Whether a machine-readable cms-hpt.txt at the hospital website root lists this hospital (45 CFR 180.50(d)(6)); checks only this file, not the price data itself", "ccn": "CMS Certification Number, the Medicare provider ID", "beds": "Total beds for the CCN (CMS Provider of Services); one CCN can cover several campuses", "n_campuses": "Distinct locations listed under this CCN in the hospital's cms-hpt.txt", "hpt_txt_domain": "Website whose cms-hpt.txt was read, and whether it could be read", "location_name": "The location-name the hospital itself gives in its cms-hpt.txt for this price file (click for the hospital's price transparency page)", "n_files": "Each price file the hospital lists in its cms-hpt.txt, under the location name the hospital gives it", "match_status": "How the CMS hospital was matched to the cms-hpt.txt entry", "confidence": "0-100 confidence that the listed price files belong to this CMS hospital (highest across its files); hover a value for details", "web_claude": "Website found by Claude (AI) on review; still verified by its cms-hpt.txt", "web_system_rule": "Website from a health-system name rule", "web_wikidata": "Official website (P856) from Wikidata", "web_tpafs": "Website from TPAFS/DoltHub transparency-data", "web_sutton": "Website from the nathansutton/hospital-price-transparency URL list", "web_osm": "Website tag of the matching hospital in OpenStreetMap", "web_llm": "Website proposed by a large language model (LLM) and checked against the hospital's cms-hpt.txt", "web_inferred": "Website inferred from the hospital name or another website's cms-hpt.txt, kept only if its home page shows the hospital's address (or an exact name match on a same-state system website)"};
-const DEFAULT_COLS=["state","name","txt_check","ccn","ein","npis","facility_type","beds","hpt_txt_domain","n_files","confidence"];
-let shown;try{shown=JSON.parse(localStorage.getItem("hpt-cols"))}catch(e){}
-if(!Array.isArray(shown)||!shown.length)shown=DEFAULT_COLS.slice();
-const vis=()=>COLS.filter(([k])=>shown.includes(k));
-function drawHead(){document.getElementById("head").innerHTML=vis().map(([k,l])=>`<th data-k="${k}" title="${esc(TIPS[k]||"")}"${k==="txt_check"?' style="width:1%;padding-left:4px;padding-right:4px;text-align:center"':""}>${l}</th>`).join("")}
-document.getElementById("colmenu").innerHTML=COLS.map(([k,l])=>`<label><input type="checkbox" data-col="${k}"${shown.includes(k)?" checked":""}> ${esc(l)}</label>`).join("")+'<label style="margin-top:6px"><a href="#" id="colreset" target="_self">Reset to default</a></label>';
-document.getElementById("colmenu").addEventListener("change",e=>{const k=e.target.dataset.col;if(!k)return;
-  shown=e.target.checked?[...shown,k]:shown.filter(x=>x!==k);try{localStorage.setItem("hpt-cols",JSON.stringify(shown))}catch(_){};drawHead();render()});
-document.getElementById("colmenu").addEventListener("click",e=>{if(e.target.id!=="colreset")return;e.preventDefault();shown=DEFAULT_COLS.slice();
-  try{localStorage.removeItem("hpt-cols")}catch(_){};document.querySelectorAll("#colmenu input").forEach(i=>i.checked=shown.includes(i.dataset.col));drawHead();render()});
-drawHead();
-document.getElementById("head").onclick=e=>{const k=e.target.dataset.k;if(!k)return;sortDir=k===sortKey?-sortDir:(num(k)?-1:1);sortKey=k;page=0;render()};
-["q","state","ftype","fcheck","noexempt","fweb"].forEach(id=>document.getElementById(id).addEventListener(id==="noexempt"?"change":"input",()=>{page=0;if(id==="noexempt")fillTypes();render()}));
-const XCOLS=["ccn","name","cms_name","pos_name","facility_type","exempt_note","address","city","state","zip","beds","system","txt_check","txt_check_reason","hpt_txt_domain","hpt_txt_url","hpt_txt_access_issue","confidence","match_status","location_name","source_page_url","mrf_url","mrf_format","mrf_size_mb","mrf_last_modified","mrf_http_status","mrf_check_method","contact_name","contact_email","ein","ein_990","npi","npis","npi_source","owners","public_parent"];
-// A cell that starts with = + - @ (after any spaces), a tab or a CR can run as a formula in Excel or Sheets; a leading ' makes it text (OWASP: CSV injection). A cell with ; is quoted too, because Excel in many locales splits on ;.
-const csvCell=v=>{v=String(v??"");if(/^[\t\r]|^\s*[=+\-@]/.test(v))v="'"+v;return /[",;\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-document.getElementById("export").onclick=()=>{
-  const q=csvCell;
-  const out=[XCOLS.join(",")];
-  for(const h of lastF){const fs=h.files.length?h.files:[h];for(const x of fs)out.push(XCOLS.map(k=>q(["location_name","source_page_url","mrf_url","mrf_format","mrf_size_mb","mrf_last_modified","mrf_http_status","mrf_check_method","contact_name","contact_email","match_status","confidence","ein","npi"].includes(k)&&h.files.length?x[k]:h[k])).join(","))}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+out.join("\r\n")],{type:"text/csv"}));
-  a.download=`hospital-price-files-${new Date().toISOString().slice(0,10)}.csv`;a.target="_self";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-fetch("data.json").then(r=>r.json()).then(d=>{
-  try{const c=new URLSearchParams(location.search).get("check");if(c==="exempt")document.getElementById("noexempt").checked=false;else if(c&&document.querySelector(`#fcheck option[value="${CSS.escape(c)}"]`))document.getElementById("fcheck").value=c}catch(_){}
-  FAC=d.fac_audits||{};EXEMPT=Array.isArray(d.exempt_eins)?Object.fromEntries(d.exempt_eins.map(e=>[e,"full"])):(d.exempt_eins||{});
-  rows=d.rows.map(a=>Object.fromEntries(d.columns.map((c,i)=>[c,a[i]])));
-  const by=new Map();
-  buildCasing(rows);
-  for(const r of rows){if(!by.has(r.ccn))by.set(r.ccn,{...r,files:[]});if(r.mrf_url)by.get(r.ccn).files.push(r)}
-  hosps=[...by.values()];hosps.forEach(h=>{h.n_files=h.files.length;h.cms_name=h.name;{const L=h.files.map(x=>String(x.location_name).split(";")[0].trim()).filter(Boolean);if(L.length&&!/^\d+\s+\S.*\b(rd|road|st|street|ave|avenue|hwy|highway|dr|drive|blvd|ln|lane|way|pkwy|parkway)\.?\b/i.test(L[0]))h.name=L[0]}h.name=nameCase(h.name);h.ein=[...new Set((h.files.length?h.files:[h]).map(x=>x.ein).filter(Boolean))].join(" ");const cs=h.files.map(x=>+x.confidence).filter(x=>!isNaN(x)&&x>0);h.confidence=cs.length?String(Math.max(...cs)):(h.confidence||"")});
-  fillTypes();
-  [...new Set(rows.map(r=>r.state))].sort().forEach(s=>{const o=document.createElement("option");o.value=o.textContent=s;document.getElementById("state").appendChild(o)});
-  const T=d.totals;if(T){const fb=n=>(n/1e9).toFixed(1);const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+" billion":n>=1e6?Math.round(n/1e6)+" million":n.toLocaleString();
-    const nall=hosps.length,ex=h=>h.hpt_exempt==="True"||String(h.exempt_note).startsWith("possibly"),nh=hosps.filter(h=>!ex(h)).length,nx=nall-nh;
-    document.getElementById("hero").innerHTML=`<div class="k"><b>${nall.toLocaleString()}</b><span>US hospitals active in the CMS Provider of Services (${nh.toLocaleString()} covered by the price transparency rule; ${nx.toLocaleString()} exempt)</span></div><div class="k"><b>${T.price_files.toLocaleString()}</b><span>hospital price files listed</span></div><div class="k big" title="Estimated from file sizes reported by HTTP HEAD requests, assuming about 220 bytes per negotiated price in CSV, 300 in JSON and 22 in zipped files. See About."><b>~${fmt(T.est_prices)}</b><span>negotiated prices (estimated) · <a href="about.html#estimate" target="_self">how</a></span></div><div class="k"><b>${Math.round(T.total_gb).toLocaleString()} GB</b><span>of price data, by reported file size</span></div>`}
-  document.getElementById("foot").innerHTML=`Developed by <a href="https://moqri-lab.org/">Mahdi Moqri</a> in a personal capacity. <a href="about.html" target="_self">Learn more about the data sources and methods</a>. Data updated ${esc(String(d.generated_at).slice(0,10))}.`;
-  render()}).catch(()=>{document.getElementById("stats").textContent="Could not load data.json"});
-document.addEventListener("click",e=>{const a=e.target.closest("a[data-check]");if(!a)return;e.preventDefault();
-  document.getElementById("fcheck").value=a.dataset.check;page=0;render();document.getElementById("stats").scrollIntoView({behavior:"smooth",block:"start"})});
-</script>
+<main id="main">
+  <section class="hero wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow live"><i></i>Crawled weekly · hospitals active in Medicare</span>
+        <h1>Hospital Price Transparency Hub</h1>
+        <p class="lead">Where every US hospital publishes its price transparency files. Links to price data.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find a hospital</a>
+          <a class="btn" href="about.html">Data &amp; methods</a>
+          <a class="btn ghost" href="data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Download data</a>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <span>Data updated <strong id="last-crawl">&mdash;</strong></span>
+        <span>Source: CMS Provider of Services</span>
+        <span>Code: MIT license</span>
+      </div>
+    </div>
+    <dl class="kpis" id="kpis"></dl>
+  </section>
+
+  <p class="wrap load-error" id="load-error" role="alert" hidden>The data could not be loaded. Check your connection and reload the page. The files are also on the <a href="data.html">downloads page</a>.</p>
+  <noscript><p class="wrap load-error">The map and table need JavaScript. The data files are on the <a href="data.html">downloads page</a>.</p></noscript>
+
+  <section class="wrap" aria-labelledby="map-title">
+    <div class="card map-card">
+      <div class="map-main">
+        <div class="map-head">
+          <div>
+            <h2 id="map-title">Compliant hospitals by state</h2>
+            <p>Share of hospitals in each state whose cms-hpt.txt lists them. The number is the percent compliant. Hover for counts, and select a state to filter the table.</p>
+          </div>
+          <div class="seg" role="group" aria-label="Map shows" id="metric">
+            <button type="button" aria-pressed="true" data-m="pct">% compliant</button>
+            <button type="button" aria-pressed="false" data-m="count">Hospitals</button>
+          </div>
+        </div>
+        <label class="field state-pick"><span>Jump to state</span><select class="select" id="state-pick"></select></label>
+        <div class="map-box" id="map-box">
+          <svg id="map" viewBox="0 0 1040 610" role="group" aria-label="Map of US states, shaded by share of compliant hospitals"></svg>
+          <div class="tip" id="tip" aria-hidden="true"></div>
+        </div>
+        <div class="territories" id="territories"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <aside class="map-aside" id="summary" aria-live="polite" aria-label="Summary"></aside>
+    </div>
+  </section>
+
+  <section class="wrap catalog" id="catalog" aria-labelledby="cat-title" aria-busy="true">
+    <div class="section-head">
+      <div>
+        <h2 id="cat-title">Hospital catalog</h2>
+        <p>One row per hospital. Select a hospital for its price files, identifiers and website sources.</p>
+      </div>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Row density" id="density">
+          <button type="button" aria-pressed="true" data-d="comfortable" title="Comfortable rows"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sr-only">Comfortable rows</span></button>
+          <button type="button" aria-pressed="false" data-d="compact" title="Compact rows"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 9.7h16M4 14.3h16M4 19h16"/></svg><span class="sr-only">Compact rows</span></button>
+        </div>
+        <details class="pop" id="cols">
+          <summary class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>Columns</summary>
+          <div class="pop-panel" id="cols-panel"></div>
+        </details>
+        <button type="button" class="btn" id="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Export CSV</button>
+      </div>
+    </div>
+
+    <div class="card filters" id="filters">
+      <div class="f-row">
+        <label class="search"><span class="sr-only">Search hospitals</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="input" id="q" type="search" placeholder="Search name, city, system, CCN, NPI, EIN or website" autocomplete="off"><kbd aria-hidden="true">/</kbd>
+        </label>
+        <button type="button" class="btn filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="f-grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<span id="filters-count"></span></button>
+      </div>
+      <div class="f-grid" id="f-grid">
+        <label class="field"><span>State</span><select class="select" id="f-state"></select></label>
+        <label class="field"><span>Hospital type</span><select class="select" id="f-type"></select></label>
+        <div class="field seg-field"><span id="chk-l">Compliance</span>
+          <div class="seg" role="group" aria-labelledby="chk-l" id="f-check">
+            <button type="button" aria-pressed="true" data-v="">Any</button>
+            <button type="button" aria-pressed="false" data-v="pass"><i class="dot ok"></i>Compliant</button>
+            <button type="button" aria-pressed="false" data-v="amber"><i class="dot warn"></i>Not machine readable</button>
+            <button type="button" aria-pressed="false" data-v="fail"><i class="dot bad"></i>Not compliant</button>
+            <button type="button" aria-pressed="false" data-v="exempt"><i class="dot exempt"></i>Exempt</button>
+          </div>
+        </div>
+        <label class="field"><span>Website</span><select class="select" id="f-web"><option value="">Known or unknown</option><option value="known">Website known</option><option value="unknown">Website unknown</option></select></label>
+        <label class="switch"><input type="checkbox" id="f-exempt" checked><span class="track"></span>Exclude exempt</label>
+      </div>
+    </div>
+
+    <div class="active-row" id="active-row" role="status">Loading hospitals…</div>
+
+    <div class="card tbl-card">
+      <div class="tbl-wrap" id="tbl-wrap" tabindex="0" role="region" aria-label="Hospital table, scrollable">
+        <table class="data" id="tbl"></table>
+      </div>
+      <div class="sort-pick">
+        <label class="field"><span>Sort by</span><select class="select" id="m-sort"></select></label>
+        <button type="button" class="btn" id="m-dir" aria-label="Reverse the sort order"></button>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="pager" id="pager"></div>
+    </div>
+    <p class="muted fine-print">Compliance is an automated check of one requirement (45 CFR 180.50(d)(6)). It is not a legal determination. <a href="about.html#compliance">How the check works</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Developed by <a href="https://moqri-lab.org/">Mahdi Moqri</a> in a personal capacity. <a href="about.html">Learn more about the data sources and methods</a>.</span>
+    <nav aria-label="Footer"><a href="about.html#cite">How to cite</a><a href="about.html#corrections">Corrections</a><a href="https://github.com/Moqri-Lab/hospitals">GitHub</a></nav>
+  </div>
+</footer>
+
+<dialog class="drawer" id="drawer" aria-labelledby="dr-title"></dialog>
+<div class="toast" id="toast" role="status"></div>
 </body>
 </html>

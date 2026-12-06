@@ -1,21 +1,19 @@
-"""Runs csvCell() from index.html in node (skipped when node is not installed)."""
+"""Runs csvCell() from assets/js/format.js in node (skipped when node is not installed)."""
 
 import json
-import re
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
-HTML = (Path(__file__).resolve().parent.parent / "index.html").read_text()
+MODULE = (Path(__file__).resolve().parent.parent / "assets" / "js" / "format.js").as_uri()
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
 
 def cells(values):
-    code = re.search(r"const csvCell=[^\n]*\n", HTML).group(0)
-    script = f"const c=new Function({json.dumps(code + ';return csvCell')})();console.log(JSON.stringify({json.dumps(values)}.map(c)))"
-    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    script = f"import {{ csvCell as c }} from {json.dumps(MODULE)};console.log(JSON.stringify({json.dumps(values)}.map((v)=>c(v))))"
+    return json.loads(subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True).stdout)
 
 
 @pytest.mark.parametrize("value", ["=1+1", "+SUM(A1)", "-5", "@cmd", "\tx", "\rx", "  =2+2", " \t+1", "=a,b"])

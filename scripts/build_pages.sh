@@ -14,10 +14,11 @@ else
 fi
 copy() {  # copy() <source checkout> <destination>
   mkdir -p "$2"
-  for f in index.html about.html exempt.html data.json CATALOG.md .nojekyll; do
+  for f in index.html about.html data.html exempt.html data.json CATALOG.md .nojekyll; do
     [ -e "$1/$f" ] && cp "$1/$f" "$2/"
   done
   cp -r "$1/data" "$2/"
+  [ -d "$1/assets" ] && cp -r "$1/assets" "$2/"
   python3 scripts/dir_index.py "$2/data" >/dev/null
 }
 copy "$PROD" _site

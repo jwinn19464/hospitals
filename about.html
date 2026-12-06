@@ -1,231 +1,201 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About · Hospital Price Transparency Hub</title>
-<base target="_blank">
-<style>
-:root{--passbg:#e6f4ec;--failbg:#fde8e6;--blockbg:#fdf0dc;--bg:#fbfaf8;--fg:#1d1d1b;--muted:#6b6a66;--line:#e4e2dc;--card:#fff;--accent:#0b6e4f;--warn:#a35a00;--bad:#b42318;--chip:#f1efea}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ecebe6;--muted:#a3a19a;--line:#2e2d2a;--card:#1c1c1a;--accent:#4cc79a;--warn:#e0a24a;--bad:#f07167;--chip:#262522;--passbg:#14301f;--failbg:#3a1a17;--blockbg:#3a2a12}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:24px 16px 8px;max-width:1400px;margin:auto}
-h1{font-size:22px;margin:0 0 4px}
-.sub{color:var(--muted)}
-.controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;max-width:1400px;margin:auto}
-input,select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit}
-input[type=search]{flex:1 1 260px}
-label{display:flex;gap:6px;align-items:center;color:var(--muted)}
-.stats{max-width:1400px;margin:auto;padding:0 16px 8px;color:var(--muted)}
-.wrap{max-width:1400px;margin:auto;padding:0 16px 32px;overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{position:sticky;top:0;background:var(--card);cursor:pointer;white-space:nowrap;font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
-a{color:var(--accent)}
-.chip{display:inline-block;padding:1px 7px;border-radius:10px;background:var(--chip);font-size:12px;white-space:nowrap}
-.flag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}.flag.pass{background:var(--passbg);color:var(--accent)}.flag.fail{background:var(--failbg);color:var(--bad)}.flag.blocked{background:var(--blockbg);color:var(--warn)}.flag.unknown{background:var(--chip);color:var(--muted)}
-tr.pass td:first-child{box-shadow:inset 4px 0 var(--accent)}tr.fail td:first-child{box-shadow:inset 4px 0 var(--bad)}tr.blocked td:first-child{box-shadow:inset 4px 0 var(--warn)}
-.ok{color:var(--accent)}.low{color:var(--warn)}.no{color:var(--bad)}
-.small{font-size:12px;color:var(--muted)}
-table{table-layout:auto}
-td{font-size:13px}
-td.clip{max-width:240px}
-td.clip a,td.clip span.t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-td.loc{min-width:300px;max-width:420px}
-.file{margin-bottom:4px}.file .small a{color:var(--muted)}
-details.locs summary{cursor:pointer;list-style:none;color:var(--accent)}
-details.locs summary::-webkit-details-marker{display:none}
-details.locs ul{margin:4px 0 0;padding-left:16px}
-td.hosp{min-width:180px;max-width:260px}
-td.chk{min-width:150px;max-width:200px}
-.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;padding-top:16px}
-.top h1{margin:0}
-.nav{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
-.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:1400px;margin:-20px auto 0;padding:0 16px 24px;color:var(--muted)}
-.pager button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
-.pager button:disabled{opacity:.4;cursor:default}
-.sources{max-width:1400px;margin:8px auto 0;padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-.sources summary{cursor:pointer;font-weight:600}
-.sources ul{margin:8px 0 0;padding-left:18px}.sources li{margin:4px 0}
-@media (min-width:1432px){.sources{margin:8px auto 0}}
-footer{max-width:1400px;margin:auto;padding:0 16px 32px;color:var(--muted);font-size:12px}
-
-.hero{max-width:1400px;margin:8px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.hero .k{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px}
-.hero .k b{display:block;font-size:26px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}
-.hero .k span{font-size:12px;color:var(--muted)}
-.hero .k.big{border-left-color:#e8833a}.hero .k.big b{color:#c25e12}
-@media (prefers-color-scheme:dark){.hero .k.big b{color:#f0a060}}
-.mapbox{max-width:1400px;margin:8px auto 0;padding:0 16px}
-.mapwrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
-#usmap{display:grid;grid-template-columns:repeat(12,minmax(26px,44px));grid-auto-rows:minmax(26px,40px);gap:3px}
-#usmap .st{border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;cursor:pointer;line-height:1.1;border:2px solid transparent}
-#usmap .st small{font-weight:400;font-size:10px;opacity:.85}
-#usmap .st.sel{border-color:var(--fg)}
-.legend{font-size:12px;color:var(--muted);max-width:300px}
-.legend .sw{display:inline-block;width:22px;height:12px;border-radius:2px;vertical-align:middle}
-
-.colmenu{position:relative}.colmenu summary{cursor:pointer;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;color:var(--fg)}
-.colmenu summary::-webkit-details-marker{display:none}
-.colmenu .menu{position:absolute;right:0;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;box-shadow:0 6px 20px #0002;min-width:220px}
-.colmenu .menu label{display:flex;gap:8px;padding:3px 0;color:var(--fg);white-space:nowrap}
-.tabs{max-width:1400px;margin:0 auto;padding:0 16px;display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.tabs a{padding:9px 14px;text-decoration:none;color:var(--muted);border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;margin-bottom:-1px;font-weight:600;font-size:14px}
-.tabs a:hover{color:var(--fg)}
-.tabs a.on{color:var(--fg);background:var(--card);border-color:var(--line)}
-.tabs a.ext{margin-left:auto;font-weight:400}
-.brand{max-width:1400px;margin:auto;padding:18px 16px 10px}.brand h1{margin:0;font-size:22px}.brand .sub{color:var(--muted);font-size:13px;margin-top:2px}
-.doc{max-width:1400px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:200px minmax(0,860px);gap:32px}
-.toc{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;gap:6px;font-size:13px}
-.toc b{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
-.toc a{text-decoration:none}
-.body section{margin-bottom:28px;scroll-margin-top:12px}
-.body h2{font-size:18px;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.body p,.body li,.body dd{line-height:1.6}
-.body dl{margin:0}.body dt{font-weight:600;margin-top:10px}.body dd{margin:2px 0 0 0;color:var(--fg)}
-.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px}
-table.t2{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:13px}
-table.t2 th,table.t2 td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-table.t2 th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;position:static;cursor:default}
-table.t2 td:first-child{white-space:nowrap;font-weight:600}
-table.t2.narrow{max-width:620px}
-ul.flags{list-style:none;padding:0}ul.flags li{margin:8px 0}ul.flags .flag{margin-right:6px}
-pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:12.5px}
-@media (max-width:800px){.body{overflow-wrap:anywhere}.doc{grid-template-columns:minmax(0,1fr);gap:12px}.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px 12px}.toc b{width:100%}table.t2 td:first-child{white-space:normal}}
-.sub3{font-size:15px;margin:16px 0 2px}.tscroll{max-height:520px;overflow:auto;border-radius:8px}
-.lead{font-size:16px;line-height:1.6}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
-.kpis div{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:8px 12px}
-.kpis b{display:block;font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}.kpis span{font-size:12px;color:var(--muted)}
-footer.credit{max-width:1400px;margin:0 auto;padding:16px 16px 32px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-</style>
+<script>try{var t=JSON.parse(localStorage.getItem("hpt-theme"))}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/about.css">
 </head>
 <body>
-<header class="brand"><h1>Hospital Price Transparency Hub</h1><div class="sub">Where every US hospital publishes its price transparency files. Links to price data.</div></header>
-<nav class="tabs" aria-label="Pages" style="border-bottom:none"><a class="ext" style="margin-left:0;padding-left:0" href="./" target="_self">← Back to the map and table</a></nav>
-<main class="doc">
-<nav class="toc" aria-label="On this page"><b>On this page</b>
-  <a href="#what" target="_self">What this is</a><a href="#downloads" target="_self">Downloads</a><a href="#sources" target="_self">Data sources</a><a href="#websites" target="_self">Finding hospital websites</a><a href="#compliance" target="_self">Compliance check</a><a href="#columns" target="_self">Table columns</a><a href="#estimate" target="_self">Totals and estimate</a><a href="#exempt" target="_self">Exempt hospitals</a><a href="#run" target="_self">Run it yourself</a><a href="#cite" target="_self">How to cite</a><a href="#corrections" target="_self">Corrections</a><a href="#code" target="_self">Code and data on GitHub</a>
-</nav>
-<div class="body">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">HPT</span><span>Price Transparency Hub<small>Moqri Lab · open research catalog</small></span></a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="index.html">Map &amp; table</a>
+      <a href="about.html" aria-current="page">Data &amp; methods</a>
+      <a href="data.html">Downloads</a>
+      <a href="https://github.com/Moqri-Lab/hospitals" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <button class="icon-btn menu-btn" data-menu-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="icon-btn theme-btn" data-theme-toggle><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  </div>
+</header>
 
-<section id="what"><h2>What this is</h2>
-<p class="lead">Since 2021, US hospitals must publish their prices, including the rates they negotiate with insurers, in machine-readable files, and since 2025 list those files in a <code>cms-hpt.txt</code> file at the root of their website. This hub finds those files for every hospital, checks that the listing works, and puts all the links in one searchable place.</p>
-<div class="kpis" id="kpis"></div>
-<p>The Hospital Price Transparency Hub is an open, research-oriented catalog of where every Medicare-certified US hospital publishes its price transparency files. For each hospital it lists:</p>
-<ul>
-<li><b>Hospital information</b> from CMS: CMS Certification Number (CCN), name, address, type, ownership and bed count.</li>
-<li><b>Every field of its <code>cms-hpt.txt</code></b>: location name, source page, price-file (MRF) link, contact name and email.</li>
-<li><b>Price-file metadata</b>: format, size, last-modified date and HTTP status, from an HTTP <code>HEAD</code> request. Some servers (Box, some API gateways and CDNs) refuse HEAD; for those the file is checked with a <code>GET</code> for its first byte only (<code>Range: bytes=0-0</code>), and the connection is closed after the headers. Those files are marked "checked by GET" in the table and in the <code>mrf_check_method</code> column. For each working link (except ZIP, Excel and gzip files), the date the hospital writes in the file itself (<code>last_updated_on</code>, required by the CMS template) is read from the file's first 16 KB with one <code>Range</code> request, and reading stops there. No prices are kept. It is in the <code>mrf_last_updated_on</code> column, next to <code>mrf_last_modified</code>, the date the web server reports.</li>
-</ul>
-<p class="note"><b>A complete, curated list of every CMS hospital</b>, its website and its <code>cms-hpt.txt</code> file, with a direct link to each price file and its format, size and date. It is all in one place, so researchers can bulk-download exactly the files they need.</p>
-<p><b>Who it is for:</b> researchers, journalists and policy analysts studying hospital prices or compliance, and anyone who needs a starting point for collecting price files at scale.</p>
-</section>
+<main id="main">
+  <div class="page-hero"><div class="wrap">
+    <a class="crumb" href="index.html">← Back to the map and table</a>
+    <h1>Data &amp; methods</h1>
+    <p>Where every US hospital publishes its price transparency files. Links to price data.</p>
+  </div></div>
 
-<section id="downloads"><h2>Downloads</h2>
-<table class="t2"><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>
-<tr><td><a href="data/catalog.csv">catalog.csv</a></td><td>Full catalog, one row per hospital and price file</td></tr>
-<tr><td><a href="data/ccn_ein.csv">ccn_ein.csv</a></td><td>CCN to EIN crosswalk: one row per hospital (CCN) and Employer Identification Number, read from its price-file names (with the NPI when the name carries one), or from IRS Form 990 Schedule H for nonprofits</td></tr>
-<tr><td><a href="data/registry/hospitals.csv">hospitals.csv</a></td><td>All 6,166 active Medicare-certified hospitals (5,845 covered by the price transparency rule; 321 exempt: federal, and some state psychiatric), by state and then name, with the website each source gives</td></tr>
-<tr><td><a href="data/discovery/hpt_txt_entries.csv">hpt_txt_entries.csv</a></td><td>Every entry of every cms-hpt.txt read</td></tr>
-<tr><td><a href="data/discovery/domains.csv">domains.csv</a></td><td>Every website checked, with the result</td></tr>
-<tr><td><a href="CATALOG.md">CATALOG.md</a></td><td>The catalog as a readable Markdown table</td></tr>
-<tr><td><a href="data/">data/</a></td><td>All data files, browsable</td></tr>
-</tbody></table>
-</section>
+  <div class="wrap doc">
+    <nav class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#what">What this is</a></li>
+        <li><a href="#downloads">Downloads</a></li>
+        <li><a href="#sources">Data sources</a></li>
+        <li><a href="#websites">Finding hospital websites</a></li>
+        <li><a href="#compliance">Compliance check</a></li>
+        <li><a href="#columns">Table columns</a></li>
+        <li><a href="#estimate">Totals and estimate</a></li>
+        <li><a href="#exempt">Exempt hospitals</a></li>
+        <li><a href="#run">Run it yourself</a></li>
+        <li><a href="#cite">How to cite</a></li>
+        <li><a href="#corrections">Corrections</a></li>
+        <li><a href="#code">Code and data on GitHub</a></li>
+      </ol>
+    </nav>
 
-<section id="sources"><h2>Data sources</h2>
-<table class="t2"><thead><tr><th>What</th><th>Source</th></tr></thead><tbody>
-<tr><td>Hospital list</td><td>CMS <a href="https://data.cms.gov/search?keywords=Provider%20of%20Services%20File">Provider of Services</a>, hospital extract Q3 2026 (<a href="https://data.cms.gov/sites/default/files/2026-10/e5a8afbb-a1f4-4d3b-bdb9-3968e194da0e/Hospital_and_other.DATA.Q3_2026.csv">CSV</a>): every hospital with an active Medicare certification (termination code 00) that is a general acute care, critical access, psychiatric, rehabilitation, long-term acute care, children's or rural emergency hospital, plus the federal (VA and military) hospitals. 6,166 hospitals, one row per CMS Certification Number (CCN); 5,845 of them are covered by the price transparency rule and 321 are exempt, with bed counts (<code>BED_CNT</code>; one CCN can cover several campuses). Public domain.</td></tr>
-<tr><td>Hospital names and addresses</td><td>CMS <a href="https://data.cms.gov/provider-data/dataset/xubh-q36u">Hospital General Information</a> (dataset xubh-q36u, July 2026 release; <a href="https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/hospital/HOSPITAL_Data_Dictionary.pdf">data dictionary</a>) where it lists the CCN, otherwise the Provider of Services. Hospital General Information leaves out rehabilitation, long-term acute care and the 11 PPS-exempt cancer hospitals, which is why the list starts from Provider of Services.</td></tr>
-<tr><td>Price-file links</td><td>Each hospital's own <code>cms-hpt.txt</code>, required at the root of its website (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180">45 CFR 180</a>, <a href="https://www.cms.gov/priorities/key-initiatives/hospital-price-transparency">CMS Hospital Price Transparency</a>, <a href="https://github.com/CMSgov/hospital-price-transparency">CMS file specification</a>).</td></tr>
-<tr><td>Price-file format, size, date</td><td>HTTP <code>HEAD</code> request to each price-file link, or a first-byte <code>GET</code> where HEAD is refused (no download). The file's own <code>last_updated_on</code> date comes from its first 16 KB.</td></tr>
-<tr><td>Hospital websites</td><td><a href="https://www.wikidata.org">Wikidata</a> (CC0), <a href="https://www.openstreetmap.org">OpenStreetMap</a> (&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL), <a href="https://github.com/TPAFS/transparency-data">TPAFS/DoltHub transparency-data</a> (CC BY-SA 4.0), <a href="https://github.com/nathansutton/hospital-price-transparency">nathansutton/hospital-price-transparency</a> (Apache-2.0), health-system rules and inferred websites. See <a href="#websites" target="_self">below</a>.</td></tr>
-<tr><td>Unreadable cms-hpt.txt</td><td>When a live site refuses automated requests, the latest public copy from the <a href="https://web.archive.org">Internet Archive</a> or <a href="https://commoncrawl.org">Common Crawl</a>, dated and linked, or a copy saved in a browser. Bot protection is never bypassed.</td></tr>
-</tbody></table>
-</section>
+    <article>
+      <section id="what">
+        <h2><span class="n">01</span>What this is</h2>
+        <p>Since 2021, US hospitals must publish their prices, including the rates they negotiate with insurers, in machine-readable files, and since 2025 list those files in a <code>cms-hpt.txt</code> file at the root of their website. This hub finds those files for every hospital, checks that the listing works, and puts all the links in one searchable place.</p>
+        <p>The Hospital Price Transparency Hub is an open, research-oriented catalog of where every Medicare-certified US hospital publishes its price transparency files. For each hospital it lists:</p>
+        <ul>
+          <li><strong>Hospital information</strong> from CMS: CMS Certification Number (CCN), name, address, type, ownership and bed count.</li>
+          <li><strong>Every field of its <code>cms-hpt.txt</code></strong>: location name, source page, price-file (MRF) link, contact name and email.</li>
+          <li><strong>Price-file metadata</strong>: format, size, last-modified date and HTTP status, from an HTTP <code>HEAD</code> request. Some servers (Box, some API gateways and CDNs) refuse HEAD; for those the file is checked with a <code>GET</code> for its first byte only (<code>Range: bytes=0-0</code>), and the connection is closed after the headers. Those files are marked "checked by GET" in the table and in the <code>mrf_check_method</code> column. For each working link (except ZIP, Excel and gzip files), the date the hospital writes in the file itself (<code>last_updated_on</code>, required by the CMS template) is read from the file's first 16 KB with one <code>Range</code> request, and reading stops there. No prices are kept. It is in the <code>mrf_last_updated_on</code> column, next to <code>mrf_last_modified</code>, the date the web server reports.</li>
+        </ul>
+        <div class="callout"><p><strong>A complete, curated list of every CMS hospital</strong>, its website and its <code>cms-hpt.txt</code> file, with a direct link to each price file and its format, size and date. It is all in one place, so researchers can bulk-download exactly the files they need.</p></div>
+        <p><strong>Who it is for:</strong> researchers, journalists and policy analysts studying hospital prices or compliance, and anyone who needs a starting point for collecting price files at scale.</p>
+      </section>
 
-<section id="websites"><h2>Finding hospital websites</h2>
-<p>No official source lists hospital websites, so each source below only proposes a <b>candidate</b>. A website is used only when its own live <code>cms-hpt.txt</code> names the hospital.</p>
-<dl>
-<dt>Wikidata</dt><dd>The "official website" (P856) of US hospital items, matched to a CMS hospital by name plus city or ZIP (<a href="data/registry/wikidata_hospitals.csv">matches</a>).</dd>
-<dt>OpenStreetMap</dt><dd>The <code>website</code> tag of hospitals (<code>amenity=hospital</code> or <code>healthcare=hospital</code>) in the US and Puerto Rico, from the <a href="https://overpass-api.de">Overpass API</a>, matched by name within 25 km of the hospital's ZIP code (<a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">Census ZCTA gazetteer</a>). 4,147 matches, each linked to its OSM object (<a href="data/registry/osm_hospitals.csv">matches</a>). Data &copy; OpenStreetMap contributors, available under the <a href="https://opendatacommons.org/licenses/odbl/">Open Database License</a>.</dd>
-<dt>TPAFS/DoltHub and nathansutton</dt><dd>Hostnames of the hospital price-transparency links in two open, community-maintained lists.</dd>
-<dt>Health-system rules</dt><dd>Name patterns for large systems, such as "Ascension" &rarr; ascension.org (<a href="data/registry/system_domains.csv">rules</a>).</dd>
-<dt>Inferred</dt><dd>For hospitals no source covers: another website's cms-hpt.txt that lists the hospital, or a domain built from its name (such as wiregrassmedicalcenter.org). Kept only if the home page shows the hospital's street address, or ZIP and city, or the website lists the hospital's exact name and already serves hospitals in the same state (<a href="data/registry/inferred_websites.csv">evidence</a>).</dd>
-<dt>LLM</dt><dd>Websites proposed by a large language model for hospitals the other sources missed; each one's cms-hpt.txt was checked to list the hospital, and the crawl verifies it again (<a href="data/registry/domains.csv">list</a>, marked <code>llm</code>).</dd>
-<dt>Claude</dt><dd>Websites found by Claude (AI) on review, usually for hospitals now run by a different system (<a href="data/registry/domains.csv">list, with a note for each</a>).</dd>
-</dl>
-</section>
+      <section id="downloads">
+        <h2><span class="n">02</span>Downloads</h2>
+        <div class="table-scroll"><table class="doc-table">
+          <thead><tr><th>File</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://moqri-lab.org/hospitals/data/catalog.csv">catalog.csv</a></td><td>Full catalog, one row per hospital and price file</td></tr>
+            <tr><td><a href="https://moqri-lab.org/hospitals/data/ccn_ein.csv">ccn_ein.csv</a></td><td>CCN to EIN crosswalk: one row per hospital (CCN) and Employer Identification Number, read from its price-file names (with the NPI when the name carries one), or from IRS Form 990 Schedule H for nonprofits</td></tr>
+            <tr><td><a href="https://moqri-lab.org/hospitals/data/registry/hospitals.csv">hospitals.csv</a></td><td>All 6,166 active Medicare-certified hospitals (5,845 covered by the price transparency rule; 321 exempt: federal, and some state psychiatric), by state and then name, with the website each source gives</td></tr>
+            <tr><td><a href="https://moqri-lab.org/hospitals/data/discovery/hpt_txt_entries.csv">hpt_txt_entries.csv</a></td><td>Every entry of every cms-hpt.txt read</td></tr>
+            <tr><td><a href="https://moqri-lab.org/hospitals/data/discovery/domains.csv">domains.csv</a></td><td>Every website checked, with the result</td></tr>
+            <tr><td><a href="https://moqri-lab.org/hospitals/CATALOG.md">CATALOG.md</a></td><td>The catalog as a readable Markdown table</td></tr>
+            <tr><td><a href="data.html">data/</a></td><td>All data files, browsable</td></tr>
+          </tbody>
+        </table></div>
+      </section>
 
-<section id="compliance"><h2>Compliance check</h2>
-<p>The flag checks one requirement only: that each hospital posts a machine-readable <code>cms-hpt.txt</code> at its website root that lists its price file (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180/subpart-B/section-180.50">45 CFR 180.50(d)(6)</a>). It does not judge the price files themselves. It is an automated check, not a legal determination.</p>
-<ul class="flags">
-<li><span class="flag pass">✓ compliant</span> A live cms-hpt.txt lists the hospital and gives a price-file link.</li>
-<li><span class="flag blocked">⚠ not machine readable</span> We could not confirm either way. The website refuses automated requests (for example HTTP 403 from bot protection, though the file may open in a browser), the website is unknown or uncertain, a price-file server does not answer HEAD requests, the hospital's entry gave no price-file link we could read, or there was a network error. The reason is shown under the flag.</li>
-<li><span class="flag fail">✗ not compliant</span> The hospital's website has no cms-hpt.txt, its file omits the hospital, or every price file it lists returns HTTP 404. Counted only when we are sure the website is the hospital's: its file lists the hospital, or two independent sources agree.</li>
-</ul>
-</section>
+      <section id="sources">
+        <h2><span class="n">03</span>Data sources</h2>
+        <div class="table-scroll"><table class="doc-table">
+          <thead><tr><th>What</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>Hospital list</td><td>CMS <a href="https://data.cms.gov/search?keywords=Provider%20of%20Services%20File">Provider of Services</a>, hospital extract Q3 2026 (<a href="https://data.cms.gov/sites/default/files/2026-10/e5a8afbb-a1f4-4d3b-bdb9-3968e194da0e/Hospital_and_other.DATA.Q3_2026.csv">CSV</a>): every hospital with an active Medicare certification (termination code 00) that is a general acute care, critical access, psychiatric, rehabilitation, long-term acute care, children's or rural emergency hospital, plus the federal (VA and military) hospitals. 6,166 hospitals, one row per CMS Certification Number (CCN); 5,845 of them are covered by the price transparency rule and 321 are exempt, with bed counts (<code>BED_CNT</code>; one CCN can cover several campuses). Public domain.</td></tr>
+            <tr><td>Hospital names and addresses</td><td>CMS <a href="https://data.cms.gov/provider-data/dataset/xubh-q36u">Hospital General Information</a> (dataset xubh-q36u, July 2026 release; <a href="https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/hospital/HOSPITAL_Data_Dictionary.pdf">data dictionary</a>) where it lists the CCN, otherwise the Provider of Services. Hospital General Information leaves out rehabilitation, long-term acute care and the 11 PPS-exempt cancer hospitals, which is why the list starts from Provider of Services.</td></tr>
+            <tr><td>Price-file links</td><td>Each hospital's own <code>cms-hpt.txt</code>, required at the root of its website (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180">45 CFR 180</a>, <a href="https://www.cms.gov/priorities/key-initiatives/hospital-price-transparency">CMS Hospital Price Transparency</a>, <a href="https://github.com/CMSgov/hospital-price-transparency">CMS file specification</a>).</td></tr>
+            <tr><td>Price-file format, size, date</td><td>HTTP <code>HEAD</code> request to each price-file link, or a first-byte <code>GET</code> where HEAD is refused (no download). The file's own <code>last_updated_on</code> date comes from its first 16 KB.</td></tr>
+            <tr><td>Hospital websites</td><td><a href="https://www.wikidata.org">Wikidata</a> (CC0), <a href="https://www.openstreetmap.org">OpenStreetMap</a> (© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL), <a href="https://github.com/TPAFS/transparency-data">TPAFS/DoltHub transparency-data</a> (CC BY-SA 4.0), <a href="https://github.com/nathansutton/hospital-price-transparency">nathansutton/hospital-price-transparency</a> (Apache-2.0), health-system rules and inferred websites. See <a href="#websites">below</a>.</td></tr>
+            <tr><td>Unreadable cms-hpt.txt</td><td>When a live site refuses automated requests, the latest public copy from the <a href="https://web.archive.org">Internet Archive</a> or <a href="https://commoncrawl.org">Common Crawl</a>, dated and linked, or a copy saved in a browser. Bot protection is never bypassed.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
 
-<section id="columns"><h2>Table columns</h2>
-<dl>
-<dt>Name in cms-hpt.txt</dt><dd>The location name the hospital itself uses for a price file. It can differ from the CMS name, for example after a rebrand; the link opens the hospital's price transparency page.</dd>
-<dt>CCN</dt><dd>Links to the hospital's <a href="https://www.medicare.gov/care-compare/">Medicare Care Compare</a> profile: the inpatient rehabilitation or long-term care hospital profile for those types, the hospital profile for every other type. A CCN is linked only when CMS lists it in that profile's dataset (Hospital General Information, Inpatient Rehabilitation Facility or Long-Term Care Hospital General Information); otherwise it is plain text.</dd>
-<dt>Web columns</dt><dd>The website each source gives, joined on CCN. ✓ marks the source whose website's cms-hpt.txt was read.</dd>
-<dt>NPI</dt><dd>The hospital's National Provider Identifier(s), from the CMS <a href="https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-enrollments">Hospital Enrollments</a> file (October 2026), which lists the NPI for each CCN, plus any NPI in the hospital's price-file names. Each links to its <a href="https://npiregistry.cms.hhs.gov/">CMS NPI Registry</a> page. Federal (VA and military) hospitals do not enroll in Medicare and have none here.</dd>
-<dt>EIN</dt><dd>Employer Identification Number of the entity that publishes the price file. CMS requires price files to be named <code>&lt;EIN&gt;_&lt;hospital-name&gt;_standardcharges</code> (45 CFR 180.50(d)(5)), so the EIN is read from the file name in the link; nothing is downloaded. Often an NPI follows the EIN in the name. One EIN can cover several hospitals of the same system, and a hospital can list files under more than one EIN. When the link points to a vendor portal (for example <code>Reports.aspx</code>), the EIN is read from the file name the server gives in its <code>Content-Disposition</code> header to the HEAD request, or from the link after redirects. For hospitals still without one, nonprofit EINs are filled from IRS Form 990 Schedule H, Part V, where each nonprofit hospital organization lists the hospital facilities it operates (<a href="https://www.irs.gov/charities-non-profits/form-990-series-downloads">IRS e-file data</a>); a facility is matched to a CMS hospital by state, ZIP and street number or name. The <code>source</code> column of ccn_ein.csv says which route gave each EIN. An EIN links to its <a href="https://projects.propublica.org/nonprofits/">ProPublica Nonprofit Explorer</a> page (Form 990 filings) when the organization is in the IRS <a href="https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf">Exempt Organizations Business Master File</a>; for-profit and most government EINs have no page and are shown as plain text. The EIN on a price file is often a legal entity that files no full return of its own (only a 990-N postcard, or it is covered by its system's group return), so its page shows no finances; those links are greyed. When the hospital is listed on another organization's Form 990 Schedule H, that filer's EIN is added as "990:", which is where the hospital's finances are reported (only when none of the hospital's own EINs files a full 990, and never when it is a sibling hospital's own EIN). Government hospitals file no Form 990; their EIN links to their latest Federal single audit on the <a href="https://www.fac.gov/">Federal Audit Clearinghouse</a> when there is one. For-profit hospitals owned by a publicly traded company link to that company's SEC filings. Owners come from the CMS <a href="https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-all-owners">Hospital All Owners</a> file (organizations only; monthly release of October 2026), shown in the hidden "Owners (CMS)" and "Public parent" columns.</dd>
-<dt>Campuses</dt><dd>Distinct location names attached to the CCN in its cms-hpt.txt.</dd>
-<dt>Confidence (0-100)</dt><dd>How sure the catalog is that a price file belongs to the CMS hospital. Base, by match method: name match = name similarity &times; 100; reviewed by Claude = 85; only entry naming the hospital's city = 70; only hospital on that website = 65; low-confidence = similarity &times; 60. Plus 5 for each extra independent source giving the same website (up to +15); minus 10 if the cms-hpt.txt came from a public archive, minus 5 if from a saved copy. High = 80 and up, medium = 60-79, low = under 60.</dd>
-</dl>
-</section>
+      <section id="websites">
+        <h2><span class="n">04</span>Finding hospital websites</h2>
+        <p>No official source lists hospital websites, so each source below only proposes a <strong>candidate</strong>. A website is used only when its own live <code>cms-hpt.txt</code> names the hospital.</p>
+        <div class="src-grid">
+          <div class="src"><h3><span class="tag">1</span>Wikidata</h3><p>The "official website" (P856) of US hospital items, matched to a CMS hospital by name plus city or ZIP (<a href="https://moqri-lab.org/hospitals/data/registry/wikidata_hospitals.csv">matches</a>).</p></div>
+          <div class="src"><h3><span class="tag">2</span>OpenStreetMap</h3><p>The <code>website</code> tag of hospitals (<code>amenity=hospital</code> or <code>healthcare=hospital</code>) in the US and Puerto Rico, from the <a href="https://overpass-api.de">Overpass API</a>, matched by name within 25 km of the hospital's ZIP code (<a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">Census ZCTA gazetteer</a>). 4,147 matches, each linked to its OSM object (<a href="https://moqri-lab.org/hospitals/data/registry/osm_hospitals.csv">matches</a>). Data © OpenStreetMap contributors, available under the <a href="https://opendatacommons.org/licenses/odbl/">Open Database License</a>.</p></div>
+          <div class="src"><h3><span class="tag">3</span>TPAFS/DoltHub and nathansutton</h3><p>Hostnames of the hospital price-transparency links in two open, community-maintained lists.</p></div>
+          <div class="src"><h3><span class="tag">4</span>Health-system rules</h3><p>Name patterns for large systems, such as "Ascension" → ascension.org (<a href="https://moqri-lab.org/hospitals/data/registry/system_domains.csv">rules</a>).</p></div>
+          <div class="src"><h3><span class="tag">5</span>Inferred</h3><p>For hospitals no source covers: another website's cms-hpt.txt that lists the hospital, or a domain built from its name (such as wiregrassmedicalcenter.org). Kept only if the home page shows the hospital's street address, or ZIP and city, or the website lists the hospital's exact name and already serves hospitals in the same state (<a href="https://moqri-lab.org/hospitals/data/registry/inferred_websites.csv">evidence</a>).</p></div>
+          <div class="src"><h3><span class="tag">6</span>LLM</h3><p>Websites proposed by a large language model for hospitals the other sources missed; each one's cms-hpt.txt was checked to list the hospital, and the crawl verifies it again (<a href="https://moqri-lab.org/hospitals/data/registry/domains.csv">list</a>, marked <code>llm</code>).</p></div>
+          <div class="src"><h3><span class="tag">7</span>Claude</h3><p>Websites found by Claude (AI) on review, usually for hospitals now run by a different system (<a href="https://moqri-lab.org/hospitals/data/registry/domains.csv">list, with a note for each</a>).</p></div>
+        </div>
+      </section>
 
-<section id="estimate"><h2>Totals and the negotiated-price estimate</h2>
-<p>The home page counts each distinct price-file link once. The number of negotiated prices is an <b>estimate</b> made from file sizes alone. It divides each file's size (from the HEAD response; files reporting no size get the median size of their format) by the typical space one payer-specific negotiated price takes in the CMS template:</p>
-<table class="t2 narrow"><thead><tr><th>Format</th><th>Bytes per price (typical, range)</th></tr></thead><tbody>
-<tr><td>CSV</td><td>220 (120-400): "tall" files use a row per payer and plan; "wide" files share columns</td></tr>
-<tr><td>JSON</td><td>300 (180-500)</td></tr>
-<tr><td>zip / gzip</td><td>22 (12-40), about 10:1 compression</td></tr>
-</tbody></table>
-<p>Gross and cash prices, notes and repeated rows also take space, so treat it as an order of magnitude.</p>
-</section>
+      <section id="compliance">
+        <h2><span class="n">05</span>Compliance check</h2>
+        <p>The flag checks one requirement only: that each hospital posts a machine-readable <code>cms-hpt.txt</code> at its website root that lists its price file (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180/subpart-B/section-180.50">45 CFR 180.50(d)(6)</a>). It does not judge the price files themselves. It is an automated check, not a legal determination.</p>
+        <div class="status-grid">
+          <div class="status-card"><span class="badge ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Compliant</span><p>A live cms-hpt.txt lists the hospital and gives a price-file link.</p></div>
+          <div class="status-card"><span class="badge warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>Not machine readable</span><p>We could not confirm either way. The website refuses automated requests (for example HTTP 403 from bot protection, though the file may open in a browser), the website is unknown or uncertain, a price-file server does not answer HEAD requests, the hospital's entry gave no price-file link we could read, or there was a network error. The reason is shown under the flag.</p></div>
+          <div class="status-card"><span class="badge bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>Not compliant</span><p>The hospital's website has no cms-hpt.txt, its file omits the hospital, or every price file it lists returns HTTP 404. Counted only when we are sure the website is the hospital's: its file lists the hospital, or two independent sources agree.</p></div>
+        </div>
+      </section>
 
-<section id="exempt"><h2>Exempt hospitals</h2>
-<p>Federally owned or operated hospitals (VA, DoD and Indian Health Service) are deemed compliant and are not checked. State forensic hospitals that treat only people in penal custody are also deemed compliant; state psychiatric hospitals are listed as "possibly exempt", because public data does not say which are purely forensic. Tribally operated hospitals are not exempt (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180/subpart-A/section-180.30">45 CFR 180.30(b)</a>).</p>
-<p>They are in the <a href="index.html?check=exempt">main table</a> with a grey <b>–</b> in the compliance column, hidden by default: untick "Exclude exempt" to show them. Hovering the symbol shows why each one is exempt.</p>
-</section>
+      <section id="columns">
+        <h2><span class="n">06</span>Table columns</h2>
+        <dl class="defs">
+          <div><dt>Hospital</dt><dd>The name in CMS. When the location name in the hospital's own cms-hpt.txt shares fewer than half of its distinctive words with the CMS name (common words such as hospital and medical, and CMS abbreviations, are ignored), a note under the name reads "file lists: &lt;name&gt;". That can be a rebrand or a wrong match, so check that the price file belongs to the hospital. Select a hospital to see every price file, the name each file gives, and its price transparency page.</dd></div>
+          <div><dt>CCN</dt><dd>Links to the hospital's <a href="https://www.medicare.gov/care-compare/">Medicare Care Compare</a> profile: the inpatient rehabilitation or long-term care hospital profile for those types, the hospital profile for every other type. A CCN is linked only when CMS lists it in that profile's dataset (Hospital General Information, Inpatient Rehabilitation Facility or Long-Term Care Hospital General Information); otherwise it is plain text.</dd></div>
+          <div><dt>Website sources</dt><dd>In the detail panel: the website each source gives, joined on CCN. ✓ marks the source whose website's cms-hpt.txt was read. The "cms-hpt.txt website" column shows the website that was read and why it could not be read, when it could not.</dd></div>
+          <div><dt>NPI</dt><dd>The hospital's National Provider Identifier(s), from the CMS <a href="https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-enrollments">Hospital Enrollments</a> file (October 2026), which lists the NPI for each CCN, plus any NPI in the hospital's price-file names. Each links to its <a href="https://npiregistry.cms.hhs.gov/">CMS NPI Registry</a> page. Federal (VA and military) hospitals do not enroll in Medicare and have none here.</dd></div>
+          <div><dt>EIN</dt><dd>
+            <p style="margin-top:0">Employer Identification Number of the entity that publishes the price file. CMS requires price files to be named <code>&lt;EIN&gt;_&lt;hospital-name&gt;_standardcharges</code> (45 CFR 180.50(d)(5)), so the EIN is read from the file name in the link; nothing is downloaded. Often an NPI follows the EIN in the name. One EIN can cover several hospitals of the same system, and a hospital can list files under more than one EIN. When the link points to a vendor portal (for example <code>Reports.aspx</code>), the EIN is read from the file name the server gives in its <code>Content-Disposition</code> header to the HEAD request, or from the link after redirects.</p>
+            <p>For hospitals still without one, nonprofit EINs are filled from IRS Form 990 Schedule H, Part V, where each nonprofit hospital organization lists the hospital facilities it operates (<a href="https://www.irs.gov/charities-non-profits/form-990-series-downloads">IRS e-file data</a>); a facility is matched to a CMS hospital by state, ZIP and street number or name. The <code>source</code> column of ccn_ein.csv says which route gave each EIN.</p>
+            <p>An EIN links to its <a href="https://projects.propublica.org/nonprofits/">ProPublica Nonprofit Explorer</a> page (Form 990 filings) when the organization is in the IRS <a href="https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf">Exempt Organizations Business Master File</a>; for-profit and most government EINs have no page and are shown as plain text. The EIN on a price file is often a legal entity that files no full return of its own (only a 990-N postcard, or it is covered by its system's group return), so its page shows no finances; those links are greyed. When the hospital is listed on another organization's Form 990 Schedule H, that filer's EIN is added as "990:", which is where the hospital's finances are reported (only when none of the hospital's own EINs files a full 990, and never when it is a sibling hospital's own EIN).</p>
+            <p style="margin-bottom:0">Government hospitals file no Form 990; their EIN links to their latest Federal single audit on the <a href="https://www.fac.gov/">Federal Audit Clearinghouse</a> when there is one. For-profit hospitals owned by a publicly traded company link to that company's SEC filings. Owners come from the CMS <a href="https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-all-owners">Hospital All Owners</a> file (organizations only; monthly release of October 2026), shown in the hidden "Owners (CMS)" and "Public parent" columns and in the detail panel.</p>
+          </dd></div>
+          <div><dt>Campuses</dt><dd>Distinct location names attached to the CCN in its cms-hpt.txt.</dd></div>
+          <div><dt>Confidence (0-100)</dt><dd>How sure the catalog is that a price file belongs to the CMS hospital. Base, by match method: name match = name similarity × 100; reviewed by Claude = 85; only entry naming the hospital's city = 70; only hospital on that website = 65; low-confidence = similarity × 60. Plus 5 for each extra independent source giving the same website (up to +15); minus 10 if the cms-hpt.txt came from a public archive, minus 5 if from a saved copy. <span style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle"><span class="badge ok">High = 80 and up</span><span class="badge warn">medium = 60-79</span><span class="badge bad">low = under 60</span></span></dd></div>
+        </dl>
+      </section>
 
-<section id="run"><h2>Run it yourself</h2>
-<pre><code>pip install -e .
-python -m hpthub cms-download          # CMS files into data/cms/
-python -m hpthub registry              # data/registry/hospitals.csv
-python -m hpthub discover --limit 100  # cms-hpt.txt for the 100 largest
-python -m hpthub site                  # data/catalog.csv, CATALOG.md, data.json</code></pre>
-<p>A GitHub Action re-crawls every hospital weekly. To fix a missing or wrong website, add a row <code>ccn,domains</code> to <a href="https://github.com/Moqri-Lab/hospitals/blob/main/data/registry/domains.csv">domains.csv</a> and open a pull request; the next crawl verifies it. Code is MIT-licensed; CMS data is public domain. Source: <a href="https://github.com/Moqri-Lab/hospitals">GitHub</a>.</p>
-</section>
+      <section id="estimate">
+        <h2><span class="n">07</span>Totals and the negotiated-price estimate</h2>
+        <p>The home page counts each distinct price-file link once. The number of negotiated prices is an <strong>estimate</strong> made from file sizes alone. It divides each file's size (from the HEAD response; files reporting no size get the median size of their format) by the typical space one payer-specific negotiated price takes in the CMS template:</p>
+        <div class="table-scroll"><table class="doc-table">
+          <thead><tr><th>Format</th><th>Bytes per price (typical, range)</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag">CSV</span></td><td>220 (120-400): "tall" files use a row per payer and plan; "wide" files share columns</td></tr>
+            <tr><td><span class="tag">JSON</span></td><td>300 (180-500)</td></tr>
+            <tr><td><span class="tag">zip / gzip</span></td><td>22 (12-40), about 10:1 compression</td></tr>
+          </tbody>
+        </table></div>
+        <p>Gross and cash prices, notes and repeated rows also take space, so treat it as an order of magnitude.</p>
+      </section>
 
-<section id="cite"><h2>How to cite</h2>
-<p>Moqri, M. <i>Hospital Price Transparency Hub</i>. <span id="cite-date"></span> <a href="https://moqri-lab.org/hospitals/">https://moqri-lab.org/hospitals/</a></p>
-<p class="small">Please also credit the underlying sources where you use them: CMS (public domain), Wikidata (CC0), &copy; OpenStreetMap contributors (ODbL) and TPAFS/DoltHub transparency-data (CC BY-SA 4.0).</p>
-</section>
+      <section id="exempt">
+        <h2><span class="n">08</span>Exempt hospitals</h2>
+        <p>Federally owned or operated hospitals (VA, DoD and Indian Health Service) are deemed compliant and are not checked. State forensic hospitals that treat only people in penal custody are also deemed compliant; state psychiatric hospitals are listed as "possibly exempt", because public data does not say which are purely forensic. Tribally operated hospitals are not exempt (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180/subpart-A/section-180.30">45 CFR 180.30(b)</a>).</p>
+        <p>They are in the <a href="index.html?check=exempt">main table</a> with a grey <span class="badge exempt">– Exempt</span> in the compliance column, hidden by default: untick "Exclude exempt" to show them. Select a hospital to see why it is exempt.</p>
+      </section>
 
-<section id="corrections"><h2>Corrections</h2>
-<p>Spotted a wrong website, a missed price file or a flag that looks off? Open an <a href="https://github.com/Moqri-Lab/hospitals/issues">issue on GitHub</a> with the hospital's CCN, or add a row <code>ccn,domains</code> to <a href="https://github.com/Moqri-Lab/hospitals/blob/main/data/registry/domains.csv">domains.csv</a> in a pull request. Every change is verified by the next crawl.</p>
-</section>
+      <section id="run">
+        <h2><span class="n">09</span>Run it yourself</h2>
+<pre class="code"><button class="copy" data-copy-target="run-code">Copy</button><code id="run-code" style="all:unset">pip install -e .
+python -m hpthub cms-download          <span class="c"># CMS files into data/cms/</span>
+python -m hpthub registry              <span class="c"># data/registry/hospitals.csv</span>
+python -m hpthub discover --limit 100  <span class="c"># cms-hpt.txt for the 100 largest</span>
+python -m hpthub site                  <span class="c"># data/catalog.csv, CATALOG.md, data.json</span></code></pre>
+        <p>A GitHub Action re-crawls every hospital weekly. To fix a missing or wrong website, add a row <code>ccn,domains</code> to <a href="https://github.com/Moqri-Lab/hospitals/blob/main/data/registry/domains.csv">domains.csv</a> and open a pull request; the next crawl verifies it. Code is MIT-licensed; CMS data is public domain. Source: <a href="https://github.com/Moqri-Lab/hospitals">GitHub</a>.</p>
+      </section>
 
-<section id="code"><h2>Code and data on GitHub</h2>
-<p>Everything behind this site, the crawler, the rules and all data files, is in the <a href="https://github.com/Moqri-Lab/hospitals">hospitals repository</a> on GitHub. Issues and pull requests are welcome.</p>
-</section>
-</div>
+      <section id="cite">
+        <h2><span class="n">10</span>How to cite</h2>
+        <div class="cite"><button class="copy" data-copy-target="cite-text">Copy</button><span id="cite-text">Moqri, M. <em>Hospital Price Transparency Hub</em>. <a href="https://moqri-lab.org/hospitals/">https://moqri-lab.org/hospitals/</a> <span id="cite-date"></span></span></div>
+        <p>Please also credit the underlying sources where you use them: CMS (public domain), Wikidata (CC0), © OpenStreetMap contributors (ODbL) and TPAFS/DoltHub transparency-data (CC BY-SA 4.0).</p>
+      </section>
+
+      <section id="corrections">
+        <h2><span class="n">11</span>Corrections</h2>
+        <p>Spotted a wrong website, a missed price file or a flag that looks off? Open an <a href="https://github.com/Moqri-Lab/hospitals/issues">issue on GitHub</a> with the hospital's CCN, or add a row <code>ccn,domains</code> to <a href="https://github.com/Moqri-Lab/hospitals/blob/main/data/registry/domains.csv">domains.csv</a> in a pull request. Every change is verified by the next crawl.</p>
+        <a class="btn" href="https://github.com/Moqri-Lab/hospitals/issues">Open an issue</a>
+      </section>
+
+      <section id="code">
+        <h2><span class="n">12</span>Code and data on GitHub</h2>
+        <p>Everything behind this site, the crawler, the rules and all data files, is in the <a href="https://github.com/Moqri-Lab/hospitals">hospitals repository</a> on GitHub. Issues and pull requests are welcome.</p>
+      </section>
+    </article>
+  </div>
 </main>
-<footer class="credit" id="foot">Developed by <a href="https://moqri-lab.org/">Mahdi Moqri</a> in a personal capacity</footer>
-<script>
-fetch("data.json").then(r=>r.json()).then(d=>{const T=d.totals||{};const n=new Set(d.rows.map(r=>r[d.columns.indexOf("ccn")])).size;
-  const k=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
-  document.getElementById("kpis").innerHTML=k(n.toLocaleString(),"CMS hospitals")+k((T.price_files||0).toLocaleString(),"price files listed")+k("~"+((T.est_prices||0)/1e9).toFixed(1)+" billion","negotiated prices (estimate)")+k(Math.round(T.total_gb||0).toLocaleString()+" GB","of price data");
-  const dt=String(d.generated_at).slice(0,10);document.getElementById("cite-date").textContent=`Data as of ${dt}.`;
-  document.getElementById("foot").insertAdjacentHTML("beforeend",` · data updated ${dt}`)}).catch(()=>{});
-</script>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Developed by <a href="https://moqri-lab.org/">Mahdi Moqri</a> in a personal capacity<span id="foot-date"></span>.</span>
+    <nav aria-label="Footer"><a href="index.html">Map &amp; table</a><a href="data.html">Downloads</a><a href="https://github.com/Moqri-Lab/hospitals">GitHub</a></nav>
+  </div>
+</footer>
+<script type="module" src="assets/js/theme.js"></script>
+<script type="module" src="assets/js/about.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-"""Runs the name functions from index.html in node (skipped when node is not installed)."""
+"""Runs the name functions from assets/js/names.js in node (skipped when node is not installed)."""
 
 import json
 import shutil
@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-HTML = (Path(__file__).resolve().parent.parent / "index.html").read_text()
+MODULE = (Path(__file__).resolve().parent.parent / "assets" / "js" / "names.js").as_uri()
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
 
 def run_js(expression: str):
-    code = HTML[HTML.index("const CASE={}"):HTML.index("let EXEMPT={}")]
-    script = f"const f=new Function({json.dumps(code + ';return {nameCase,sharedWords}')})();console.log(JSON.stringify({expression}))"
-    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    script = (f"import {{ makeNameCase, sharedWords }} from {json.dumps(MODULE)};"
+              f"const f={{nameCase:makeNameCase(),sharedWords}};console.log(JSON.stringify({expression}))")
+    return json.loads(subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True).stdout)
 
 
 @pytest.mark.parametrize("cms, file_name", [
