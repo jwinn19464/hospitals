@@ -268,3 +268,25 @@ def test_one_line_keys_out_of_the_cms_order_are_not_split():
     text = "mrf-url: https://a.org/x.csv location-name: A contact-name: B contact-email: b@a.org\n"
     got, _ = parsed(text)
     assert got == [("", "", "https://a.org/x.csv location-name: A contact-name: B contact-email: b@a.org", "", "")]
+
+
+def test_a_key_spelling_the_parser_does_not_know_is_reported_not_raised():
+    # "source pageurl" looks like a key but is not a spelling the parser resolves
+    for odd in ("source pageurl", "Source-PageURL", "sourcepage url"):
+        text = f"location-name: A Hospital\n{odd}: https://a.org/p\nmrf-url: https://a.org/a.csv\n"
+        f = hpttxt.parse(text)
+        assert [(e.location_name, e.source_page_url, e.mrf_url) for e in f.entries] == [("A Hospital", "", "https://a.org/a.csv")]
+        assert f.issues == [f"unknown keys: {odd.lower()}"]
+
+
+def test_an_unknown_key_spelling_inside_a_value_stays_in_the_value():
+    text = "location-name: A Hospital (see sourcepage url: below)\nmrf-url: https://a.org/a.csv\n"
+    f = hpttxt.parse(text)
+    assert [(e.location_name, e.mrf_url) for e in f.entries] == [("A Hospital (see sourcepage url: below)", "https://a.org/a.csv")]
+
+
+def test_a_one_line_entry_with_an_unknown_key_spelling_does_not_raise():
+    text = "location-name: A; source pageurl: https://a.org/p; mrf-url: https://a.org/x.csv; contact-name: B; contact-email: b@a.org\n"
+    f = hpttxt.parse(text)
+    assert [(e.location_name, e.mrf_url, e.contact_name, e.contact_email) for e in f.entries] == [
+        ("A; source pageurl: https://a.org/p", "https://a.org/x.csv", "B", "b@a.org")]
