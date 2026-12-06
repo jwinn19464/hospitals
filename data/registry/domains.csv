@@ -869,3 +869,17 @@ ccn,domains,source,note
 054122,dsh.ca.gov,manual,Napa State Hospital official government website
 054125,countyofsb.org,manual,Santa Barbara County Psychiatric Health Facility official county website
 054124,humboldtgov.org,manual,Sempervirens Psychiatric Health Facility official county website
+243302,childrensmn.org,claude,"its cms-hpt.txt lists Childrens Hospitals and Clinics of Minnesota - Minneapolis Hospital (checked 2026-12-05)"
+360245,glenbeigh.com,claude,"its cms-hpt.txt lists Glenbeigh, price file 341789783_glenbeigh_standardcharges.csv (checked 2026-12-05)"
+144029,pavilionhospital.com,claude,"its cms-hpt.txt lists The Pavilion Behavioral Health System; home page gives Champaign, IL 61820 (checked 2026-12-05)"
+114010,peachford.com,claude,"its cms-hpt.txt lists Peachford Hospital; home page gives Atlanta, GA 30338 (checked 2026-12-05)"
+234052,southridgebh.com,claude,"its cms-hpt.txt lists Southridge Behavioral Hospital; home page gives Byron Center, MI 49315 (checked 2026-12-05)"
+103072,encompasshealth.com,claude,"its cms-hpt.txt lists Encompass Health Rehabilitation Hospital of Lake Worth (checked 2026-12-05)"
+103073,encompasshealth.com,claude,"its cms-hpt.txt lists Encompass Health Rehabilitation Hospital of St. Petersburg (checked 2026-12-05)"
+073027,encompasshealth.com,claude,"its cms-hpt.txt lists Encompass Health Rehabilitation Hospital of Danbury (checked 2026-12-05)"
+423033,encompasshealth.com,claude,"its cms-hpt.txt lists Tidelands Health Rehabilitation Hospital, an affiliate of Encompass Health (Murrells Inlet); a separate Little River entry is also listed (checked 2026-12-05)"
+363046,pamhealth.com,claude,"its cms-hpt.txt lists PAM Health Rehabilitation Hospital of Miamisburg, price file 863852918_pam-rehabilitation-hospital-of-dayton-llc_standardcharges.csv (checked 2026-12-05)"
+743032,clearskyhealth.com,claude,"its cms-hpt.txt lists ClearSky Rehabilitation Hospital of Rockwall County (checked 2026-12-05)"
+173035,clearskyhealth.com,claude,"its cms-hpt.txt lists ClearSky Rehabilitation Hospital of Elwood St. Joseph (checked 2026-12-05)"
+452044,lifecare-health.com,claude,"its cms-hpt.txt lists LifeCare Hospital of Plano, price file 842743487_LifeCare-Hospitals-of-North-Texas_standardcharges.csv; home page gives Carrollton, TX 75010; location name differs from the CMS name (checked 2026-12-05)"
+344035,raleighoaksbh.com,claude,"its cms-hpt.txt lists Garner Behavioral Hospital, LLC, the only entry; home page gives Garner, NC 27529; location name differs from the CMS name (checked 2026-12-05)"
