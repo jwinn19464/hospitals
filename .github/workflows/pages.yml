@@ -1,9 +1,10 @@
-# Publish the site: the `prod` branch at moqri-lab.org/hospitals/ (stable) and `main` at /dev/.
+```yaml name=.github/workflows/pages.yml url=https://github.com/Moqri-Lab/hospitals/blob/main/.github/workflows/pages.yml
+# Publish the site: the `prod` branch at moqri-lab.org/hospitals/ (stable) and `main` at /dev/
 name: pages
 on:
   push:
     branches: [main]
-    paths: ["*.html", "assets/**", "data.json", "data/**", "scripts/build_pages.sh", "scripts/dir_index.py"]
+    paths: ["*.html", "assets/**", "data.json", "data/**", "scripts/build_pages.sh", "scripts/dir_index.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
   workflow_call:
 permissions:
@@ -23,11 +24,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+
       - uses: actions/configure-pages@v5
+
       - name: Build prod (root) and dev (/dev/)
         run: bash scripts/build_pages.sh
-      - uses: actions/upload-pages-artifact@v3
+
+      - name: Verify Pages build
+        run: |
+          test -f _site/index.html
+          test -f _site/dev/index.html
+          test -f _site/.nojekyll
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
       - id: deployment
         uses: actions/deploy-pages@v4
+```
