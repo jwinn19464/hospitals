@@ -1,9 +1,11 @@
 // The US choropleth, drawn from assets/us-states.json (paths already projected, so no map library is needed).
 import { esc, fmt } from "./format.js";
 
+// Labels drawn off their state (Hawaii's islands are too small to hold one) always use dark text.
+const OFF_SHAPE = new Set(["HI"]);
 // States too small to hold a label get a numbered box on the right, joined to the state by a line.
 const SMALL = ["VT", "NH", "MA", "RI", "CT", "NJ", "DE", "MD", "DC"];
-const LABEL_NUDGE = { FL: [12, 8], LA: [-10, 0], MI: [12, 22], KY: [6, 3], ID: [0, 14], CA: [-8, 0], HI: [4, 6], WV: [-3, 4], VA: [8, 4], NC: [6, 2], TN: [0, 2] };
+const LABEL_NUDGE = { FL: [12, 8], LA: [-10, 0], MI: [12, 22], KY: [6, 3], ID: [0, 14], CA: [-8, 0], HI: [-52, -2], WV: [-3, 4], VA: [8, 4], NC: [6, 2], TN: [0, 2] };
 const CALLOUT_X = 940;
 const CALLOUT_TOP = 140;
 const CALLOUT_STEP = 26;
@@ -13,7 +15,7 @@ const DARK_FILL_FROM_BIN = 3;
 
 const binOf = (metric, v) => BINS[metric].filter((edge) => v >= edge).length;
 const valueOf = (metric, s) => (metric === "pct" ? s.pct : s.total);
-const labelOf = (metric, s) => (metric === "pct" ? String(Math.round(s.pct * 100)) : String(s.total));
+const labelOf = (metric, s) => (metric === "pct" ? `${Math.round(s.pct * 100)}%` : String(s.total));
 
 export function legendHtml(metric) {
   const scale = BIN_NAMES[metric].map((t, i) => `<span><i style="background:var(--m${i})"></i><em>${t}</em></span>`).join("");
@@ -23,7 +25,7 @@ export function legendHtml(metric) {
 
 function tipHtml(s, selected) {
   return `<h4>${esc(s.name)}</h4><div class="big">${Math.round(s.pct * 100)}% <span class="muted tip-unit">compliant</span></div>
-    <dl><dt><i class="dot ok"></i>Compliant</dt><dd>${fmt(s.pass)}</dd><dt><i class="dot warn"></i>Not machine readable</dt><dd>${fmt(s.amber)}</dd>
+    <dl><dt>Total hospitals</dt><dd>${fmt(s.total)}</dd><dt><i class="dot ok"></i>Compliant</dt><dd>${fmt(s.pass)}</dd><dt><i class="dot warn"></i>Not machine readable</dt><dd>${fmt(s.amber)}</dd>
     <dt><i class="dot bad"></i>Not compliant</dt><dd>${fmt(s.fail)}</dd><dt><i class="dot exempt"></i>Exempt</dt><dd>${fmt(s.exempt)}</dd></dl>
     <div class="hint">${selected ? "Click to clear the filter" : "Click to filter the table"}</div>`;
 }
@@ -39,7 +41,7 @@ export function createMap({ svg, box, tip, states, onSelect }) {
      <g class="labels">${labelled.map((s) => {
        const [dx, dy] = LABEL_NUDGE[s.abbr] || [0, 0];
        const x = s.cx + dx;
-       return `<text class="lbl" data-lbl="${s.abbr}" x="${x}" y="${s.cy + dy}"><tspan class="ab" x="${x}" dy="-0.35em">${s.abbr}</tspan><tspan class="v" x="${x}" dy="1.15em"></tspan></text>`;
+       return `<text class="lbl${OFF_SHAPE.has(s.abbr) ? " off" : ""}" data-lbl="${s.abbr}" x="${x}" y="${s.cy + dy}"><tspan class="ab" x="${x}" dy="-0.35em">${s.abbr}</tspan><tspan class="v" x="${x}" dy="1.15em"></tspan></text>`;
      }).join("")}</g>
      <g>${small.map((c) => `<path class="callout-line" d="M${shapes[c.abbr].cx},${shapes[c.abbr].cy} L${CALLOUT_X},${c.y}"></path>`).join("")}</g>
      <g>${small.map((c) => `<g class="callout" data-st="${c.abbr}" tabindex="0" role="button"><rect x="${CALLOUT_X + 2}" y="${c.y - 7.5}" width="15" height="15" rx="3"></rect><text x="${CALLOUT_X + 21}" y="${c.y + 4}"></text></g>`).join("")}</g>`;
@@ -85,12 +87,12 @@ export function createMap({ svg, box, tip, states, onSelect }) {
     svg.querySelector(".st-outline").setAttribute("d", shapes[selected]?.d || "");
     for (const t of svg.querySelectorAll("[data-lbl]")) {
       const s = stats[t.dataset.lbl];
-      t.classList.toggle("hi", Boolean(s) && binOf(metric, valueOf(metric, s)) >= DARK_FILL_FROM_BIN);
+      t.classList.toggle("hi", Boolean(s) && !OFF_SHAPE.has(t.dataset.lbl) && binOf(metric, valueOf(metric, s)) >= DARK_FILL_FROM_BIN);
       t.querySelector(".v").textContent = s ? labelOf(metric, s) : "";
     }
     for (const c of svg.querySelectorAll("g.callout")) {
       const s = stats[c.dataset.st];
-      c.querySelector("text").textContent = s ? `${c.dataset.st} ${labelOf(metric, s)}${metric === "pct" ? "%" : ""}` : c.dataset.st;
+      c.querySelector("text").textContent = s ? `${c.dataset.st} ${labelOf(metric, s)}` : c.dataset.st;
       const rect = c.querySelector("rect");
       rect.style.fill = s ? `var(--m${binOf(metric, valueOf(metric, s))})` : "var(--m-none)";
       rect.style.stroke = c.dataset.st === selected ? "var(--ink)" : "none";

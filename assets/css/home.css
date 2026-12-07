@@ -61,7 +61,7 @@
 .breakdown dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 .rank h3{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
 .rank ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.rank button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) 72px 40px;align-items:center;gap:8px;border:0;background:transparent;padding:6px 6px;border-radius:7px;cursor:pointer;font-size:13.5px;text-align:left}
+.rank button{width:100%;display:grid;grid-template-columns:20px 28px minmax(0,1fr) 72px 40px;align-items:center;gap:8px;border:0;background:transparent;padding:6px 6px;border-radius:7px;cursor:pointer;font-size:13.5px;text-align:left}
 .rank button:hover{background:var(--surface)}
 .rank .mini{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
 .rank .mini i{display:block;height:100%;background:var(--accent)}
@@ -206,8 +206,6 @@ table.data th:first-child{z-index:3}
 .row-open mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px}
 .h-note{margin-top:3px;font-size:12px;color:var(--warn)}
 .compact .h-note{display:none}
-.territories{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px}
-.territories:empty{display:none}
 .chip.on{background:var(--ink);color:var(--bg)}
 .st-outline{fill:none;stroke:var(--ink);stroke-width:2.4;pointer-events:none}
 .tip-unit{font-size:13px;font-weight:500}
@@ -241,3 +239,6 @@ body:has(dialog[open]){overflow:hidden}
 .callout:focus-visible{outline:none}
 .callout:focus-visible rect{stroke:var(--ink);stroke-width:2.5}
 .callout:focus-visible text{text-decoration:underline}
+.rank .pos{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;font-size:12.5px}
+.rank .rank-more button,.rank-less{display:block;width:100%;text-align:center;color:var(--accent);font-size:12.5px;font-weight:600;border:0;background:transparent;padding:6px;border-radius:7px;cursor:pointer}
+.rank .rank-more button:hover,.rank-less:hover{background:var(--surface)}

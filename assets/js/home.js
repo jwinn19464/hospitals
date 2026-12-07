@@ -12,7 +12,9 @@ const $ = (s) => document.querySelector(s);
 const PAGE_SIZES = [25, 50, 100, 250];
 const SEARCH_DELAY_MS = 150;
 const TOAST_MS = 1800;
-const MIN_RANKED = 10; // a state needs this many covered hospitals to appear in the highest/lowest lists
+// The 50 states are ranked by compliance; DC and the territories are not.
+const STATES_50 = new Set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
+const RANK_EDGE = 5; // the ranking shows this many states at each end until it is expanded
 
 const view = { query: parseQuery(location.search), page: 1, size: PAGE_SIZES[1], metric: "pct", density: readJson("hpt-density", "comfortable"), cols: new Set(), lists: null };
 // A new key: the previous version of the site saved other column names under "hpt-cols".
@@ -68,23 +70,35 @@ const stackBar = (s) => {
   return `<div class="stack" aria-hidden="true">${["pass", "amber", "fail", "exempt"].map((k) => `<i style="width:${(s[k] / t) * 100}%;background:var(--${{ pass: "ok", amber: "warn", fail: "bad", exempt: "exempt" }[k]})"></i>`).join("")}</div>`;
 };
 const breakdown = (s) => `<dl class="breakdown">${["pass", "amber", "fail", "exempt"].map((k) => `<div><dt><i class="dot ${STATUS[k].cls}"></i>${STATUS[k].label}</dt><dd>${fmt(s[k])}</dd></div>`).join("")}</dl>`;
-const rankItem = (s) => `<li><button type="button" data-st="${esc(s.abbr)}"><span class="tag">${esc(s.abbr)}</span><span class="rank-name">${esc(s.name)}</span><span class="mini"><i style="width:${s.pct * 100}%"></i></span><b>${Math.round(s.pct * 100)}%</b></button></li>`;
+const rankItem = (s, i) => `<li><button type="button" data-st="${esc(s.abbr)}"><span class="pos">${i + 1}</span><span class="tag">${esc(s.abbr)}</span><span class="rank-name">${esc(s.name)}</span><span class="mini"><i style="width:${s.pct * 100}%"></i></span><b>${Math.round(s.pct * 100)}%</b></button></li>`;
 
 function renderSummary() {
   const sel = view.query.state;
-  const ranked = Object.values(summary.states).filter((s) => s.covered >= MIN_RANKED).sort((a, b) => a.pct - b.pct);
+  // Highest compliance first; ties keep alphabetical order.
+  const ranked = Object.values(summary.states).filter((s) => STATES_50.has(s.abbr) && s.covered > 0)
+    .sort((a, b) => b.pct - a.pct || a.name.localeCompare(b.name));
   if (sel && summary.states[sel]) {
     const s = summary.states[sel];
-    const rank = ranked.includes(s) ? `#${ranked.length - ranked.indexOf(s)} of ${ranked.length}` : "Territory";
+    const rank = ranked.includes(s) ? `#${ranked.indexOf(s) + 1} of ${ranked.length}` : "Not ranked";
     $("#summary").innerHTML = `<div><span class="eyebrow">Selected · ${rank}</span><div class="sel-name">${esc(s.name)}</div></div>
       <div class="sel-pct">${Math.round(s.pct * 100)}%<small>of ${fmt(s.covered)} covered hospitals compliant</small></div>${stackBar(s)}${breakdown(s)}
       <div class="sum-actions"><a class="btn primary sm" href="#catalog">Show hospitals</a><button type="button" class="btn sm" data-clear-state>Clear selection</button></div>`;
   } else {
     const n = summary.nation;
     $("#summary").innerHTML = `<div><span class="eyebrow">United States</span><div class="sel-pct top-gap">${Math.round(n.pct * 1000) / 10}%<small>compliant</small></div></div>${stackBar(n)}${breakdown(n)}
-      <div class="rank-wrap"><div class="rank"><h3>Lowest compliance</h3><ol>${ranked.slice(0, 5).map(rankItem).join("")}</ol></div>
-      <div class="rank"><h3>Highest compliance</h3><ol>${ranked.slice(-5).reverse().map(rankItem).join("")}</ol></div></div>`;
+      <div class="rank-wrap">${rankList(ranked)}</div>`;
   }
+}
+
+// Ranked 1 (highest) to 50: the top and bottom RANK_EDGE by default, every state once expanded.
+function rankList(ranked) {
+  const items = ranked.map((s, i) => rankItem(s, i));
+  const hidden = ranked.length - 2 * RANK_EDGE;
+  const body = view.rankAll || hidden <= 0
+    ? items.join("")
+    : `${items.slice(0, RANK_EDGE).join("")}<li class="rank-more"><button type="button" data-rank-all>Show all ${ranked.length} · ${hidden} more</button></li>${items.slice(-RANK_EDGE).join("")}`;
+  const less = view.rankAll && hidden > 0 ? `<button type="button" class="rank-less" data-rank-less>Show top and bottom ${RANK_EDGE}</button>` : "";
+  return `<div class="rank"><h3>States by compliance</h3><ol>${body}</ol>${less}</div>`;
 }
 
 function selectState(abbr) {
@@ -92,16 +106,10 @@ function selectState(abbr) {
   view.page = 1;
   $("#f-state").value = $("#state-pick").value = view.query.state;
   paintMap(view.metric, summary.states, view.query.state);
-  renderTerritories();
   renderSummary();
   update();
 }
 
-function renderTerritories() {
-  const rest = Object.values(summary.states).filter((s) => !mappedStates.has(s.abbr)).sort((a, b) => a.abbr.localeCompare(b.abbr));
-  $("#territories").innerHTML = rest.length
-    ? `<span class="muted">Territories</span>${rest.map((s) => `<button type="button" class="chip${view.query.state === s.abbr ? " on" : ""}" data-st="${esc(s.abbr)}" aria-pressed="${view.query.state === s.abbr}" title="${esc(s.name)}: ${fmt(s.total)} hospitals">${esc(s.abbr)} ${Math.round(s.pct * 100)}%</button>`).join("")}` : "";
-}
 
 // ---------- Filters ----------
 function fillSelects() {
@@ -155,7 +163,6 @@ function clearFilter(key) {
   view.page = 1;
   syncControls();
   paintMap(view.metric, summary.states, q.state);
-  renderTerritories();
   renderSummary();
   update();
 }
@@ -242,8 +249,9 @@ function wire() {
     const b = e.target.closest("[data-st]");
     if (b) selectState(b.dataset.st);
     if (e.target.closest("[data-clear-state]")) selectState(view.query.state);
+    if (e.target.closest("[data-rank-all]")) { view.rankAll = true; renderSummary(); }
+    if (e.target.closest("[data-rank-less]")) { view.rankAll = false; renderSummary(); }
   });
-  $("#territories").addEventListener("click", (e) => { const b = e.target.closest("[data-st]"); if (b) selectState(b.dataset.st); });
 
   const catalog = $("#catalog");
   catalog.addEventListener("click", (e) => {
@@ -335,7 +343,6 @@ async function start() {
   paintMap = createMap({ svg: $("#map"), box: $("#map-box"), tip: $("#tip"), states: shapes, onSelect: selectState });
   paintMap(view.metric, summary.states, view.query.state);
   mappedStates = new Set(shapes.map((s) => s.abbr));
-  renderTerritories();
   renderSummary();
   openDrawer = initDrawer($("#drawer"), view, toast);
   wire();
