@@ -18,6 +18,17 @@ _NPI = re.compile(r"^([12]\d{9})(?!\d)[-_]")
 _BAD_PREFIX = {"00", "07", "08", "09", "17", "18", "19", "28", "29", "49", "69", "70", "78", "79", "89", "96", "97"}
 
 
+def npi_ok(npi: str) -> bool:
+    """True when the 10-digit NPI has a valid check digit (Luhn over "80840" + the first 9 digits, per CMS)."""
+    if len(npi) != 10 or not npi.isdigit():
+        return False
+    total = 0
+    for i, d in enumerate(reversed("80840" + npi[:9])):
+        d = int(d) * (2 if i % 2 == 0 else 1)
+        total += d - 9 if d > 9 else d
+    return (10 - total % 10) % 10 == int(npi[9])
+
+
 def _names(url: str) -> list[str]:
     p = up.urlparse(str(url))
     path = up.unquote(p.path)
@@ -33,10 +44,11 @@ def from_url(url: str) -> tuple[str, str]:
     for n in ranked:
         m = _EIN.match(n)
         if m and m.group(1) not in _BAD_PREFIX:
-            return f"{m.group(1)}-{m.group(2)}", m.group(3) or ""
+            npi = m.group(3) or ""
+            return f"{m.group(1)}-{m.group(2)}", npi if npi_ok(npi) else ""
     for n in ranked:
         m = _NPI.match(n)
-        if m:
+        if m and npi_ok(m.group(1)):
             return "", m.group(1)
     return "", ""
 
