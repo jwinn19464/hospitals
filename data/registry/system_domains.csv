@@ -1,6 +1,6 @@
 pattern,domains,system
 \bbaptist beaumont\b,bhset.net,Baptist Hospitals of SE Texas
-\bwesley\b,wesleymc.com hcahealthcare.com,HCA Wesley
+\bwesley medical center\b.*\bKS\b,wesleymc.com hcahealthcare.com,HCA Wesley
 \badventhealth\b,adventhealth.com,AdventHealth
 "\bborgess\b|\bgenesys\b|\bprovidence hospital, southfield\b",ascension.org,Ascension MI
 \bascension\b,healthcare.ascension.org ascension.org,Ascension
@@ -278,7 +278,7 @@ pattern,domains,system
 \bshannon\b,shannonhealth.com,Shannon
 \bmidland memorial\b,midlandhealth.org,Midland Health
 \balbany medical\b,amc.edu,Albany Med
-\bmedical center hospital\b,mchodessa.com,MCH
+\bmedical center hospital\b.*\bTX\b,mchodessa.com,Medical Center Health System
 \bunited regional\b,unitedregional.org,United Regional
 \bnorthwest texas\b,nwths.com,Northwest Texas
 \bbsa hospital\b,bsahs.org,BSA
