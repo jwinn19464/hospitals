@@ -122,6 +122,36 @@ To fix a missing or wrong hospital website, add a row `ccn,domains` to
 
 Code is MIT-licensed. CMS data is public domain.
 
+### Reviewing unsure hospitals
+
+About 1,300 hospitals show "Not machine readable" because the catalog could not confirm them either
+way: an uncertain website match, a site that refuses automated requests, or no known website.
+`scripts/review_hospitals.py` re-checks them and lines them up for a person:
+
+```bash
+python scripts/review_hospitals.py --reason "uncertain match" --limit 50
+python scripts/review_hospitals.py --ccn 250042 451301      # specific hospitals
+```
+
+For each hospital it reads `cms-hpt.txt` on every candidate website (all leads, not only the one in
+use), looks for the price transparency link in the site's menu or footer ("Price Transparency",
+"Standard Charges", "Hospital Charges Listing (machine readable format)", "Patient Liability
+Estimator"...), follows it to the price file, and checks the file from its first 64 KB: CSV or JSON,
+CMS template or not, the hospital and address it names, its EIN file name and its `last_updated_on`.
+ZIP files are opened with range requests. No price file is downloaded in full, robots.txt is respected
+for web pages, and bot protection is never bypassed: a refusal goes to the manual list.
+
+Results go to `data/review/queue.csv` and `data/review/review.html`. Open the page, check each
+hospital's website and file, and export your decisions; then
+
+```bash
+python scripts/apply_review.py review-decisions.csv
+```
+
+sets the confirmed websites in `data/registry/domains.csv` (source `manual`) and keeps every decision
+in `data/review/manual_checks.csv`. The next crawl verifies the new websites. Sites that block cloud
+servers are best checked by running the script from your own computer.
+
 ### Domain registry validation
 
 Run the following command to check the domain registry
