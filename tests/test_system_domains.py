@@ -38,10 +38,12 @@ def test_jefferson_state_code_is_case_sensitive():
     # of Jefferson Health. The state we pass in is always upper case (it
     # comes straight from CMS), so the real risk isn't a lowercase state
     # code, it's a stray lowercase word inside the hospital name that
-    # happens to spell one out, like "la" in "La Grange".
+    # happens to spell one out, like "la" in "La Grange". GA is used here
+    # instead of PA: a PA "Jefferson Hospital" now correctly resolves to
+    # AHN, the more specific rule fixed by #43.
     assert assigned_system("Jefferson Hospital", "LA") != "Jefferson Health"
-    assert assigned_system("Jefferson la Grange Hospital", "PA") == "Jefferson Health"
-    assert assigned_system("Jefferson Hospital", "PA") == "Jefferson Health"
+    assert assigned_system("Jefferson la Grange Hospital", "GA") == "Jefferson Health"
+    assert assigned_system("Jefferson Hospital", "GA") == "Jefferson Health"
 
 
 def test_state_code_right_after_a_word_boundary_escape():

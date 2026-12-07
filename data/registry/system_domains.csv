@@ -1,12 +1,17 @@
 pattern,domains,system
 \bbaptist beaumont\b,bhset.net,Baptist Hospitals of SE Texas
+\bwesley\b,wesleymc.com hcahealthcare.com,HCA Wesley
 \badventhealth\b,adventhealth.com,AdventHealth
+"\bborgess\b|\bgenesys\b|\bprovidence hospital, southfield\b",ascension.org,Ascension MI
 \bascension\b,healthcare.ascension.org ascension.org,Ascension
-\bhca\b|\bmedical city\b|\btristar\b|\bhealthone\b|\bsunrise hospital\b|\bmountainview hospital\b|\bsouthern hills\b|\bsky ridge\b|\bovert?land park reg|\bresearch medical center\b|\bcenterpoint medical\b|\bst david'?s\b|\bnorth austin medical\b|\bcorpus christi medical center\b|\brio grande regional\b|\blas palmas\b|\bwesley medical center\b|\bchandler regional\b,hcahealthcare.com,HCA Healthcare
 \bhca florida\b,hcafloridahealthcare.com hcahealthcare.com,HCA Florida
 \bhca houston\b,hcahoustonhealthcare.com hcahealthcare.com,HCA Houston
+\bhca\b|\bmedical city\b|\btristar\b|\bhealthone\b|\bsunrise hospital\b|\bmountainview hospital\b|\bsouthern hills\b|\bsky ridge\b|\bovert?land park reg|\bresearch medical center\b|\bcenterpoint medical\b|\bst david'?s\b|\bnorth austin medical\b|\bcorpus christi medical center\b|\brio grande regional\b|\blas palmas\b|\bwesley medical center\b|\bchandler regional\b,hcahealthcare.com,HCA Healthcare
+\bkaiser sunnyside\b,kaiserpermanente.org,Kaiser
 \bkaiser\b,healthy.kaiserpermanente.org kaiserpermanente.org,Kaiser Permanente
+\bprovidence medical center\b.*\bKS\b,providencekc.com primehealthcare.com,Prime
 \bprovidence\b(?!.*\b(RI|TX)\b),providence.org,Providence
+\bupmc children\b,chp.edu upmc.com,UPMC Children's
 \bupmc\b|\bmagee womens\b,upmc.com,UPMC
 \bmemorial hermann\b,memorialhermann.org,Memorial Hermann
 \bhouston methodist\b,houstonmethodist.org,Houston Methodist
@@ -22,8 +27,10 @@ pattern,domains,system
 \bnyu langone\b|\blong island community hospital\b,nyulangone.org,NYU Langone
 \bbellevue hospital\b.*\bNY$|\bkings county hospital\b|\bqueens hospital center\b|\belmhurst hospital\b|\bjacobi medical\b|\blincoln medical\b.*\bNY$|\bwoodhull\b|\bmetropolitan hospital center\b|\bsouth brooklyn health\b,nychealthandhospitals.org,NYC Health + Hospitals
 \bcleveland clinic\b|\bhillcrest hospital\b.*\bOH\b|\bfairview hospital\b.*\bOH$|\bakron general\b|\bmarymount hospital\b|\bsouthwest general\b,clevelandclinic.org my.clevelandclinic.org,Cleveland Clinic
+\bmayo clinic health system\b,mayoclinichealthsystem.org,Mayo Clinic Health System
 \bmayo clinic\b,mayoclinic.org,Mayo Clinic
 \bbaylor\b|\bbaylor scott\b,bswhealth.com,Baylor Scott & White
+\bsouth texas health\b,southtexashealthsystem.com uhsinc.com,UHS
 \btexas health\b,texashealth.org,Texas Health Resources
 \bmethodist (richardson|dallas)\b,methodisthealthsystem.org,Methodist Health System
 \bmedstar\b,medstarhealth.org,MedStar Health
@@ -39,6 +46,7 @@ pattern,domains,system
 \bwakemed\b,wakemed.org,WakeMed
 \bpiedmont\b,piedmont.org,Piedmont
 \bwellstar\b,wellstar.org,Wellstar
+\bst\.? francis hospital- emory\b,mystfrancis.com,St. Francis-Emory
 \bemory\b,emoryhealthcare.org,Emory Healthcare
 \bnorthside hospital\b,northside.com,Northside
 \bhenry ford\b,henryford.com,Henry Ford Health
@@ -62,11 +70,13 @@ pattern,domains,system
 \bmount carmel\b,mountcarmelhealth.com,Mount Carmel
 \bkettering\b,ketteringhealth.org,Kettering Health
 \bpremier\b|\bmiami valley\b|\batrium medical center\b,premierhealth.com,Premier Health
+\bwest virginia\b,wvumedicine.org,WVU Medicine
 \buh\b|\buniversity hospitals\b,uhhospitals.org,University Hospitals
 \bmercy health\b|\bmercy st vincent\b|\bst ritas\b|\bmh st elizabeth\b|\bhmhp\b|\bmercy health - lourdes\b|\bbethesda north\b|\bgood samaritan hospital\b.*\bOH\b,mercy.com bonsecours.com,Bon Secours Mercy Health
 \bbon secours\b,bonsecours.com,Bon Secours
 \bpromedica\b,promedica.org,ProMedica
 \bsumma\b,summahealth.org,Summa
+\bjefferson hospital\b.*\bPA\b,ahn.org,AHN
 \bjefferson\b(?!.*\b(LA|AR)\b)|\bjefferson health\b,jeffersonhealth.org,Jefferson Health
 \bpenn presbyterian\b|\bhospital of univ of pennsylvania\b|\bpennsylvania hospital\b|\blancaster general\b|\bchester county hospital\b,pennmedicine.org,Penn Medicine
 \bgeisinger\b,geisinger.org,Geisinger
@@ -140,8 +150,11 @@ pattern,domains,system
 \bjupiter medical\b,jupitermed.com,Jupiter Medical
 \bflagler hospital\b,flaglerhealth.org,Flagler
 \bvillages regional\b,uhsinc.com,UHS
+\bpomona valley\b,pvhmc.org,PVHMC
+\btexoma\b,texomamedicalcenter.net uhsinc.com,UHS
 \bvalley hospital medical center\b|\bsummerlin\b|\bspring valley hospital\b|\bcentennial hills\b|\btexoma medical\b|\bwellington regional\b|\bpalmetto general\b|\bhialeah hospital\b|\bdoctors hosptal at renaissance\b|\bnorth shore medical center\b.*\bFL\b|\bdelray medical\b|\bgood samaritan medical center\b.*\bFL\b|\bst mary'?s medical center\b.*\bFL\b|\bbethesda hospital east\b,uhsinc.com tenethealth.com,UHS/Tenet
 \bbaptist medical center\b.*\bTX\b,baptisthealthsystem.com tenethealth.com,Baptist Health System (Tenet)
+\bbaptist health brookwood\b|\bprinceton baptist\b,brookwoodbaptisthealth.com tenethealth.com,Tenet AL
 \btenet\b|\bdetroit receiving\b|\bdesert regional\b|\bhemet global\b|\bsaint francis hospital\b.*\bTN\b|\bhospitals of providence\b|\bvhs\b|\bbrookwood\b|\bprinceton baptist\b|\bst\.? joseph medical center\b.*\bTX\b|\bmacneal\b|\bnorthwest medical center\b.*\bAZ\b|\bst\.? mary'?s hospital\b.*\bAZ\b,tenethealth.com,Tenet
 \bcommunity health systems\b|\bmerit health\b|\bgrandview medical\b|\bgadsden regional\b|\bnorthwest health\b|\bnorthwest medical center-springdale\b|\blaredo medical\b|\bnorth alabama medical\b|\bshore medical center\b|\bbon secours st marys\b,chs.net,CHS
 \bintermountain\b,intermountainhealthcare.org,Intermountain Health
@@ -260,17 +273,17 @@ pattern,domains,system
 \bchildrens medical ctr of dallas\b,childrens.com,Children's Health
 \bcook childrens\b,cookchildrens.org,Cook Children's
 \bchildren'?s hospital of san antonio\b,chofsa.org,Children's Hospital of San Antonio
-\bsouth texas health\b,southtexashealthsystem.com uhsinc.com,UHS
 \bwoman'?s hospital of texas\b|\bwomans hospital of texas\b,womanshospital.com hcahealthcare.com,HCA
 \bhendrick\b,hendrickhealth.org,Hendrick
 \bshannon\b,shannonhealth.com,Shannon
 \bmidland memorial\b,midlandhealth.org,Midland Health
-\bmedical center hospital\b,mchodessa.com,Medical Center Health System
+\balbany medical\b,amc.edu,Albany Med
+\bmedical center hospital\b,mchodessa.com,MCH
 \bunited regional\b,unitedregional.org,United Regional
 \bnorthwest texas\b,nwths.com,Northwest Texas
 \bbsa hospital\b,bsahs.org,BSA
-\buniversity medical center\b.*\bTX\b,umchealthsystem.com,UMC Lubbock
 \buniversity medical center of el paso\b,umcelpaso.org,UMC El Paso
+\buniversity medical center\b.*\bTX\b,umchealthsystem.com,UMC Lubbock
 \bcovenant medical center\b.*\bTX\b,covenanthealth.org,Covenant Health TX
 \but health east texas\b,uthet.com ardenthealth.com,UT Health East Texas
 \bparis regional\b,parisregionalhealth.com,Paris Regional
@@ -296,7 +309,6 @@ pattern,domains,system
 \bqueens medical\b,queens.org,Queen's
 \basante\b,asante.org,Asante
 \bsalem hospital\b,salemhealth.org,Salem Health
-\bkaiser sunnyside\b,kaiserpermanente.org,Kaiser
 \bdeaconess medical center\b.*\bWA\b,multicare.org,MultiCare
 \bevergreenhealth\b,evergreenhealth.com,EvergreenHealth
 \bvalley medical center\b.*\bWA\b,valleymed.org,Valley Medical
@@ -316,7 +328,6 @@ pattern,domains,system
 \btorrance memorial\b,torrancememorial.org cedars-sinai.org,Torrance Memorial
 \bsanta barbara cottage\b,cottagehealth.org,Cottage
 \bsaint agnes medical\b,samc.com trinity-health.org,Saint Agnes
-\bpomona valley\b,pvhmc.org,PVHMC
 \bsan antonio regional\b,sarh.org,SARH
 \bvalley presbyterian\b,valleypres.org,Valley Presbyterian
 \bhollywood presbyterian\b,hollywoodpresbyterian.com,Hollywood Presbyterian
@@ -338,7 +349,6 @@ pattern,domains,system
 \bboston children\b,childrenshospital.org,Boston Children's
 \bchildren'?s national\b,childrensnational.org,Children's National
 \bchildren'?s hospital colorado\b,childrenscolorado.org,Children's Colorado
-\bupmc children\b,chp.edu upmc.com,UPMC Children's
 \bohio state\b,wexnermedical.osu.edu,Ohio State
 \bmetrohealth\b,metrohealth.org,MetroHealth
 \buniversity of cincinnati\b,uchealth.com,UC Health
@@ -370,12 +380,10 @@ pattern,domains,system
 \bwyandotte\b,henryford.com,Henry Ford Health
 \bgarden city hospital\b,gardencityhospital.org primehealthcare.com,Prime
 \blakeland hospital\b,corewellhealth.org,Corewell Health
-"\bborgess\b|\bgenesys\b|\bprovidence hospital, southfield\b",ascension.org,Ascension MI
 \bgenesis medical\b,genesishealth.com,Genesis
 \bst lukes hospital\b.*\bIA\b|\bmeriter\b,unitypoint.org,UnityPoint
 \buniversity of iowa\b,uihc.org,UI Health Care
 \bmercy medical center - cedar rapids\b,mercycare.org,Mercy Cedar Rapids
-\bmayo clinic health system\b,mayoclinichealthsystem.org,Mayo Clinic Health System
 \bjavon bea\b,mhemail.org mercyhealthsystem.org,Mercyhealth
 \briverside medical center\b.*\bIL\b,riversidehealthcare.org,Riverside Healthcare
 \bblessing\b,blessinghealth.org,Blessing
@@ -428,7 +436,6 @@ pattern,domains,system
 \bsouthern regional\b,southernregional.org,Southern Regional
 \bcoliseum\b|\bdoctors hospital\b.*\bGA\b,hcahealthcare.com,HCA Georgia
 \bsoutheast georgia\b,sghs.org,Southeast Georgia
-\bst\.? francis hospital- emory\b,mystfrancis.com,St. Francis-Emory
 \bsaint peter'?s university\b,saintpetershcs.com,Saint Peter's
 \bthe university hospital\b.*\bNJ\b,uhnj.org,University Hospital NJ
 \bcooper\b,cooperhealth.org,Cooper
@@ -453,7 +460,6 @@ pattern,domains,system
 \bnassau university\b,numc.edu,NUMC
 \bwestchester medical\b|\bgood samaritan hospital\b.*\bNY\b,wmchealth.org,WMCHealth
 \bstrong memorial\b,urmc.rochester.edu,URMC
-\balbany medical\b,amc.edu,Albany Med
 \bst peter'?s hospital\b|\bellis hospital\b|\bglens falls\b,sphp.com ellismedicine.org glensfallshospital.org,Albany Region
 \bcrouse\b,crouse.org,Crouse
 \bunited health services\b,nyuhs.org,UHS NY
@@ -462,7 +468,6 @@ pattern,domains,system
 \bst john'?s riverside\b,riversidehealth.org,St. John's Riverside
 \bmercy medical center\b.*\bNY\b,chsli.org,Catholic Health
 \bwynn hospital\b,mvhealthsystem.org,MVHS
-\buniversity of vermont health network\b,uvmhealth.org,UVM Health
 \bstamford hospital\b,stamfordhealth.org,Stamford Health
 \bwaterbury hospital\b,waterburyhospital.org,Waterbury
 \bberkshire medical\b,bhs1.org,Berkshire Health
@@ -484,9 +489,7 @@ pattern,domains,system
 \bst clair\b,stclair.org,St. Clair
 \bwilkes-barre\b|\bregional hospital of scranton\b,commonwealthhealth.net,Commonwealth Health
 \brobert packer\b,guthrie.org,Guthrie
-\bjefferson hospital\b.*\bPA\b,ahn.org,AHN
 \bwestmoreland\b,excelahealth.org,Excela
-\bwest virginia\b,wvumedicine.org,WVU Medicine
 \braleigh general\b,raleighgeneral.com lifepointhealth.net,LifePoint
 \bcommunity hospital of\b|\bauxilio mutuo\b|\bhospital espanol auxilio\b,auxiliomutuo.com,Auxilio Mutuo
 \bpavia\b,paviahealth.com,Pavia
@@ -496,24 +499,16 @@ pattern,domains,system
 \bsan juan municipality\b,sanjuanciudadpatria.com,San Juan
 \bmayaguez medical\b,mayaguezmedicalcenter.com,Mayaguez Medical Center
 \bhospital universitario\b,asem.pr.gov,ASEM / UPR
-\bmedical center hospital\b,mchodessa.com,MCH
 \bchesapeake\b,chesapeakeregional.com,Chesapeake Regional
 \bnkc health\b,nkch.org,NKC Health
 \bboone hospital\b,boone.health,Boone Health
 \bsaint francis medical center\b.*\bMO\b,sfmc.net,SoutheastHEALTH/Saint Francis
 \bsalina regional\b,srhc.com,Salina Regional
-\bprovidence medical center\b.*\bKS\b,providencekc.com primehealthcare.com,Prime
-\bwesley\b,wesleymc.com hcahealthcare.com,HCA Wesley
-\bmercyone\b,mercyone.org,MercyOne
-\btexoma\b,texomamedicalcenter.net uhsinc.com,UHS
 \bwomans\b,womanshospital.com,HCA
 \bbaptist medical center south\b,baptistfirst.org,Baptist Health AL
-\bbaptist health brookwood\b|\bprinceton baptist\b,brookwoodbaptisthealth.com tenethealth.com,Tenet AL
 \bst\.? joseph'?s hospital\b.*\bAZ\b,dignityhealth.org,Dignity Health
 \blake charles memorial\b,lcmh.com,LCMH
 \bnorth oaks\b,northoaks.org,North Oaks
 \bterrebonne\b,tgmc.com ochsner.org,TGMC
 \bslidell memorial\b,slidellmemorial.org ochsner.org,Slidell Memorial
 \brapides\b,rapidesregional.com hcahealthcare.com,HCA Rapides
-\bvirtua\b,virtua.org,Virtua
-\bkaiser foundation hospital\b,healthy.kaiserpermanente.org kaiserpermanente.org,Kaiser Permanente
