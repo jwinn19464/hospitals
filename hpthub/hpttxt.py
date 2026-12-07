@@ -152,7 +152,8 @@ def _value(raw: str, more_follows: bool) -> str:
 
 def _fields(line: str) -> list[tuple[str, str]]:
     """The (key, value) pairs on one line: normally one, but some files put every field on one line."""
-    hits = list(_INLINE_KEY.finditer(line))
+    # _INLINE_KEY accepts more spellings than _norm_key resolves ("source pageurl:"); those are not keys
+    hits = [h for h in _INLINE_KEY.finditer(line) if _norm_key(h.group(1))]
     order = [KNOWN_KEYS.index(_norm_key(h.group(1))) for h in hits]
     # a one-line entry lists its keys in the CMS order, so key-like words inside a value do not qualify
     if len(hits) >= _INLINE_MIN_KEYS and order == sorted(set(order)) and hits[0].start() == 0:
