@@ -1,4 +1,3 @@
-```yaml name=.github/workflows/pages.yml url=https://github.com/Moqri-Lab/hospitals/blob/main/.github/workflows/pages.yml
 # Publish the site: the `prod` branch at moqri-lab.org/hospitals/ (stable) and `main` at /dev/
 name: pages
 on:
@@ -43,4 +42,3 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v4
-```
