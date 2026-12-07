@@ -36,7 +36,18 @@ def test_wilson_medical():
 def test_jefferson_state_code_is_case_sensitive():
     # LA/AR carve out two regional "Jefferson" hospitals that are not part
     # of Jefferson Health; a stray lowercase "la" should not trigger that
-    # carve-out the same way.
+    # carve-out the same way. In practice the state we pass in is always
+    # upper case (it comes straight from CMS), so this is a defensive check,
+    # not something that can happen with real data.
     assert assigned_system("Jefferson Hospital", "LA") != "Jefferson Health"
     assert assigned_system("Jefferson Hospital", "la") == "Jefferson Health"
     assert assigned_system("Jefferson Hospital", "PA") == "Jefferson Health"
+
+
+def test_state_code_right_after_a_word_boundary_escape():
+    # Most rules write the state code straight after \b, e.g. \bIN\b, not
+    # inside a group like \b(LA|AR)\b. The literal "b" of that \b is itself
+    # a letter, so this form needs its own check: a lowercase "in" sitting in
+    # the hospital name must not be read as the Indiana state code.
+    assert assigned_system("Community Hospital in Anderson", "OH") != "Community Health Network"
+    assert assigned_system("Community Hospital", "IN") == "Community Health Network"

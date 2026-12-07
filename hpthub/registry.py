@@ -373,11 +373,14 @@ def load_leads() -> dict[str, tuple[str, str]]:
     return out
 
 
-# A rule can single out a state code inside a word boundary, e.g. \b(RI|TX)\b,
-# to tell apart same-named hospitals in different systems. Keep just those two
-# letters case-sensitive so they only match the actual state code; the rest of
-# the pattern (the hospital name) still matches case-insensitively as before.
-_STATE_CODE = re.compile(r"(?<![A-Za-z])[A-Z]{2}(?![A-Za-z])")
+# A rule can single out a state code inside a word boundary, e.g. \b(RI|TX)\b
+# or \bOH\b, to tell apart same-named hospitals in different systems. Keep just
+# those two letters case-sensitive so they only match the actual state code; the
+# rest of the pattern (the hospital name) still matches case-insensitively as
+# before. The second lookbehind branch is needed because the literal "b" of a
+# preceding \b escape is itself a letter, so a code written right after \b (the
+# far more common form) would otherwise be skipped.
+_STATE_CODE = re.compile(r"(?:(?<![A-Za-z])|(?<=\\b))[A-Z]{2}(?![A-Za-z])")
 
 
 def load_system_rules() -> list[tuple[re.Pattern, str, str]]:
