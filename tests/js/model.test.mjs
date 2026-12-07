@@ -114,6 +114,20 @@ test("the CSV has one row per price file, one row for a hospital without files, 
   assert.equal(text.split("\r\n").length, 4);
 });
 
+test("each CSV row keeps the website and cms-hpt.txt that listed its own price file", () => {
+  const hs = build([
+    row({ ccn: "1", mrf_url: "https://a.org/1.csv", hpt_txt_domain: "a.org", hpt_txt_url: "https://a.org/cms-hpt.txt" }),
+    row({ ccn: "1", mrf_url: "https://b.org/2.csv", hpt_txt_domain: "b.org", hpt_txt_url: "https://b.org/cms-hpt.txt",
+      hpt_txt_access_issue: "refused automated access (HTTP 403)" }),
+  ]);
+  const rows = exportRows(hs);
+  const col = (name) => rows[0].indexOf(name);
+  assert.deepEqual(rows.slice(1).map((r) => [r[col("hpt_txt_domain")], r[col("hpt_txt_url")], r[col("hpt_txt_access_issue")]]), [
+    ["a.org", "https://a.org/cms-hpt.txt", ""],
+    ["b.org", "https://b.org/cms-hpt.txt", "refused automated access (HTTP 403)"],
+  ]);
+});
+
 test("words like constructor in data never reach Object.prototype", () => {
   const [h] = build([row({ name: "CONSTRUCTOR HOSPITAL", facility_type: "constructor", state: "ZZ", ein: "__proto__" })]);
   assert.equal(h.name, "Constructor Hospital");
