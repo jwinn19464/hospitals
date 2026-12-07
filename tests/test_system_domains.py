@@ -31,3 +31,12 @@ def test_marion_general():
 def test_wilson_medical():
     assert assigned_system("Wilson Medical Center", "NC") == "Wilson Medical"
     assert assigned_system("Wilson Medical Center", "KS") != "Wilson Medical"
+
+
+def test_jefferson_state_code_is_case_sensitive():
+    # LA/AR carve out two regional "Jefferson" hospitals that are not part
+    # of Jefferson Health; a stray lowercase "la" should not trigger that
+    # carve-out the same way.
+    assert assigned_system("Jefferson Hospital", "LA") != "Jefferson Health"
+    assert assigned_system("Jefferson Hospital", "la") == "Jefferson Health"
+    assert assigned_system("Jefferson Hospital", "PA") == "Jefferson Health"

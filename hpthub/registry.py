@@ -373,6 +373,13 @@ def load_leads() -> dict[str, tuple[str, str]]:
     return out
 
 
+# A rule can single out a state code inside a word boundary, e.g. \b(RI|TX)\b,
+# to tell apart same-named hospitals in different systems. Keep just those two
+# letters case-sensitive so they only match the actual state code; the rest of
+# the pattern (the hospital name) still matches case-insensitively as before.
+_STATE_CODE = re.compile(r"(?<![A-Za-z])[A-Z]{2}(?![A-Za-z])")
+
+
 def load_system_rules() -> list[tuple[re.Pattern, str, str]]:
     """Ordered (regex, domains, system) rules matched against "<name> <STATE>"."""
     p = REG_DIR / "system_domains.csv"
@@ -381,8 +388,8 @@ def load_system_rules() -> list[tuple[re.Pattern, str, str]]:
     out = []
     with p.open(newline="") as f:
         for r in csv.DictReader(f):
-            flags = 0 if re.search(r"\\b[A-Z]{2}\\b", r["pattern"]) else re.I
-            out.append((re.compile(r["pattern"], re.I), r["domains"].strip(), r["system"].strip()))
+            pattern = _STATE_CODE.sub(lambda m: f"(?-i:{m.group()})", r["pattern"])
+            out.append((re.compile(pattern, re.I), r["domains"].strip(), r["system"].strip()))
     return out
 
 
