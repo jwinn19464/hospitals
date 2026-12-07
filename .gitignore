@@ -8,3 +8,4 @@ _site/
 data/cms/pos_raw.csv
 data/normalized/
 data/registry/.targets.csv
+data/review/samples/

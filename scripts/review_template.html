@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review unsure hospitals · Price Transparency Hub</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f7,#0f1316);--card:light-dark(#fff,#171d22);--ink:light-dark(#14202a,#e5ecef);--mut:light-dark(#5c6a73,#9aa9b1);--line:light-dark(#dde3e7,#2a343b);--ok:#1f8a5b;--warn:#b7791f;--bad:#c0392b;--acc:#2a6fdb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:16px max(3vw,14px);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:2}
+h1{font-size:20px;margin:0 0 4px}header p{margin:0;color:var(--mut);font-size:14px;max-width:90ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.bar select,.bar input,.bar button{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:4px 10px;font:inherit}
+.bar button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.bar .count{color:var(--mut);font-size:14px}
+main{padding:14px max(3vw,14px);max-width:1100px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card.done{opacity:.7}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.card h2{font-size:17px;margin:0}.sub{color:var(--mut);font-size:13px}
+.v{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;align-self:start}
+.v0{background:var(--acc);color:#fff}.v1{background:var(--warn);color:#fff}.v2{background:var(--line)}.v3{background:var(--ok);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:10px 0}
+.box{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.box b{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.box a{word-break:break-all}
+.yes{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}.maybe{color:var(--warn);font-weight:600}
+ul.todo{margin:6px 0;padding-left:20px;font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.links a{font-size:13px;font-weight:600;padding:4px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--acc)}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:8px 0 0;padding:8px 10px}
+legend{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+fieldset label{display:inline-flex;gap:5px;align-items:center;margin:2px 12px 2px 0;font-size:14px}
+fieldset input[type=text]{min-height:34px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--card);color:var(--ink);font:inherit;width:min(100%,360px)}
+details{font-size:13px;margin-top:6px}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+code{font-size:12px}
+@media(max-width:700px){header{position:static}}
+</style></head><body>
+<header>
+<h1>Review unsure hospitals</h1>
+<p>Each card is a hospital the catalog could not confirm. The crawler looked for its own website, the price transparency page in the menu or footer, and the price file, and checked the file from its first bytes. Open the links, compare the hospital's name and address, then record what you found. Your answers stay in this browser until you export them.</p>
+<div class="bar">
+<select id="f" aria-label="Show"><option value="">All results</option><option>better website found</option><option>needs a person</option><option>blocked: check in a browser</option><option>current website confirmed</option></select>
+<select id="d" aria-label="Reviewed"><option value="">Reviewed or not</option><option value="todo">Not reviewed yet</option><option value="done">Reviewed</option></select>
+<input id="q" type="search" placeholder="Search name, CCN, state, website">
+<input id="who" type="text" placeholder="Your GitHub name" aria-label="Your GitHub name" style="width:170px">
+<button class="p" id="exp">Export decisions (CSV)</button><span class="count" id="n"></span>
+</div>
+</header>
+<main id="list"></main>
+<script>
+const ROWS=/*DATA*/[];
+const KEY='hpt-review-v1';
+let dec={};try{dec=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(dec))}catch(e){}};
+try{document.getElementById('who').value=localStorage.getItem(KEY+'-who')||''}catch(e){}
+document.getElementById('who').addEventListener('input',e=>{try{localStorage.setItem(KEY+'-who',e.target.value)}catch(_){}});
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https?:\/\//.test(u||'')?u:'';
+const a=(u,t)=>url(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t||u)}</a>`:'';
+const VC={'better website found':'v0','needs a person':'v1','blocked: check in a browser':'v2','current website confirmed':'v3'};
+const yn=v=>/^yes/.test(v)?`<span class="yes">${esc(v)}</span>`:/^no:/.test(v)?`<span class="no">${esc(v)}</span>`:`<span class="maybe">${esc(v||'unknown')}</span>`;
+function card(r){
+  const d=dec[r.ccn]||{},site=r.best_website,cands=(()=>{try{return JSON.parse(r.candidates||'[]')}catch(e){return []}})();
+  const todo=(r.to_check||'').split(' | ').filter(Boolean);
+  const radio=(name,val,label)=>`<label><input type="radio" name="${name}-${r.ccn}" value="${val}" ${d[name]===val?'checked':''} data-ccn="${r.ccn}" data-k="${name}">${label}</label>`;
+  return `<article class="card ${d.website?'done':''}" id="c${esc(r.ccn)}">
+  <div class="top"><div><h2>${esc(r.name)}</h2><div class="sub">CCN ${esc(r.ccn)} · ${esc(r.address)}, ${esc(r.city)}, ${esc(r.state)} ${esc(r.zip)}</div></div><span class="v ${VC[r.auto_verdict]||'v2'}">${esc(r.auto_verdict)}</span></div>
+  <div class="grid">
+   <div class="box"><b>Website the Hub uses now</b>${esc(r.website_now)||'none'}<br><span class="sub">Its cms-hpt.txt lists: ${esc(r.website_now_lists)||'nothing usable'}</span><br><span class="sub">Hub says: ${esc(r.reason_now)}</span></div>
+   <div class="box"><b>Best website found</b>${esc(site)||'none'}<br><span class="sub">${esc(r.best_evidence)||'no evidence it is this hospital'}</span>${r.best_lists?`<br><span class="sub">cms-hpt.txt lists: ${esc(r.best_lists)}</span>`:''}</div>
+   <div class="box"><b>Price file (automatic check)</b>${yn(r.machine_readable)}<br><span class="sub">${esc(r.file_format)}${r.file_template&&!String(r.machine_readable).includes(r.file_template)?' · '+esc(r.file_template):''}</span>${r.file_hospital_name?`<br><span class="sub">File names: ${esc(r.file_hospital_name)} ${r.file_names_hospital?'('+esc(r.file_names_hospital==='yes'?'matches':r.file_names_hospital==='no'?'does not match':'unclear')+')':''}</span>`:''}${r.file_last_updated_on?`<br><span class="sub">Updated ${esc(r.file_last_updated_on)}${r.file_age_days?` (${esc(r.file_age_days)} days ago)`:''}</span>`:''}${r.file_notes?`<br><span class="sub">${esc(r.file_notes)}</span>`:''}</div>
+  </div>
+  <div class="links">${site?a('https://'+site,'Open website'):''}${site?a('https://'+site+'/cms-hpt.txt','cms-hpt.txt'):''}${a(r.price_page,'Price page')}${a(r.price_file,'Price file')}${a(r.estimator,'Estimator')}${r.website_now&&r.website_now!==site?a('https://'+r.website_now,'Website now'):''}</div>
+  ${r.price_page_claims_machine_readable?'<div class="sub">The price page says its file is machine readable.</div>':''}
+  ${todo.length?`<ul class="todo">${todo.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  ${r.suggested_domains_row?`<div class="sub">Suggested registry row: <code>${esc(r.suggested_domains_row)}</code></div>`:''}
+  <fieldset><legend>Which website is this hospital's?</legend>
+   ${site&&site!==r.website_now?radio('website','suggested','Best website found ('+esc(site)+')'):''}
+   ${r.website_now?radio('website','current','Keep the current one ('+esc(r.website_now)+')'):''}
+   ${radio('website','other','Another one:')} <input type="text" data-ccn="${r.ccn}" data-k="other" value="${esc(d.other||'')}" placeholder="example.org">
+   ${radio('website','unsure','Not sure')}
+  </fieldset>
+  <fieldset><legend>Price file, checked by hand</legend>
+   ${radio('file','readable','Opens, CSV or JSON, has this hospital\'s prices')}
+   ${radio('file','other_hospital','Belongs to another hospital or only the system')}
+   ${radio('file','not_readable','Not machine readable (PDF, web page, broken)')}
+   ${radio('file','blocked','Would not open for me either')}
+   ${radio('file','none','No file found')}
+  </fieldset>
+  <fieldset><legend>Notes</legend><input type="text" data-ccn="${r.ccn}" data-k="notes" value="${esc(d.notes||'')}" placeholder="What you saw, where the link was" style="width:100%"></fieldset>
+  ${cands.length>1?`<details><summary>All websites checked (${cands.length})</summary><table><tr><th>Website</th><th>cms-hpt.txt lists</th><th>Score</th><th>Home page</th><th>Problem</th></tr>${cands.map(c=>`<tr><td>${a('https://'+c.domain,c.domain)}</td><td>${esc(c.lists)}</td><td>${esc(c.score)}</td><td>${esc(c.shows)}</td><td>${esc(c.issue)}</td></tr>`).join('')}</table></details>`:''}
+ </article>`}
+function draw(){
+  const f=document.getElementById('f').value,dn=document.getElementById('d').value,q=document.getElementById('q').value.trim().toLowerCase();
+  const rows=ROWS.filter(r=>(!f||r.auto_verdict===f)&&(!dn||(dn==='done')===!!(dec[r.ccn]||{}).website)&&(!q||[r.name,r.ccn,r.state,r.city,r.website_now,r.best_website].join(' ').toLowerCase().includes(q)));
+  document.getElementById('list').innerHTML=rows.slice(0,200).map(card).join('')||'<p>No hospitals match.</p>';
+  const done=ROWS.filter(r=>(dec[r.ccn]||{}).website).length;
+  document.getElementById('n').textContent=`${rows.length} shown${rows.length>200?' (first 200)':''} · ${done} of ${ROWS.length} reviewed`;
+}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.ccn)return;(dec[t.dataset.ccn]=dec[t.dataset.ccn]||{})[t.dataset.k]=t.value;dec[t.dataset.ccn].at=new Date().toISOString().slice(0,10);save();if(t.dataset.k==='website')t.closest('.card').classList.add('done');document.getElementById('n').textContent=document.getElementById('n').textContent.replace(/\d+ of/,ROWS.filter(r=>(dec[r.ccn]||{}).website).length+' of')});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ccn&&t.type==='text'){(dec[t.dataset.ccn]=dec[t.dataset.ccn]||{})[t.dataset.k]=t.value;save()}});
+['f','d','q'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
+document.getElementById('exp').addEventListener('click',()=>{
+  const who=document.getElementById('who').value.trim();
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=['ccn,name,website_decision,website,file_check,notes,reviewer,reviewed_on'];
+  for(const r of ROWS){const d=dec[r.ccn];if(!d||!d.website)continue;
+    const w=d.website==='suggested'?r.best_website:d.website==='current'?r.website_now:d.website==='other'?(d.other||'').trim().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,''):'';
+    lines.push([r.ccn,r.name,d.website,w,d.file||'',d.notes||'',who,d.at||''].map(q).join(','))}
+  const b=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='review-decisions.csv';l.click();
+});
+draw();
+</script>
+</body></html>
