@@ -35,12 +35,12 @@ def test_wilson_medical():
 
 def test_jefferson_state_code_is_case_sensitive():
     # LA/AR carve out two regional "Jefferson" hospitals that are not part
-    # of Jefferson Health; a stray lowercase "la" should not trigger that
-    # carve-out the same way. In practice the state we pass in is always
-    # upper case (it comes straight from CMS), so this is a defensive check,
-    # not something that can happen with real data.
+    # of Jefferson Health. The state we pass in is always upper case (it
+    # comes straight from CMS), so the real risk isn't a lowercase state
+    # code, it's a stray lowercase word inside the hospital name that
+    # happens to spell one out, like "la" in "La Grange".
     assert assigned_system("Jefferson Hospital", "LA") != "Jefferson Health"
-    assert assigned_system("Jefferson Hospital", "la") == "Jefferson Health"
+    assert assigned_system("Jefferson la Grange Hospital", "PA") == "Jefferson Health"
     assert assigned_system("Jefferson Hospital", "PA") == "Jefferson Health"
 
 
