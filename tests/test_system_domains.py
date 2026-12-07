@@ -31,3 +31,23 @@ def test_marion_general():
 def test_wilson_medical():
     assert assigned_system("Wilson Medical Center", "NC") == "Wilson Medical"
     assert assigned_system("Wilson Medical Center", "KS") != "Wilson Medical"
+
+
+def test_jefferson_state_code_is_case_sensitive():
+    # LA/AR carve out two regional "Jefferson" hospitals that are not part
+    # of Jefferson Health. The state we pass in is always upper case (it
+    # comes straight from CMS), so the real risk isn't a lowercase state
+    # code, it's a stray lowercase word inside the hospital name that
+    # happens to spell one out, like "la" in "La Grange".
+    assert assigned_system("Jefferson Hospital", "LA") != "Jefferson Health"
+    assert assigned_system("Jefferson la Grange Hospital", "PA") == "Jefferson Health"
+    assert assigned_system("Jefferson Hospital", "PA") == "Jefferson Health"
+
+
+def test_state_code_right_after_a_word_boundary_escape():
+    # Most rules write the state code straight after \b, e.g. \bIN\b, not
+    # inside a group like \b(LA|AR)\b. The literal "b" of that \b is itself
+    # a letter, so this form needs its own check: a lowercase "in" sitting in
+    # the hospital name must not be read as the Indiana state code.
+    assert assigned_system("Community Hospital in Anderson", "OH") != "Community Health Network"
+    assert assigned_system("Community Hospital", "IN") == "Community Health Network"
