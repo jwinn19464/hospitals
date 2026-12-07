@@ -301,6 +301,17 @@ def test_ein_from_price_file_name():
     assert ein.from_url("https://x.org/8112%5C350593390-Deaconess_standardcharges.json") == ("35-0593390", "")
 
 
+def test_ein_drops_npi_with_bad_check_digit():
+    from hpthub import ein
+    assert ein.npi_ok("1234567893")  # the example NPI CMS publishes
+    assert not ein.npi_ok("1234567890")
+    # mistyped NPI after an EIN: keep the EIN, drop the NPI
+    assert ein.from_url("https://x.org/311439334-1982784535_mount-carmel-east_standardcharges.zip") == ("31-1439334", "")
+    assert ein.from_url("https://x.org/311439334-1982784534_mount-carmel-east_standardcharges.zip") == ("31-1439334", "1982784534")
+    # placeholder NPI on its own
+    assert ein.from_url("https://x.org/1060000015_LakeHuronMedicalCenter_standardcharges.json") == ("", "")
+
+
 def test_ein_from_server_filename():
     from hpthub import ein
     assert ein.from_parts("https://p.com/Reports.aspx?id=1", "581588823_TheMosesHCone_standardcharges.csv") == ("58-1588823", "")
