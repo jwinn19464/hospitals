@@ -166,6 +166,14 @@ servers are best checked by running the script from your own computer.
 - **Hand over files you downloaded:** `python scripts/assist_review.py --hand-off FOLDER` (files named
   `<CCN>_...` or in a folder named `<CCN>`), or `--file PATH --ccn 250042`.
 
+These follow the routine a person uses: search the hospital's name, open its own site (not a
+directory), look for "Price Transparency" in the footer or in the ☰ menu under Contact, and take the
+machine-readable file. Assisted mode opens each hospital with a Google search of its name (`--start site`
+opens the crawler's best website instead). The crawler can search too with `--search`, through the Brave
+Search API (set `BRAVE_SEARCH_API_KEY`); results that are directories (Healthgrades, Wikipedia, ...) or
+whose title doesn't match the hospital are ignored. In watch mode, when a page shows no price link,
+the crawler opens the ☰ menu and then sections like Contact, Patients or Billing, as a person would.
+
 Decisions from all of these go to `data/review/assisted-decisions.csv` or the review page's export, and
 `scripts/apply_review.py` applies either. `review_hospitals.py --skip-reviewed` then leaves out the
 hospitals already decided by hand. Assisted and watch modes need `pip install playwright` and

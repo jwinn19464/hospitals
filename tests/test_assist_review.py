@@ -155,3 +155,62 @@ def test_watch_window_runs_the_crawler_and_treats_bot_checks_as_refusals(site, t
         assert pol.page(site + "/challenge", robots=False).status == 403
         assert "refused the crawler" in pol.state["step"]
         assert pol.win.evaluate("() => [...document.querySelectorAll('div')].some(d => d.shadowRoot)")
+
+
+MENU_PAGE = """<html><body><header><button class="hamburger" aria-label="Open menu">☰</button></header>
+<nav id="m" hidden><ul><li><a href="/">Home</a></li>
+<li class="has-sub"><a href="/contact">Contact</a><button class="chevron" aria-expanded="false"></button><ul id="sub"></ul></li></ul></nav>
+<p>1300 North Main Big Lake, TX 76932</p>
+<script>
+document.querySelector('.hamburger').onclick = () => document.getElementById('m').hidden = false;
+document.querySelector('.chevron').onclick = () => document.getElementById('sub').innerHTML =
+  '<li><a href="/contact-info">Contact Information</a></li><li><a href="/price">Price Transparency</a></li>';
+</script></body></html>"""
+
+
+def test_watch_window_opens_the_menu_then_contact_to_find_the_price_link(site, tmp_path, monkeypatch):
+    # The price link exists only after opening the ☰ menu and then Contact, as on nwmrmc.org.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    from scripts import watch_browser as wb
+    monkeypatch.setitem(PAGES, "/menu", MENU_PAGE)
+    with wb.WatchPolite(delay=0, headless=True, pause=0) as pol:
+        pol.hospital(dict(name="Reagan Memorial Hospital", ccn="451301", city="Big Lake", state="TX"), 1, 1)
+        f = pol.page(site + "/menu", robots=False)
+        links, _ = ar.rh.parse_page(f.body, f.final_url)
+        assert ar.rh.price_links(links, "127.0.0.1") == [site + "/price"]
+        log = " | ".join(pol.state["log"])
+        assert "opening the ☰ menu" in log and "Opening Contact in the menu" in log and "Price link found under Contact" in log
+        assert pol.win.url.endswith("/menu")     # expanded in place, did not leave the page
+
+
+def test_search_keeps_the_hospitals_own_site_and_skips_directories():
+    class R:
+        status_code = 200
+
+        def json(self):
+            return {"web": {"results": [
+                {"url": "https://www.healthgrades.com/hospital/nwmrmc", "title": "Northwest Mississippi Regional Medical Center - Healthgrades"},
+                {"url": "https://nwmrmc.org/", "title": "Northwest Mississippi Regional Medical Center: Hospital Near ..."},
+                {"url": "https://en.wikipedia.org/wiki/X", "title": "Northwest Mississippi Regional Medical Center - Wikipedia"},
+                {"url": "https://www.deltahealthsystem.org/", "title": "Delta Health System | Greenville, MS"},
+                {"url": "https://nwmrmc.org/price.html", "title": "Price Transparency | Northwest Mississippi Regional Medical Center"},
+            ]}}
+
+    class S:
+        def get(self, url, **k):
+            assert k["headers"]["X-Subscription-Token"] == "KEY"
+            assert "Clarksdale" in k["params"]["q"]
+            return R()
+
+    hits = ar.rh.search_hits(dict(name="Northwest Mississippi Regional Medical Center", city="Clarksdale", state="MS"), "KEY", S())
+    assert [h["domain"] for h in hits] == ["nwmrmc.org"]
+    assert hits[0]["rank"] == 2
+
+
+def test_assisted_mode_starts_with_a_search_like_a_person():
+    a = ar.Assist([dict(ccn="250042", name="Northwest Mississippi Regional Medical Center", city="Clarksdale", state="MS",
+                        best_website="nwmrmc.org")], out=None)
+    assert a.start_url().startswith("https://www.google.com/search?q=Northwest+Mississippi+Regional+Medical+Center+Clarksdale+MS")
+    a.start = "site"
+    assert a.start_url() == "https://www.nwmrmc.org/"

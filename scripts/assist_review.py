@@ -78,8 +78,9 @@ class Assist:
     """What has been marked for the current hospital, and the checks on it. No browser in here,
     so it can be tested on its own."""
 
-    def __init__(self, hospitals: list[dict], reviewer: str = "", eins=None, sess=None, out: Path = OUT):
-        self.hs, self.i, self.reviewer, self.out = hospitals, 0, reviewer, out
+    def __init__(self, hospitals: list[dict], reviewer: str = "", eins=None, sess=None, out: Path = OUT,
+                 start: str = "search"):
+        self.hs, self.i, self.reviewer, self.out, self.start = hospitals, 0, reviewer, out, start
         self.eins = eins or {}
         self.pol = rh.Polite(sess, pause=0.5)
         self.browser_sess = None         # set by the window: a session carrying the browser's cookies
@@ -105,6 +106,7 @@ class Assist:
                 "name": h.get("name", ""), "ccn": h.get("ccn", ""),
                 "address": ", ".join(x for x in (h.get("address"), h.get("city"), h.get("state"), h.get("zip")) if x),
                 "now": h.get("website_now") or h.get("hpt_txt_domain", ""), "hint": h.get("auto_verdict", ""),
+                "suggest": h.get("best_website", ""),
                 "website": self.website, "hpt": self.hpt, "price_page": self.price_page, "file": self.file,
                 "picking": self.picking, "busy": self.busy, "result": self.result, "seen": self.seen[-6:],
                 "checks": FILE_CHECKS}
@@ -113,11 +115,14 @@ class Assist:
         h = self.h
         if h.get("start_url"):
             return h["start_url"]
+        if self.start == "search":   # how a person starts: search the hospital's name
+            q = " ".join(x for x in (h.get("name"), h.get("city"), h.get("state")) if x)
+            return "https://www.google.com/search?q=" + up.quote_plus(q)
         for d in (h.get("best_website"), h.get("website_now"), h.get("hpt_txt_domain")):
             if d:
                 return f"https://www.{d}/" if not d.startswith("www.") else f"https://{d}/"
-        q = f"{h.get('name', '')} {h.get('city', '')} {h.get('state', '')} hospital price transparency"
-        return "https://duckduckgo.com/?q=" + up.quote_plus(q)
+        q = " ".join(x for x in (h.get("name"), h.get("city"), h.get("state")) if x)
+        return "https://www.google.com/search?q=" + up.quote_plus(q)
 
     # -- the machine's checks
     def _sessions(self):
@@ -263,7 +268,7 @@ PANEL_JS = r"""
      <div class="top"><div><h3>${esc(S.name)}</h3><div class="s">${S.n} of ${S.total} · CCN ${esc(S.ccn)}</div></div><button data-a="min">${min ? '▲' : '▼'}</button></div>
      <div class="b">
       <div class="s">${esc(S.address)}</div>
-      <div class="s">Hub uses: ${esc(S.now) || 'none'} · crawler said: ${esc(S.hint) || '-'}</div>
+      <div class="s">Hub uses: ${esc(S.now) || 'none'} · crawler said: ${esc(S.hint) || '-'}${S.suggest ? ' (' + esc(S.suggest) + ')' : ''}</div>
       ${S.busy ? `<div class="row m">${esc(S.busy)}</div>` : ''}
       <div class="row"><b>Website</b>${esc(S.website) || '—'}${S.hpt ? `<div class="s">cms-hpt.txt: ${esc(S.hpt)}</div>` : ''}</div>
       <button data-a="website">This site is the hospital's</button>
@@ -503,6 +508,8 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true", help="every hospital in the queue not yet decided, not only unsure ones")
     ap.add_argument("--reviewer", default="", help="your GitHub name, saved with each decision")
     ap.add_argument("--chrome", action="store_true", help="use your installed Google Chrome")
+    ap.add_argument("--start", choices=["search", "site"], default="search",
+                    help="open each hospital with a Google search of its name (default), or the crawler's best website")
     ap.add_argument("--hand-off", metavar="FOLDER",
                     help="check price files you already downloaded: name each <CCN>_... or put it in a folder named <CCN>")
     ap.add_argument("--file", help="check one file you downloaded (with --ccn and, if you know them, --url and --website)")
@@ -524,7 +531,7 @@ def main(argv=None):
         print("Nothing to review. Run scripts/review_hospitals.py first, or pass --ccn.")
         return
     print(f"{len(hs)} hospitals. A browser window will open; use the panel in its corner. Decisions -> {OUT}")
-    assist = Assist(hs, a.reviewer, rh.load_eins())
+    assist = Assist(hs, a.reviewer, rh.load_eins(), start=a.start)
     run(assist, chrome=a.chrome)
     print(f"Saved {sum(1 for _ in open(OUT, encoding='utf-8')) - 1 if OUT.exists() else 0} decisions in {OUT}.\n"
           f"Apply them:      python scripts/apply_review.py {OUT.relative_to(rh.ROOT)}\n"
