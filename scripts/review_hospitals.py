@@ -162,10 +162,17 @@ class Polite:
 
 # ---------------------------------------------------------------- web pages
 
+class Link(tuple):
+    """(url, text), plus `context`: the words just before the link since the previous one. In a file
+    list, that is the row's hospital name next to a bare "Download" link."""
+    context = ""
+
+
 class _Links(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.links: list[tuple[str, str]] = []
+        self._since: list[str] = []
         self._href = None
         self._text: list[str] = []
         self.text: list[str] = []
@@ -184,8 +191,10 @@ class _Links(HTMLParser):
         if tag in ("script", "style") and self._skip:
             self._skip -= 1
         if tag == "a" and self._href is not None:
-            self.links.append((self._href, " ".join(" ".join(self._text).split())))
-            self._href = None
+            ln = Link((self._href, " ".join(" ".join(self._text).split())))
+            ln.context = " ".join(" ".join(self._since).split())[-200:]
+            self.links.append(ln)
+            self._href, self._since = None, []
 
     def handle_data(self, data):
         if self._skip:
@@ -193,6 +202,8 @@ class _Links(HTMLParser):
         self.text.append(data)
         if self._href is not None:
             self._text.append(data)
+        else:
+            self._since.append(data)
 
 
 def parse_page(body: bytes, base: str) -> tuple[list[tuple[str, str]], str]:
@@ -203,13 +214,16 @@ def parse_page(body: bytes, base: str) -> tuple[list[tuple[str, str]], str]:
     except Exception:  # noqa: BLE001  (broken markup: keep what was read)
         pass
     links = []
-    for href, text in p.links:
+    for raw in p.links:
+        href, text = raw
         href = htmlmod.unescape(href.strip())
         if not href or href.startswith("#") or href.lower().startswith("javascript:"):
             continue   # a button run by the site's script (e.g. creekhealth.org's "View Standard Charge File")
         if NOT_FILE.search(href) and not href.lower().endswith(".pdf"):
             continue
-        links.append((up.urljoin(base, href), text))
+        ln = Link((up.urljoin(base, href), text))
+        ln.context = raw.context
+        links.append(ln)
     return links, " ".join(" ".join(p.text).lower().split())
 
 
@@ -218,14 +232,28 @@ def same_site(url: str, domain: str) -> bool:
     return h == domain or h.endswith("." + domain)
 
 
-def price_links(links, domain: str) -> list[str]:
-    """Links to price-transparency pages on this site, best first (menu and footer included)."""
+STRONG_PRICE = re.compile(r"price[\s_-]*transparen|standard[\s_-]*charge|price[\s_-]*information|"
+                          r"charge[\s_-]*master|chargemaster|machine[\s-]*readable", re.I)
+# Menu sections where price links live, in the order a person tries them (Billing > Price Information).
+BILLING_SECTION = re.compile(r"^(billing|financial|insurance|paying|pay\s+(my|your)\s+bill|patient\s+financial|"
+                             r"patients?\s*(&|and)\s*visitors|patient\s+(information|resources))", re.I)
+
+
+def price_links(links, domain: str, offsite: bool = True) -> list[str]:
+    """Links to price-transparency pages, best first (menu and footer included). A link to another
+    site counts only when its words are unmistakable, e.g. a hospital's 'Price Information' going to
+    its parent system's site (freemanhealthnw.com -> freemanhealth.com)."""
     out = []
     for url, text in links:
-        if not same_site(url, domain) or FILE_LINK.search(url) or url.lower().endswith(".pdf"):
+        if FILE_LINK.search(url) or url.lower().endswith(".pdf"):
             continue
+        if not same_site(url, domain):
+            host = (up.urlparse(url).hostname or "").lower().removeprefix("www.")
+            if not (offsite and STRONG_PRICE.search(text) and host and not NOT_HOSPITAL_SITES.search(host)):
+                continue
         if PRICE_LINK.search(text) or PRICE_LINK.search(up.unquote(up.urlparse(url).path + "?" + up.urlparse(url).query)):
-            rank = 0 if re.search(r"transparen|standard charge|chargemaster", text, re.I) else 1
+            rank = (0 if re.search(r"transparen|standard charge|chargemaster", text, re.I) else 1) + \
+                (0 if same_site(url, domain) else 0.5)
             out.append((rank, url.split("#")[0]))
     return list(dict.fromkeys(u for _, u in sorted(out, key=lambda x: x[0])))
 
@@ -234,7 +262,8 @@ def file_links(links) -> list[tuple[str, str]]:
     """Links that look like a price file: by the address, or by text such as
     "Hospital Charges Listing (machine readable format)" or "Download"."""
     out = []
-    for url, text in links:
+    for link in links:
+        url, text = link
         low = url.lower()
         if low.endswith(".pdf") or ".pdf?" in low:
             if FILE_TEXT.search(text) or "standardcharge" in low.replace("_", "").replace("-", ""):
@@ -243,8 +272,22 @@ def file_links(links) -> list[tuple[str, str]]:
         if FILE_LINK.search(url) or FILE_TEXT.search(text):
             if low.endswith("cms-hpt.txt"):
                 continue
-            out.append((url, text))
+            ln = Link((url, text))
+            ln.context = getattr(link, "context", "")
+            out.append(ln)
     return list(dict.fromkeys(out))
+
+
+def rank_files(found, h: dict) -> list[str]:
+    """File links, this hospital's first: by its city or name in the link, its row, or the address."""
+    city = (h.get("city") or "").lower()
+
+    def score(ln):
+        url, text = ln
+        around = f"{getattr(ln, 'context', '')} {text} {up.unquote(url)}".lower().replace("-", " ").replace("_", " ")
+        return (2 if city and city in around else 0) + name_score(h["name"], h.get("city", ""), around[-160:])
+    ranked = sorted(found, key=score, reverse=True)   # stable: equal scores keep page order
+    return list(dict.fromkeys(u for u, _ in ranked))
 
 
 # ---------------------------------------------------------------- price files
@@ -633,6 +676,28 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
     pages = price_links(links, domain)[:MAX_PAGES]
     if pages:
         site["found_by"] = "link on the page"
+    if not pages:   # as a person does: Patients & Visitors / Billing / Financial Information pages
+        sections = [u for u, t in links if same_site(u, domain) and BILLING_SECTION.search(t.strip())]
+        for sec in list(dict.fromkeys(sections))[:3]:
+            pol.show(f"No price link here; trying the section {sec}")
+            f = pol.page(sec)
+            if not (f and f.status == 200 and f.body):
+                continue
+            sl, _ = parse_page(f.body, f.final_url)
+            pages = price_links(sl, domain)[:MAX_PAGES]
+            if not pages:   # one level deeper: Patients & Visitors > Financial Information > Price Information
+                deeper = [u for u, t in sl if same_site(u, domain) and BILLING_SECTION.search(t.strip())
+                          and u not in sections and u != sec]
+                for d2 in list(dict.fromkeys(deeper))[:2]:
+                    f2 = pol.page(d2)
+                    if f2 and f2.status == 200 and f2.body:
+                        pages = price_links(parse_page(f2.body, f2.final_url)[0], domain)[:MAX_PAGES]
+                        if pages:
+                            break
+            if pages:
+                site["found_by"] = "billing or patients section"
+                pol.show(f"Found a price link: {pages[0]}")
+                break
     if not pages:   # last resort, as a person does: the site's own search box
         for su in site_search_urls(home.body, home.final_url)[:2]:
             pol.show(f"No price link found; using the site's search: {su}")
@@ -661,7 +726,7 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
         est += [u for u, t in pl if ESTIMATOR.search(t)]
         if found:
             break
-    site["files"] = list(dict.fromkeys(u for u, _ in found))
+    site["files"] = rank_files(found, h)   # this hospital's first, e.g. among a system's 8 'Download' rows
     site["estimator"] = est[0] if est else ""
     return site
 
@@ -694,7 +759,7 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str], search_key: s
     if src:
         # On a system site the first file may be a sister hospital's (Freeman Neosho for Siloam Springs):
         # keep checking until a file names this hospital.
-        many = src.get("shared") or len(src.get("entry_files", [])) > 1
+        many = src.get("shared") or len(src.get("entry_files", [])) > 1 or len(src.get("files", [])) > MAX_FILES
         for u in dict.fromkeys([src["mrf"]] * bool(src["score"] >= 0.6 or src is cur) + src["files"]
                                + src.get("entry_files", [])[:6 if many else 0]):
             if not u or len(files) >= (MAX_FILES + 3 if many else MAX_FILES):
