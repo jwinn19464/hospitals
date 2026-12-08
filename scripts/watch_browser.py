@@ -1,0 +1,187 @@
+"""Watch the review crawler work, in a browser window.
+
+Used by `python scripts/review_hospitals.py --watch`. The crawler opens each web page (home pages,
+price-transparency pages, cms-hpt.txt) in a visible window instead of in the background, and a bar
+across the top of the window says what it is doing and what it found. You can pause it, step one
+action at a time, and slow it down or speed it up.
+
+The window identifies itself with the Hub's user agent, as the background crawler does, and the same
+rules hold: robots.txt is respected, one hospital at a time, and a page that refuses the crawler or
+asks to prove you're human is recorded as refused, never worked around. Price files are not opened in
+the window (that would start a download); the crawler reads their first 64 KB in the background and
+the bar shows the result.
+"""
+
+from __future__ import annotations
+
+import sys
+import time
+import urllib.parse as up
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import review_hospitals as rh  # noqa: E402
+from hpthub import http  # noqa: E402
+
+BAR_JS = r"""
+(() => {
+  if (window.top !== window || window.__hptw) return; window.__hptw = 1;
+  const css = `:host{all:initial}*{box-sizing:border-box;font:13px/1.4 system-ui,sans-serif}
+  .bar{position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#14202a;color:#fff;padding:8px 12px;
+       box-shadow:0 2px 12px rgba(0,0,0,.35);display:flex;gap:12px;align-items:flex-start}
+  .main{flex:1;min-width:0}.h{font-weight:700}.step{color:#9fd3ff;margin-top:2px;word-break:break-word}
+  .log{color:#c5ced4;font-size:12px;max-height:70px;overflow:auto;margin-top:4px}
+  button{cursor:pointer;border:1px solid #51606b;background:#22313c;color:#fff;border-radius:7px;padding:4px 9px;font-weight:600;margin-left:4px}
+  button.on{background:#b7791f;border-color:#b7791f}.ctl{white-space:nowrap}.s{color:#c5ced4;font-size:12px}`;
+  let host, root, S = {};
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function draw() {
+    if (!root) return;
+    root.innerHTML = `<style>${css}</style><div class="bar"><div class="main">
+      <div class="h">${esc(S.hospital)} <span class="s">${esc(S.where)}</span></div>
+      <div class="step">${esc(S.step)}</div>
+      <div class="log">${(S.log || []).slice(-6, -1).reverse().map(l => '· ' + esc(l)).join('<br>')}</div></div>
+      <div class="ctl"><span class="s">${S.paused ? 'paused' : (S.delay + ' s/step')}</span>
+       <button data-a="pause" class="${S.paused ? 'on' : ''}">${S.paused ? 'Resume' : 'Pause'}</button>
+       <button data-a="step" ${S.paused ? '' : 'disabled'}>Next step</button>
+       <button data-a="slower">Slower</button><button data-a="faster">Faster</button>
+       <button data-a="hide">Hide bar</button></div></div>`;
+    root.querySelectorAll('button[data-a]').forEach(b => b.onclick = async e => {
+      e.preventDefault(); e.stopPropagation();
+      if (b.dataset.a === 'hide') { host.style.display = 'none'; return; }
+      S = await window.hptWatch(b.dataset.a); draw();
+    });
+  }
+  window.__hptwRender = s => { S = s; draw(); };
+  const mount = async () => {
+    host = document.createElement('div'); root = host.attachShadow({mode: 'open'});
+    document.documentElement.appendChild(host);
+    try { S = await window.hptWatch('state'); } catch (e) {}
+    draw();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+"""
+
+
+class WatchPolite(rh.Polite):
+    """The crawler's fetcher, showing its web pages and steps in a visible window."""
+
+    class Closed(Exception):
+        """The person closed the window."""
+
+    def __init__(self, delay: float = 1.5, chrome: bool = False, headless: bool = False, pause: float = rh.PAUSE):
+        super().__init__(pause=pause)
+        self.delay, self.chrome, self.headless = delay, chrome, headless
+        self.paused, self.stepping = False, False
+        self.state = {"hospital": "", "where": "", "step": "Starting…", "log": []}
+
+    # -- window
+    def __enter__(self):
+        from playwright.sync_api import sync_playwright
+        self._pw = sync_playwright().start()
+        self._browser = self._pw.chromium.launch(headless=self.headless, channel="chrome" if self.chrome else None)
+        self._ctx = self._browser.new_context(user_agent=http.USER_AGENT, accept_downloads=False,
+                                              no_viewport=not self.headless)
+        self._ctx.expose_binding("hptWatch", self._on_control)
+        self._ctx.add_init_script(BAR_JS)
+        self.win = self._ctx.new_page()
+        self.win.on("download", lambda d: d.cancel())
+        self.win.on("close", lambda _p: setattr(self, "_closed", True))
+        self._closed = False
+        return self
+
+    def __exit__(self, *exc):
+        for x in (getattr(self, "_ctx", None), getattr(self, "_browser", None)):
+            try:
+                x and x.close()
+            except Exception:  # noqa: BLE001
+                pass
+        try:
+            self._pw.stop()
+        except Exception:  # noqa: BLE001
+            pass
+        return False
+
+    def _on_control(self, _source, action):
+        if action == "pause":
+            self.paused = not self.paused
+        elif action == "step":
+            self.stepping = True
+        elif action == "slower":
+            self.delay = min(round(self.delay * 1.5 + 0.25, 1), 20)
+        elif action == "faster":
+            self.delay = max(round(self.delay / 1.5, 1), 0)
+        return self._snapshot()
+
+    def _snapshot(self):
+        return {**self.state, "paused": self.paused, "delay": self.delay}
+
+    def _render(self):
+        try:
+            self.win.evaluate("s => window.__hptwRender && window.__hptwRender(s)", self._snapshot())
+        except Exception:  # noqa: BLE001  (navigating)
+            pass
+
+    def _hold(self, seconds: float):
+        """Keep the window responsive for `seconds`, then wait while paused until Resume or Next step."""
+        end = time.monotonic() + seconds
+        while time.monotonic() < end or (self.paused and not self.stepping):
+            if self._closed:
+                raise self.Closed()
+            self.win.wait_for_timeout(100)
+        self.stepping = False
+
+    # -- what the crawler calls
+    def hospital(self, h: dict, i: int, n: int):
+        self.state.update(hospital=f"{h['name']} (CCN {h['ccn']})",
+                          where=f"{h.get('city', '')}, {h.get('state', '')} · {i} of {n}", log=[])
+        self.show("Starting")
+
+    def show(self, msg: str, url: str | None = None) -> None:
+        if self._closed:
+            raise self.Closed()
+        self.state["step"] = msg
+        self.state["log"] = (self.state["log"] + [msg])[-30:]
+        if url:   # e.g. cms-hpt.txt: a small text file, shown in the window
+            try:
+                self._wait(up.urlparse(url).netloc.lower())
+                self.win.goto(url, wait_until="domcontentloaded", timeout=20000)
+            except Exception:  # noqa: BLE001
+                pass
+        self._render()
+        self._hold(self.delay)
+
+    def page(self, url: str, robots: bool = True) -> http.Fetched | None:
+        """Open a web page in the window and hand its HTML to the crawler."""
+        if robots and not self.allowed(url):
+            self.show(f"robots.txt asks crawlers not to open {url}; skipped")
+            return None
+        self.show(f"Opening {url}")
+        self._wait(up.urlparse(url).netloc.lower())
+        try:
+            resp = self.win.goto(url, wait_until="domcontentloaded", timeout=30000)
+        except Exception as e:  # noqa: BLE001
+            return http.Fetched(url, url, None, "", None, "", b"", False, f"{type(e).__name__}: {str(e)[:150]}")
+        if self._closed:
+            raise self.Closed()
+        st = resp.status if resp else None
+        ctype = (resp.headers.get("content-type", "") if resp else "")
+        try:
+            self.win.wait_for_load_state("load", timeout=8000)   # let menus that are built by script appear
+        except Exception:  # noqa: BLE001
+            pass
+        body = self.win.content().encode("utf-8")
+        if st in (403, 429, 503) or (st == 200 and _challenge(body)):
+            self.show(f"{up.urlparse(url).netloc} refused the crawler (HTTP {st}); left for a person")
+            st = 403
+        self._render()
+        return http.Fetched(url, self.win.url, st, ctype, len(body), "", body, False)
+
+
+def _challenge(body: bytes) -> bool:
+    """A bot-check page ('verify you are human'), which the crawler must not try to pass."""
+    b = body[:20000].lower()
+    return any(k in b for k in (b"cf-challenge", b"challenge-platform", b"verify you are human",
+                                b"are you a robot", b"captcha-delivery", b"px-captcha"))
