@@ -46,6 +46,7 @@ import review_hospitals as rh  # noqa: E402
 from hpthub import discover, http  # noqa: E402
 
 OUT = rh.REVIEW_DIR / "assisted-decisions.csv"
+DOWNLOADS = rh.REVIEW_DIR / "downloads"    # files you download in the window, named <CCN>_<file name>
 PROFILE = rh.REVIEW_DIR / "browser-profile"
 COLS = ["ccn", "name", "website_decision", "website", "file_check", "notes", "reviewer", "reviewed_on",
         "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked"]
@@ -99,6 +100,8 @@ class Assist:
         self.picking = False
         self.busy = ""
         self.seen: list[str] = []      # price-file-like downloads seen while the person browsed
+        self.local: Path | None = None  # the file the person downloaded, saved in data/review/downloads
+        self.local_url = ""
 
     @property
     def h(self) -> dict:
@@ -112,7 +115,8 @@ class Assist:
                 "now": h.get("website_now") or h.get("hpt_txt_domain", ""), "hint": h.get("auto_verdict", ""),
                 "suggest": h.get("best_website", ""),
                 "website": self.website, "shared": self.shared, "hpt": self.hpt, "price_page": self.price_page, "file": self.file,
-                "picking": self.picking, "busy": self.busy, "log": self.log[-6:], "running": self.running, "result": self.result, "seen": self.seen[-6:],
+                "picking": self.picking, "busy": self.busy, "log": self.log[-6:], "running": self.running,
+                "local": self.local.name if self.local else "", "result": self.result, "seen": self.seen[-6:],
                 "checks": FILE_CHECKS}
 
     def start_url(self) -> str:
@@ -160,6 +164,10 @@ class Assist:
         self.hpt = f"no cms-hpt.txt ({issue})" if issue else "no cms-hpt.txt"
 
     def check(self):
+        if self.local and self.local.exists() and self.file in (self.local_url, self.local.name):
+            self.check_local(self.local, self.local_url or self.file)
+            self.how = f"read from your download ({self.local.name})"
+            return
         if not self.file:
             self.result = {"verdict": rh.file_verdict({}), "suggest": "none", "notes": []}
             return
@@ -199,6 +207,10 @@ class Assist:
     def check_local(self, path: Path, url: str = "") -> dict:
         """Check a file the person already has, from its start (inside a zip too)."""
         f = rh.check_file(LocalFile(path), path.resolve().as_uri(), self.h, self.eins.get(self.h["ccn"], set()))
+        if f.get("notes"):   # the saved copy is named <CCN>_<name>; judge the hospital's own file name
+            f["notes"] = [n for n in f["notes"] if not n.startswith("name does not follow")] + (
+                ["name does not follow <EIN>_<hospital-name>_standardcharges"]
+                if "standardcharges" not in (url or path.name).lower().replace("_", "").replace("-", "") else [])
         self.file, self.how = url or path.name, "file you provided"
         v = rh.file_verdict(f)
         self.result = {"verdict": v, "suggest": suggested_file_check(v), "notes": f.get("notes", []),
@@ -301,7 +313,7 @@ PANEL_JS = r"""
       <button data-a="website">This site is the hospital's</button><button data-a="shared">Shared system site</button>
       <div class="row"><b>Price page</b>${esc(S.price_page) || '—'}</div>
       <button data-a="price_page">This page is the price page</button>
-      <div class="row"><b>Price file</b>${esc(S.file) || '—'}</div>
+      <div class="row"><b>Price file</b>${esc(S.file) || '—'}${S.local ? `<div class="s">Saved: data/review/downloads/${esc(S.local)}</div>` : ''}</div>
       <button data-a="pick" class="${S.picking ? 'on' : ''}">${S.picking ? 'Now click the file link…' : 'Pick the price-file link'}</button>
       <button data-a="file">This page is the file</button>
       ${(S.seen || []).length ? `<div class="row"><b>Files seen while you browsed</b>${S.seen.map(u =>
@@ -328,9 +340,14 @@ PANEL_JS = r"""
   window.__hptRender = s => { S = s; draw(); };
   // In pick mode, the next click on a link is captured, not followed.
   document.addEventListener('click', e => {
-    if (!S.picking || (host && e.composedPath().includes(host))) return;
+    // Only the person's own clicks: a site's script "clicking" a hidden link to start a download is let through.
+    if (!S.picking || !e.isTrusted || (host && e.composedPath().includes(host))) return;
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
+    const href = (a.getAttribute('href') || '').trim();
+    // A button whose link is '#' or javascript: works through the site's own script: let it run,
+    // and the download it starts is caught instead.
+    if (!href || href.startsWith('#') || /^javascript:/i.test(href)) return;
     e.preventDefault(); e.stopPropagation(); act('picked', a.href);
   }, true);
   const mount = async () => {
@@ -382,11 +399,7 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
         ctx.add_init_script(PANEL_JS)
 
         def on_download(d):
-            pending.append(("picked", d.url))
-            try:
-                d.cancel()
-            except Exception:  # noqa: BLE001
-                pass
+            pending.append(("download", d))
 
         def on_response(r):
             # Watch what the person's browsing loads; flag anything that looks like a price file.
@@ -467,6 +480,22 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     assist.lookup_website(arg)
                 elif action == "price_page":
                     assist.price_page = arg
+                elif action == "download":
+                    d = arg
+                    name = re.sub(r"[^\w.\- ]", "_", d.suggested_filename or "download")
+                    path = DOWNLOADS / f"{assist.h['ccn']}_{name}"
+                    busy(f"Saving your download as {path.name}…")
+                    try:
+                        DOWNLOADS.mkdir(parents=True, exist_ok=True)
+                        d.save_as(path)
+                        assist.local, assist.local_url = path, d.url if d.url.startswith("http") else ""
+                    except Exception as e:  # noqa: BLE001
+                        assist.log.append(f"Could not save the download: {type(e).__name__}")
+                    if d.url.startswith("http"):
+                        assist.file, assist.picking = d.url, False
+                        assist.website = assist.website or domain_of(cur.url)
+                    elif assist.local:
+                        assist.file, assist.picking = assist.local.name, False
                 elif action == "seen":
                     assist.saw(arg)
                 elif action in ("picked", "file"):

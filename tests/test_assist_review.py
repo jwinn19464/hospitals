@@ -271,3 +271,45 @@ def test_never_opens_the_doubted_website_even_in_site_mode():
     assert "google.com" in a.start_url()      # a guess, not a confirmed site: search instead
     a.hs[0].update(auto_verdict="better website found")
     assert a.start_url() == "https://www.nwmrmc.org/"
+
+
+SCRIPT_BUTTON_PAGE = """<html><body><h1>Price Transparency</h1>
+<a href="#" id="btn">VIEW STANDARD CHARGE FILE</a>
+<script>document.getElementById('btn').onclick = e => { e.preventDefault();
+  const a = document.createElement('a'); a.href = '/files/731357965_Muscogee-Creek-Nation_standardcharges.csv';
+  a.download = ''; document.body.appendChild(a); a.click(); };</script></body></html>"""
+
+
+def test_a_script_run_download_button_is_saved_with_its_real_name_and_checked(site, tmp_path, monkeypatch):
+    # Live: creekhealth.org's "View Standard Charge File" is an href="#" button; its script starts the
+    # download. Pick mode must let it run; the download is saved as <CCN>_<file name> and checked.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setitem(PAGES, "/pt", SCRIPT_BUTTON_PAGE)
+    monkeypatch.setattr(ar, "DOWNLOADS", tmp_path / "downloads")
+    hs = [dict(ccn="370244", name="Reagan Memorial Hospital", address="1300 N Main Avenue", city="Big Lake",
+               state="TX", zip="76932", start_url=site + "/pt")]
+    a = ar.Assist(hs, "tester", out=tmp_path / "o.csv")
+    steps = [("Pick the price-file link", lambda p: click_panel(p, "Pick the price-file link")),
+             ("Now click", lambda p: p.click("#btn")),
+             ("Saved:", lambda p: click_panel(p, "Check")),
+             ("Machine says", lambda p: click_panel(p, "Save & next"))]
+
+    def person(page):
+        if steps and steps[0][0] in panel_text(page):
+            steps.pop(0)[1](page)
+
+    ar.run(a, headless=True, profile=tmp_path / "p", script=person, give_up_after=60)
+    saved = tmp_path / "downloads" / "370244_731357965_Muscogee-Creek-Nation_standardcharges.csv"
+    assert saved.exists()
+    r = next(csv.DictReader((tmp_path / "o.csv").open()))
+    assert r["price_file"].endswith("/files/731357965_Muscogee-Creek-Nation_standardcharges.csv")
+    assert r["how_checked"].startswith("read from your download")
+    assert r["machine_said"].startswith("yes: CMS CSV template")
+    assert "#" not in r["price_file"]
+
+
+def test_script_buttons_are_not_taken_for_file_links():
+    links, _ = ar.rh.parse_page(b"<a href='#'>VIEW STANDARD CHARGE FILE</a><a href='javascript:void(0)'>Download</a>"
+                                b"<a href='/f.csv'>Standard charges</a>", "https://www.creekhealth.org/price-transparency/")
+    assert [u for u, _ in ar.rh.file_links(links)] == ["https://www.creekhealth.org/f.csv"]

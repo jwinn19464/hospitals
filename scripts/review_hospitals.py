@@ -205,6 +205,8 @@ def parse_page(body: bytes, base: str) -> tuple[list[tuple[str, str]], str]:
     links = []
     for href, text in p.links:
         href = htmlmod.unescape(href.strip())
+        if not href or href.startswith("#") or href.lower().startswith("javascript:"):
+            continue   # a button run by the site's script (e.g. creekhealth.org's "View Standard Charge File")
         if NOT_FILE.search(href) and not href.lower().endswith(".pdf"):
             continue
         links.append((up.urljoin(base, href), text))
