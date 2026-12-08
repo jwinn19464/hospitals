@@ -239,6 +239,68 @@ BILLING_SECTION = re.compile(r"^(billing|financial|insurance|paying|pay\s+(my|yo
                              r"patients?\s*(&|and)\s*visitors|patient\s+(information|resources))", re.I)
 
 
+# How much a link's words suggest the way to price information. Sites order these differently
+# (Patient Services > Billing > Pricing, Billing > Patient Information > Price Transparency, ...),
+# so the crawler always opens the most promising link it has seen, wherever it was.
+LEAD_WORDS = [
+    (6, re.compile(r"pric(e|es|ing)|estimat|cost[\s_-]*of[\s_-]*care|shoppable|good[\s_-]*faith|no[\s_-]*surprises", re.I)),
+    (4, re.compile(r"billing|financ|insurance|payment|pay[\s_-]*(my|your|a)?[\s_-]*bill|charges", re.I)),
+    (2, re.compile(r"patient|visitor|for[\s_-]*patients|resources|services|information|about|contact", re.I)),
+]
+NOT_A_LEAD = re.compile(r"career|job|news|event|blog|donat|foundation|volunteer|log[\s_-]*in|sign[\s_-]*in|portal|"
+                        r"mychart|find[\s_-]*a[\s_-]*(doctor|provider)|physician[\s_-]*directory|privacy|accessib|"
+                        r"sitemap|gallery|video|facebook|twitter|linkedin|instagram|youtube|\.(jpg|png|gif|mp4)$", re.I)
+HUNT_PAGES = 8      # most pages opened per site while hunting
+HUNT_DEPTH = 3      # most clicks from the first page
+
+
+def lead_score(url: str, text: str) -> int:
+    words = f"{text} {up.unquote(up.urlparse(url).path)}".replace("/", " ").replace("-", " ").replace("_", " ")
+    if NOT_A_LEAD.search(words):
+        return 0
+    return max((w for w, rx in LEAD_WORDS if rx.search(words)), default=0)
+
+
+def hunt_price_pages(pol, links, domain: str, start: str = "") -> tuple[list[str], list[str]]:
+    """Best-first search for a price link: open the most price-like link seen so far (any page,
+    any order), up to HUNT_DEPTH clicks deep and HUNT_PAGES pages. Returns (price pages, the link
+    words followed to get there)."""
+    import heapq
+    seen = {start.split("#")[0]} if start else set()
+    queue, n = [], 0
+
+    def add(lks, depth, trail, warmth=0.0):
+        nonlocal n
+        for u, t in lks:
+            u = u.split("#")[0]
+            if u in seen or not same_site(u, domain) or FILE_LINK.search(u):
+                continue
+            sc = lead_score(u, t)
+            if sc:
+                seen.add(u)
+                n += 1
+                # A link inside a promising page (Patient Information under Billing) beats an equally
+                # weak link elsewhere (About): a trail that is getting warmer is followed first.
+                heapq.heappush(queue, (-(sc + warmth), depth, n, u, trail + [t.strip()[:40] or up.urlparse(u).path], sc))
+
+    add(links, 1, [])
+    opened = 0
+    while queue and opened < HUNT_PAGES:
+        _p, depth, _n, u, trail, sc = heapq.heappop(queue)
+        pol.show(f"No price link yet; trying {' > '.join(trail)} ({u})")
+        f = pol.page(u)
+        opened += 1
+        if not (f and f.status == 200 and f.body):
+            continue
+        sl, _ = parse_page(f.body, f.final_url)
+        pages = price_links(sl, domain)[:MAX_PAGES]
+        if pages:
+            return pages, trail
+        if depth < HUNT_DEPTH:
+            add(sl, depth + 1, trail, warmth=sc * 0.5)
+    return [], []
+
+
 def price_links(links, domain: str, offsite: bool = True) -> list[str]:
     """Links to price-transparency pages, best first (menu and footer included). A link to another
     site counts only when its words are unmistakable, e.g. a hospital's 'Price Information' going to
@@ -680,28 +742,11 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
     pages = price_links(links, domain)[:MAX_PAGES]
     if pages:
         site["found_by"] = "link on the page"
-    if not pages:   # as a person does: Patients & Visitors / Billing / Financial Information pages
-        sections = [u for u, t in links if same_site(u, domain) and BILLING_SECTION.search(t.strip())]
-        for sec in list(dict.fromkeys(sections))[:3]:
-            pol.show(f"No price link here; trying the section {sec}")
-            f = pol.page(sec)
-            if not (f and f.status == 200 and f.body):
-                continue
-            sl, _ = parse_page(f.body, f.final_url)
-            pages = price_links(sl, domain)[:MAX_PAGES]
-            if not pages:   # one level deeper: Patients & Visitors > Financial Information > Price Information
-                deeper = [u for u, t in sl if same_site(u, domain) and BILLING_SECTION.search(t.strip())
-                          and u not in sections and u != sec]
-                for d2 in list(dict.fromkeys(deeper))[:2]:
-                    f2 = pol.page(d2)
-                    if f2 and f2.status == 200 and f2.body:
-                        pages = price_links(parse_page(f2.body, f2.final_url)[0], domain)[:MAX_PAGES]
-                        if pages:
-                            break
-            if pages:
-                site["found_by"] = "billing or patients section"
-                pol.show(f"Found a price link: {pages[0]}")
-                break
+    if not pages:   # as a person does: follow whatever looks most like the way to prices, in any order
+        pages, trail = hunt_price_pages(pol, links, domain, start=home.final_url)
+        if pages:
+            site["found_by"] = "followed " + " > ".join(trail) if trail else "billing or patients section"
+            pol.show(f"Found a price link via {' > '.join(trail)}: {pages[0]}")
     if not pages:   # last resort, as a person does: the site's own search box
         for su in site_search_urls(home.body, home.final_url)[:2]:
             pol.show(f"No price link found; using the site's search: {su}")
@@ -717,11 +762,18 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
     pol.show(f"Price-transparency links on the home page: {len(pages)}" + (f" (first: {pages[0]})" if pages else ""))
     found = file_links([(u, t) for u, t in links if PRICE_LINK.search(t) or FILE_TEXT.search(t)])
     est = [u for u, t in links if ESTIMATOR.search(t)]
+    pages, followed = list(pages), set()
     for p in pages:
+        if p in followed or len(followed) >= MAX_PAGES + 2:
+            continue
+        followed.add(p)
         f = pol.page(p)
         if not (f and f.status == 200 and f.body):
             continue
         pl, ptext = parse_page(f.body, f.final_url)
+        if not file_links(pl):   # e.g. a 'Pricing' page whose file is one click on, under 'Price Transparency'
+            more = [u for u, t in pl if STRONG_PRICE.search(t) and u not in followed and u not in pages]
+            pages.extend(price_links([(u, t) for u, t in pl if u in more], domain)[:2])
         pol.show(f"Price page: {len(file_links(pl))} file link(s)" + ("; it says the file is machine readable"
                  if CLAIM.search(ptext) else ""))
         site["price_page"] = site["price_page"] or f.final_url
