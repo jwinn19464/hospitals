@@ -1,0 +1,157 @@
+"""The assisted review window, driven by a script standing in for a person, against a fake
+hospital site on this machine. Skipped where Playwright or its browser is not installed."""
+
+import csv
+import http.server
+import threading
+
+import pytest
+
+pw = pytest.importorskip("playwright.sync_api")
+
+from scripts import assist_review as ar  # noqa: E402
+
+CSV = ("hospital_name,last_updated_on,version,location_name,hospital_address\n"
+       "Reagan Hospital District,2026-10-01,2.2.0,Reagan Hospital District,\"1300 N Main, Big Lake, TX 76932\"\n"
+       "description,code|1,code|1|type,setting,standard_charge|gross,payer_name,plan_name,standard_charge|negotiated_dollar\n"
+       "Office visit,99213,CPT,outpatient,250,Aetna,PPO,200\n")
+PAGES = {
+    "/": "<html><body><h1>Reagan Hospital District</h1><p>1300 North Main Big Lake, TX 76932</p>"
+         "<nav><a href='/price'>Price Transparency</a></nav></body></html>",
+    "/price": "<html><body><a href='/files/756003050_reagan_standardcharges.csv' id='dl'>Hospital Charges Listing "
+              "(machine readable format)</a> <a href='/files/other_standardcharges.csv' id='pick'>Other file</a></body></html>",
+}
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        if self.path.startswith("/files/"):
+            body = CSV.encode()
+            self.send_response(206 if "Range" in self.headers else 200)
+            self.send_header("Content-Type", "text/csv")
+            self.send_header("Content-Disposition", "attachment; filename=" + self.path.rsplit("/", 1)[-1])
+            if "Range" in self.headers:
+                self.send_header("Content-Range", f"bytes 0-{len(body) - 1}/{len(body)}")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        body = PAGES.get(self.path, "<html>not found</html>").encode()
+        self.send_response(200 if self.path in PAGES else 404)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(body)
+
+
+@pytest.fixture
+def site():
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_port}"
+    srv.shutdown()
+
+
+def _root(page):
+    return "[...document.querySelectorAll('div')].map(d => d.shadowRoot).find(Boolean)"
+
+
+def panel_text(page):
+    try:
+        return page.evaluate(f"() => {{ const r = {_root(page)}; return r ? r.textContent : '' }}")
+    except Exception:  # noqa: BLE001  (page navigating)
+        return ""
+
+
+def click_panel(page, label):
+    page.evaluate(f"""l => {{ const r = {_root(page)};
+        [...r.querySelectorAll('button')].find(b => b.textContent.trim().startsWith(l)).click(); }}""", label)
+
+
+def test_person_marks_site_and_file_machine_checks_and_saves(site, tmp_path, monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    hs = [dict(ccn="451301", name="Reagan Memorial Hospital", address="1300 N Main Avenue", city="Big Lake",
+               state="TX", zip="76932", website_now="gonzaleshealthcare.com", start_url=site + "/"),
+          dict(ccn="999998", name="Reagan Memorial Hospital", address="1300 N Main Avenue", city="Big Lake",
+               state="TX", zip="76932", website_now="", start_url=site + "/price")]
+    out = tmp_path / "assisted.csv"
+    a = ar.Assist(hs, "tester", out=out)
+    a.lookup_timeout = 2
+    # Each step: (what the person waits to see in the panel, what they do). One step per idle moment.
+    steps = {
+        "451301": [("This site is the hospital", lambda p: click_panel(p, "This site is the hospital's")),
+                   ("cms-hpt.txt", lambda p: p.click("text=Price Transparency")),
+                   ("This page is the price page", lambda p: click_panel(p, "This page is the price page")),
+                   ("/price", lambda p: p.click("#dl")),     # normal click: download captured and stopped
+                   ("756003050", lambda p: click_panel(p, "Check")),
+                   ("Machine says", lambda p: click_panel(p, "Save & next"))],
+        "999998": [("Pick the price-file link", lambda p: click_panel(p, "Pick the price-file link")),
+                   ("Now click", lambda p: p.click("#pick")),
+                   ("other_standardcharges", lambda p: click_panel(p, "Check")),
+                   ("Machine says", lambda p: click_panel(p, "Not sure & next"))],
+    }
+
+    def person(page):
+        todo = steps[a.h["ccn"]]
+        if todo and todo[0][0] in panel_text(page):
+            todo.pop(0)[1](page)
+
+    ar.run(a, headless=True, profile=tmp_path / "profile", script=person, give_up_after=60)
+    rows = {r["ccn"]: r for r in csv.DictReader(out.open())}
+    r = rows["451301"]
+    assert r["website"] == "127.0.0.1" and r["website_decision"] == "other"
+    assert r["price_page"].endswith("/price")
+    assert r["price_file"].endswith("756003050_reagan_standardcharges.csv")
+    assert r["machine_said"].startswith("yes: CMS CSV template"), r
+    assert r["file_check"] == "readable" and r["reviewer"] == "tester"
+    r = rows["999998"]
+    assert r["website_decision"] == "unsure" and r["price_file"].endswith("other_standardcharges.csv")
+
+
+def test_hand_off_checks_downloaded_files_including_zips(tmp_path, monkeypatch):
+    import zipfile
+    monkeypatch.setattr(ar, "hospitals_to_review", lambda ccns, **k: [dict(
+        ccn=ccns[0], name="Reagan Memorial Hospital", address="1300 N Main Avenue", city="Big Lake",
+        state="TX", zip="76932", website_now="gonzaleshealthcare.com")])
+    monkeypatch.setattr(ar.rh, "load_eins", lambda: {})
+    d = tmp_path / "downloads"
+    (d / "451301").mkdir(parents=True)
+    (d / "451301" / "756003050_reagan-hospital-district_standardcharges.csv.csv").write_text(CSV)
+    with zipfile.ZipFile(d / "250042_nwmrmc.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("646001574_NORTHWEST_standardcharges.csv", CSV.replace("Reagan Hospital District", "Other Hospital")
+                   .replace("1300 N Main, Big Lake, TX 76932", "1 Elm St, Nowhere, MS 38000"))
+    (d / "notes.txt").write_text("ignored: no CCN in the name")
+    pairs = ar.files_to_hand_off(d)
+    assert sorted(c for c, _ in pairs) == ["250042", "451301"]
+    rows = {r["ccn"]: r for r in ar.hand_off(pairs, "tester", out=tmp_path / "out.csv")}
+    assert rows["451301"]["machine_said"].startswith("yes: CMS CSV template")
+    assert rows["451301"]["file_check"] == "readable" and rows["451301"]["how_checked"] == "file you provided"
+    assert rows["250042"]["machine_said"].startswith("readable, but names another hospital: Other Hospital")
+    assert rows["250042"]["file_check"] == "other_hospital"
+
+
+def test_flags_price_files_the_browser_loads_but_not_site_assets():
+    assert ar.looks_like_price_file("https://x.org/f.aspx?id=3", {"content-disposition": "attachment; filename=a_standardcharges.csv"})
+    assert ar.looks_like_price_file("https://s3.amazonaws.com/b/123_X_standardcharges.zip", {"content-type": "application/zip"})
+    assert ar.looks_like_price_file("https://x.org/123_hosp_standardcharges.json", {"content-type": "application/json"})
+    assert not ar.looks_like_price_file("https://x.org/api/menu.json", {"content-type": "application/json"})
+    assert not ar.looks_like_price_file("https://x.org/app.js", {"content-type": "application/javascript"})
+
+
+def test_watch_window_runs_the_crawler_and_treats_bot_checks_as_refusals(site, tmp_path, monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    from scripts import watch_browser as wb
+    PAGES["/challenge"] = "<html><body>Please verify you are human</body></html>"
+    with wb.WatchPolite(delay=0, headless=True, pause=0) as pol:
+        pol.hospital(dict(name="Reagan Memorial Hospital", ccn="451301", city="Big Lake", state="TX"), 1, 1)
+        f = pol.page(site + "/", robots=False)
+        assert f.status == 200 and b"Price Transparency" in f.body
+        links, _ = ar.rh.parse_page(f.body, f.final_url)
+        assert any("Price Transparency" in t for _, t in links)
+        assert pol.page(site + "/challenge", robots=False).status == 403
+        assert "refused the crawler" in pol.state["step"]
+        assert pol.win.evaluate("() => [...document.querySelectorAll('div')].some(d => d.shadowRoot)")

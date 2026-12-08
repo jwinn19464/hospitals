@@ -1,0 +1,535 @@
+"""Review unsure hospitals yourself in a browser window, with the machine checking what you find.
+
+A browser window opens on each hospital's website (or a web search when no website is known).
+You click around as you normally would. A small panel in the corner of every page lets you mark:
+
+  - This site is the hospital's      -> the machine reads its cms-hpt.txt and says which hospitals it lists
+  - This page is the price page
+  - Pick the price-file link         -> your next click on a link is captured instead of followed
+    (clicking a link that starts a download also captures it, and the download is stopped)
+  - This page is the price file      -> for a file that opens in the tab, e.g. JSON
+
+Then "Check": the machine reads the start of the file you picked (never the whole file) and
+reports whether it is CMS's CSV or JSON template, which hospital and address it names, its age
+and its file name. You confirm or change the result and save. Each saved hospital is a row in
+data/review/assisted-decisions.csv, in the format scripts/apply_review.py reads.
+
+The machine first fetches with the Hub's own user agent. If a site refuses that, it reads only the
+file or cms-hpt.txt you picked, using this browser window's session, and says so in the notes. It
+never moves through a site on its own: every page it looks at is one you chose.
+
+When you've done the hospitals you want to do by hand, hand the rest to the crawler:
+  python scripts/review_hospitals.py --reason "uncertain match" --skip-reviewed
+
+Usage:
+  pip install playwright && python -m playwright install chromium     (once)
+  python scripts/assist_review.py                     # hospitals in data/review/queue.csv needing a person or blocked
+  python scripts/assist_review.py --ccn 250042 370244
+  python scripts/assist_review.py --chrome            # use your installed Chrome instead of Chromium
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import json
+import re
+import time
+import sys
+import urllib.parse as up
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import review_hospitals as rh  # noqa: E402
+from hpthub import discover, http  # noqa: E402
+
+OUT = rh.REVIEW_DIR / "assisted-decisions.csv"
+PROFILE = rh.REVIEW_DIR / "browser-profile"
+COLS = ["ccn", "name", "website_decision", "website", "file_check", "notes", "reviewer", "reviewed_on",
+        "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked"]
+FILE_CHECKS = {"readable": "Opens, CSV or JSON, has this hospital's prices",
+               "other_hospital": "Belongs to another hospital or only the system",
+               "not_readable": "Not machine readable (PDF, web page, broken)",
+               "blocked": "Would not open",
+               "none": "No file found"}
+
+
+def domain_of(url: str) -> str:
+    h = (up.urlparse(url).hostname or "").lower()
+    return h.removeprefix("www.")
+
+
+def suggested_file_check(verdict: str) -> str:
+    """The machine's file result, as one of the review page's answers."""
+    if verdict.startswith("yes"):
+        return "readable"
+    if verdict.startswith("readable, but"):
+        return "other_hospital"
+    if verdict.startswith("no"):
+        return "not_readable"
+    if verdict.startswith("couldn't"):
+        return "blocked"
+    return "none"
+
+
+class Assist:
+    """What has been marked for the current hospital, and the checks on it. No browser in here,
+    so it can be tested on its own."""
+
+    def __init__(self, hospitals: list[dict], reviewer: str = "", eins=None, sess=None, out: Path = OUT):
+        self.hs, self.i, self.reviewer, self.out = hospitals, 0, reviewer, out
+        self.eins = eins or {}
+        self.pol = rh.Polite(sess, pause=0.5)
+        self.browser_sess = None         # set by the window: a session carrying the browser's cookies
+        self.reset()
+
+    # -- state shown in the panel
+    def reset(self):
+        self.website = self.price_page = self.file = ""
+        self.hpt = ""                   # what cms-hpt.txt lists
+        self.result: dict = {}
+        self.how = ""
+        self.picking = False
+        self.busy = ""
+        self.seen: list[str] = []      # price-file-like downloads seen while the person browsed
+
+    @property
+    def h(self) -> dict:
+        return self.hs[self.i]
+
+    def state(self) -> dict:
+        h = self.h if self.i < len(self.hs) else {}
+        return {"n": self.i + 1, "total": len(self.hs), "done": self.i >= len(self.hs),
+                "name": h.get("name", ""), "ccn": h.get("ccn", ""),
+                "address": ", ".join(x for x in (h.get("address"), h.get("city"), h.get("state"), h.get("zip")) if x),
+                "now": h.get("website_now") or h.get("hpt_txt_domain", ""), "hint": h.get("auto_verdict", ""),
+                "website": self.website, "hpt": self.hpt, "price_page": self.price_page, "file": self.file,
+                "picking": self.picking, "busy": self.busy, "result": self.result, "seen": self.seen[-6:],
+                "checks": FILE_CHECKS}
+
+    def start_url(self) -> str:
+        h = self.h
+        if h.get("start_url"):
+            return h["start_url"]
+        for d in (h.get("best_website"), h.get("website_now"), h.get("hpt_txt_domain")):
+            if d:
+                return f"https://www.{d}/" if not d.startswith("www.") else f"https://{d}/"
+        q = f"{h.get('name', '')} {h.get('city', '')} {h.get('state', '')} hospital price transparency"
+        return "https://duckduckgo.com/?q=" + up.quote_plus(q)
+
+    # -- the machine's checks
+    def _sessions(self):
+        yield self.pol, ""
+        if self.browser_sess is not None:
+            yield rh.Polite(self.browser_sess, pause=0), "read through your browser session (site refused the crawler)"
+
+    def lookup_website(self, url: str):
+        self.website = domain_of(url)
+        self.hpt = "checking cms-hpt.txt..."
+        for pol, how in self._sessions():
+            got = discover.fetch_domain(pol.sess, self.website)
+            if got["entries"] or got["domain"]["source"] == "live":
+                best = max(got["entries"], key=lambda e: rh.entry_score(self.h, e.get("location_name", "")), default=None)
+                if best:
+                    sc = rh.entry_score(self.h, best.get("location_name", ""))
+                    more = f" (+{len(got['entries']) - 1} more)" if len(got["entries"]) > 1 else ""
+                    self.hpt = f"lists {best.get('location_name', '')}{more}" + \
+                        (" (matches this hospital)" if sc >= 0.8 else " (does not clearly match)")
+                    if not self.file and best.get("mrf_url") and sc >= 0.6:
+                        self.file = best["mrf_url"]
+                else:
+                    self.hpt = "cms-hpt.txt found but lists nothing readable"
+                if how:
+                    self.hpt += f" [{how}]"
+                return
+            issue = got["domain"]["access_issue"]
+        self.hpt = f"no cms-hpt.txt ({issue})" if issue else "no cms-hpt.txt"
+
+    def check(self):
+        if not self.file:
+            self.result = {"verdict": rh.file_verdict({}), "suggest": "none", "notes": []}
+            return
+        f, how = {}, ""
+        for pol, how in self._sessions():
+            f = rh.check_file(pol, self.file, self.h, self.eins.get(self.h["ccn"], set()))
+            if not f.get("blocked"):
+                break
+        self.how = how
+        v = rh.file_verdict(f)
+        self.result = {"verdict": v, "suggest": suggested_file_check(v), "notes": f.get("notes", []),
+                       "names": f.get("hospital_name", ""), "updated": f.get("last_updated_on", ""),
+                       "template": f.get("template", "")}
+
+    def saw(self, url: str):
+        """The browser loaded something that looks like a price file."""
+        if url in self.seen or url == self.file:
+            return
+        self.seen.append(url)
+        if not self.file:
+            self.file = url
+
+    def check_local(self, path: Path, url: str = "") -> dict:
+        """Check a file the person already has, from its start (inside a zip too)."""
+        f = rh.check_file(LocalFile(path), path.resolve().as_uri(), self.h, self.eins.get(self.h["ccn"], set()))
+        self.file, self.how = url or path.name, "file you provided"
+        v = rh.file_verdict(f)
+        self.result = {"verdict": v, "suggest": suggested_file_check(v), "notes": f.get("notes", []),
+                       "names": f.get("hospital_name", ""), "updated": f.get("last_updated_on", ""),
+                       "template": f.get("template", "")}
+        return self.result
+
+    # -- saving
+    def decision(self, file_check: str, note: str = "", unsure: bool = False) -> dict:
+        h = self.h
+        if unsure or not self.website:
+            wd = "unsure"
+        elif self.website == (h.get("website_now") or h.get("hpt_txt_domain")):
+            wd = "current"
+        elif self.website == h.get("best_website"):
+            wd = "suggested"
+        else:
+            wd = "other"
+        return {"ccn": h["ccn"], "name": h.get("name", ""), "website_decision": wd,
+                "website": self.website if wd != "unsure" else "", "file_check": file_check, "notes": note,
+                "reviewer": self.reviewer, "reviewed_on": dt.date.today().isoformat(),
+                "price_page": self.price_page, "price_file": self.file, "cms_hpt_lists": self.hpt,
+                "machine_said": self.result.get("verdict", ""), "how_checked": self.how}
+
+    def save(self, row: dict):
+        self.out.parent.mkdir(parents=True, exist_ok=True)
+        old = {}
+        if self.out.exists():
+            with self.out.open(newline="", encoding="utf-8") as f:
+                old = {r["ccn"]: r for r in csv.DictReader(f)}
+        old[row["ccn"]] = row
+        with self.out.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=COLS)
+            w.writeheader()
+            w.writerows(old.values())
+
+    def next(self):
+        self.i += 1
+        self.reset()
+
+
+class LocalFile(rh.Polite):
+    """Reads a file on this computer the way the crawler reads a remote one: first bytes, or byte ranges."""
+
+    def __init__(self, path: Path):
+        super().__init__(pause=0)
+        self.path = Path(path)
+
+    def range(self, url, rng, cap):
+        data_len = self.path.stat().st_size
+        m = re.match(r"bytes=(\d*)-(\d*)", rng)
+        a, b = m.groups() if m else ("0", "")
+        start, end = (max(data_len - int(b), 0), data_len - 1) if not a else (int(a), min(int(b) if b else data_len - 1, data_len - 1))
+        with self.path.open("rb") as f:
+            f.seek(start)
+            body = f.read(min(end - start + 1, cap))
+        name = self.path.name
+        return 206, {"Content-Range": f"bytes {start}-{end}/{data_len}",
+                     "Content-Disposition": f'attachment; filename="{name}"'}, body
+
+
+# ---------------------------------------------------------------- the browser window
+
+PANEL_JS = r"""
+(() => {
+  if (window.top !== window || window.__hpt) return; window.__hpt = 1;
+  const css = `:host{all:initial}*{box-sizing:border-box;font:13px/1.4 system-ui,sans-serif}
+  .p{position:fixed;right:12px;bottom:12px;z-index:2147483647;width:330px;max-height:80vh;overflow:auto;background:#fff;color:#14202a;
+     border:2px solid #2a6fdb;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:10px 12px}
+  .p.min{width:auto;max-height:none}.p.min .b{display:none}
+  h3{margin:0;font-size:14px;font-weight:700}.s{color:#5c6a73;font-size:12px}
+  .row{margin:6px 0;padding:6px 8px;background:#f2f5f8;border-radius:8px;word-break:break-all}
+  .row b{display:block;font-size:11px;color:#5c6a73;text-transform:uppercase;letter-spacing:.04em}
+  button{cursor:pointer;border:1px solid #c9d3da;background:#fff;color:#14202a;border-radius:8px;padding:5px 8px;margin:2px 2px 0 0;font-weight:600}
+  button.p1{background:#2a6fdb;border-color:#2a6fdb;color:#fff}button.on{background:#b7791f;border-color:#b7791f;color:#fff}
+  button[disabled]{opacity:.5;cursor:default}select,input{width:100%;margin-top:4px;padding:5px;border:1px solid #c9d3da;border-radius:6px}
+  .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+  .y{color:#1f8a5b;font-weight:700}.n{color:#c0392b;font-weight:700}.m{color:#b7791f;font-weight:700}`;
+  let S = {}, host, root, min = false;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const act = async (a, x) => { S = await window.hptAct(a, x ?? location.href); draw(); };
+  function draw() {
+    if (!root) return;
+    if (S.done) { root.innerHTML = `<style>${css}</style><div class="p"><h3>All done</h3><div class="s">You can close this window.</div></div>`; return; }
+    const r = S.result || {}, v = r.verdict || '';
+    const cls = /^yes/.test(v) ? 'y' : /^no/.test(v) ? 'n' : 'm';
+    root.innerHTML = `<style>${css}</style><div class="p ${min ? 'min' : ''}">
+     <div class="top"><div><h3>${esc(S.name)}</h3><div class="s">${S.n} of ${S.total} · CCN ${esc(S.ccn)}</div></div><button data-a="min">${min ? '▲' : '▼'}</button></div>
+     <div class="b">
+      <div class="s">${esc(S.address)}</div>
+      <div class="s">Hub uses: ${esc(S.now) || 'none'} · crawler said: ${esc(S.hint) || '-'}</div>
+      ${S.busy ? `<div class="row m">${esc(S.busy)}</div>` : ''}
+      <div class="row"><b>Website</b>${esc(S.website) || '—'}${S.hpt ? `<div class="s">cms-hpt.txt: ${esc(S.hpt)}</div>` : ''}</div>
+      <button data-a="website">This site is the hospital's</button>
+      <div class="row"><b>Price page</b>${esc(S.price_page) || '—'}</div>
+      <button data-a="price_page">This page is the price page</button>
+      <div class="row"><b>Price file</b>${esc(S.file) || '—'}</div>
+      <button data-a="pick" class="${S.picking ? 'on' : ''}">${S.picking ? 'Now click the file link…' : 'Pick the price-file link'}</button>
+      <button data-a="file">This page is the file</button>
+      ${(S.seen || []).length ? `<div class="row"><b>Files seen while you browsed</b>${S.seen.map(u =>
+        `<div style="margin-top:3px">${u === S.file ? '✓ ' : ''}<span class="s">${esc(u.split('/').pop().slice(0, 70))}</span>
+         ${u === S.file ? '' : `<button data-a="use" data-u="${esc(u)}">Use</button>`}</div>`).join('')}</div>` : ''}
+      <div style="margin-top:8px"><button class="p1" data-a="check" ${S.busy ? 'disabled' : ''}>Check</button>
+        <button data-a="skip">Skip</button></div>
+      ${v ? `<div class="row"><b>Machine says</b><span class="${cls}">${esc(v)}</span>
+        ${r.names ? `<div class="s">File names: ${esc(r.names)}</div>` : ''}${r.updated ? `<div class="s">Updated: ${esc(r.updated)}</div>` : ''}
+        ${(r.notes || []).slice(0, 3).map(n => `<div class="s">· ${esc(n)}</div>`).join('')}</div>
+        <label class="s">Your call on the file
+        <select id="fc">${Object.entries(S.checks).map(([k, t]) => `<option value="${k}" ${k === r.suggest ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <input id="note" placeholder="Note (optional): where the link was, what you saw">
+        <div style="margin-top:6px"><button class="p1" data-a="save">Save &amp; next</button><button data-a="unsure">Not sure &amp; next</button></div>` : ''}
+     </div></div>`;
+    root.querySelectorAll('button[data-a]').forEach(b => b.onclick = e => {
+      e.preventDefault(); e.stopPropagation(); const a = b.dataset.a;
+      if (a === 'min') { min = !min; return draw(); }
+      if (a === 'use') return act('file', b.dataset.u);
+      if (a === 'save' || a === 'unsure') return act(a, JSON.stringify({file_check: root.getElementById('fc').value, note: root.getElementById('note').value}));
+      act(a);
+    });
+  }
+  window.__hptRender = s => { S = s; draw(); };
+  // In pick mode, the next click on a link is captured, not followed.
+  document.addEventListener('click', e => {
+    if (!S.picking || (host && e.composedPath().includes(host))) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation(); act('picked', a.href);
+  }, true);
+  const mount = async () => {
+    host = document.createElement('div'); root = host.attachShadow({mode: 'open'});
+    document.documentElement.appendChild(host);
+    try { S = await window.hptAct('state', location.href); } catch (e) {}
+    draw();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+"""
+
+
+def browser_session(context, page):
+    """A requests session carrying this window's cookies and user agent, for reading a file the
+    reviewer picked on a site that refuses the crawler."""
+    s = http.session(retries=1)
+    try:
+        s.headers["User-Agent"] = page.evaluate("navigator.userAgent")
+    except Exception:  # noqa: BLE001
+        pass
+    for c in context.cookies():
+        s.cookies.set(c["name"], c["value"], domain=c.get("domain", ""), path=c.get("path", "/"))
+    return s
+
+
+def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: Path = PROFILE, script=None,
+        give_up_after: float = 0):
+    """Open the window and go through the hospitals. `script` (tests only) stands in for the person:
+    it is called with the page whenever the window is idle."""
+    from playwright.sync_api import sync_playwright
+
+    pending: list[tuple[str, str]] = []
+
+    def on_act(source, action, arg):
+        if action != "state":
+            pending.append((action, arg))
+        if action == "pick":
+            assist.picking = not assist.picking
+        return assist.state()
+
+    with sync_playwright() as p:
+        profile.mkdir(parents=True, exist_ok=True)
+        ctx = p.chromium.launch_persistent_context(str(profile), headless=headless, accept_downloads=True,
+                                                   channel="chrome" if chrome else None, no_viewport=not headless)
+        ctx.expose_binding("hptAct", on_act)
+        ctx.add_init_script(PANEL_JS)
+
+        def on_download(d):
+            pending.append(("picked", d.url))
+            try:
+                d.cancel()
+            except Exception:  # noqa: BLE001
+                pass
+
+        def on_response(r):
+            # Watch what the person's browsing loads; flag anything that looks like a price file.
+            try:
+                if looks_like_price_file(r.url, r.headers):
+                    pending.append(("seen", r.url))
+            except Exception:  # noqa: BLE001
+                pass
+
+        ctx.on("response", on_response)
+        ctx.on("page", lambda pg: pg.on("download", on_download))
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        page.on("download", on_download)
+
+        def push():
+            for pg in ctx.pages:
+                try:
+                    pg.evaluate("s => window.__hptRender && window.__hptRender(s)", assist.state())
+                except Exception:  # noqa: BLE001  (page navigating or closed)
+                    pass
+
+        def busy(msg):
+            assist.busy = msg
+            push()
+
+        while assist.i < len(assist.hs):
+            try:
+                page.goto(assist.start_url(), wait_until="domcontentloaded", timeout=45000)
+            except Exception:  # noqa: BLE001  (the reviewer can still type an address)
+                pass
+            moved = False
+            t0 = time.monotonic()
+            while not moved:
+                if give_up_after and time.monotonic() - t0 > give_up_after:
+                    raise TimeoutError(f"stuck on {assist.h['ccn']}: {assist.state()}")
+                if not ctx.pages:
+                    return
+                if not pending and script:
+                    script(page)
+                    page.wait_for_timeout(100)
+                    continue
+                if not pending:
+                    page.wait_for_timeout(200) if not page.is_closed() else ctx.pages[0].wait_for_timeout(200)
+                    continue
+                action, arg = pending.pop(0)
+                cur = next((pg for pg in reversed(ctx.pages) if not pg.is_closed()), page)
+                if action == "website":
+                    busy("Reading cms-hpt.txt…")
+                    assist.browser_sess = browser_session(ctx, cur)
+                    assist.lookup_website(arg)
+                elif action == "price_page":
+                    assist.price_page = arg
+                elif action == "seen":
+                    assist.saw(arg)
+                elif action in ("picked", "file"):
+                    assist.file, assist.picking = arg, False
+                    assist.website = assist.website or domain_of(cur.url if action == "picked" else arg)
+                elif action == "check":
+                    busy("Reading the start of the file…")
+                    assist.browser_sess = browser_session(ctx, cur)
+                    assist.check()
+                elif action in ("save", "unsure"):
+                    d = json.loads(arg) if arg and arg.startswith("{") else {}
+                    assist.save(assist.decision(d.get("file_check", "none"), d.get("note", ""), unsure=action == "unsure"))
+                    assist.next()
+                    moved = True
+                elif action == "skip":
+                    assist.next()
+                    moved = True
+                assist.busy = ""
+                push()
+        push()
+        if not headless and not script:
+            try:
+                ctx.pages[0].wait_for_timeout(1500)
+            except Exception:  # noqa: BLE001
+                pass
+        ctx.close()
+
+
+PRICE_EXT = re.compile(r"\.(csv|json|zip|xlsx?|txt|gz)(\?|$)", re.I)
+
+
+def looks_like_price_file(url: str, headers: dict) -> bool:
+    """A response the browser loaded that is probably a hospital price file (not the site's own
+    scripts or data): a download of a data file, or a CSV/ZIP, or anything named like standard charges."""
+    if not url.startswith("http"):
+        return False
+    low = up.unquote(url).lower()
+    ctype = headers.get("content-type", "").lower()
+    disp = headers.get("content-disposition", "").lower()
+    named = bool(re.search(r"standard[_-]?charges|chargemaster|charge[_-]?master|machine[_-]?readable", low + disp))
+    if "attachment" in disp and (PRICE_EXT.search(disp.split("filename")[-1]) or named):
+        return True
+    if any(t in ctype for t in ("text/csv", "application/zip", "application/x-zip", "spreadsheetml", "ms-excel")):
+        return True
+    return named and ("json" in ctype or bool(PRICE_EXT.search(low)))
+
+
+def hospitals_to_review(ccns=None, verdicts=("needs a person", "blocked: check in a browser")) -> list[dict]:
+    rows = []
+    if rh.OUT.exists():
+        with rh.OUT.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+    if ccns:
+        have = {r["ccn"]: r for r in rows}
+        extra = [dict(h, website_now=h.get("hpt_txt_domain", "")) for h in rh.unsure_hospitals(set(ccns))
+                 if h["ccn"] not in have]
+        return [have[c] for c in ccns if c in have] + extra
+    done = rh.reviewed_by_hand()
+    return [r for r in rows if r["auto_verdict"] in verdicts and r["ccn"] not in done]
+
+
+def files_to_hand_off(folder: Path) -> list[tuple[str, Path]]:
+    """(CCN, file) for files named <CCN>_anything, or kept in a folder named <CCN>."""
+    out = []
+    for p in sorted(Path(folder).rglob("*")):
+        if not p.is_file():
+            continue
+        m = re.match(r"^([0-9A-Z]{6})(?=[_\-. ])", p.name) or re.fullmatch(r"[0-9A-Z]{6}", p.parent.name)
+        if m:
+            out.append((m.group(1) if m.re.pattern.startswith("^") else m.group(0), p))
+    return out
+
+
+def hand_off(pairs, reviewer: str = "", website: str = "", url: str = "", out: Path = OUT) -> list[dict]:
+    """Check files the person downloaded and record a decision for each hospital."""
+    rows = []
+    eins = rh.load_eins()
+    for ccn, path in pairs:
+        hs = hospitals_to_review([ccn])
+        if not hs:
+            print(f"  {path.name}: CCN {ccn} not found in the catalog; skipped", file=sys.stderr)
+            continue
+        a = Assist(hs, reviewer, eins, out=out)
+        a.website = website.lower().removeprefix("https://").removeprefix("http://").removeprefix("www.").split("/")[0]
+        r = a.check_local(path, url)
+        row = a.decision(r["suggest"], f"file provided by the reviewer: {path.name}", unsure=not a.website)
+        a.save(row)
+        rows.append(row)
+        print(f"  {ccn} {hs[0].get('name', '')[:40]:40} {r['verdict']}")
+    return rows
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--ccn", nargs="*", help="these CCNs (from the queue, or the catalog if not in it)")
+    ap.add_argument("--all", action="store_true", help="every hospital in the queue not yet decided, not only unsure ones")
+    ap.add_argument("--reviewer", default="", help="your GitHub name, saved with each decision")
+    ap.add_argument("--chrome", action="store_true", help="use your installed Google Chrome")
+    ap.add_argument("--hand-off", metavar="FOLDER",
+                    help="check price files you already downloaded: name each <CCN>_... or put it in a folder named <CCN>")
+    ap.add_argument("--file", help="check one file you downloaded (with --ccn and, if you know them, --url and --website)")
+    ap.add_argument("--url", default="", help="with --file: where you got it")
+    ap.add_argument("--website", default="", help="with --file: the hospital's website you confirmed")
+    a = ap.parse_args(argv)
+    if a.hand_off or a.file:
+        pairs = files_to_hand_off(Path(a.hand_off)) if a.hand_off else [(a.ccn[0], Path(a.file))] if a.ccn else []
+        if not pairs:
+            print("No files found. Name each file <CCN>_..., put it in a folder named <CCN>, or use --file with --ccn.")
+            return
+        rows = hand_off(pairs, a.reviewer, a.website, a.url)
+        print(f"{len(rows)} decision(s) saved in {OUT}. Apply: python scripts/apply_review.py {OUT.relative_to(rh.ROOT)}")
+        return
+    hs = hospitals_to_review(a.ccn, verdicts=("better website found", "needs a person", "blocked: check in a browser",
+                                                "current website confirmed") if a.all else
+                             ("needs a person", "blocked: check in a browser"))
+    if not hs:
+        print("Nothing to review. Run scripts/review_hospitals.py first, or pass --ccn.")
+        return
+    print(f"{len(hs)} hospitals. A browser window will open; use the panel in its corner. Decisions -> {OUT}")
+    assist = Assist(hs, a.reviewer, rh.load_eins())
+    run(assist, chrome=a.chrome)
+    print(f"Saved {sum(1 for _ in open(OUT, encoding='utf-8')) - 1 if OUT.exists() else 0} decisions in {OUT}.\n"
+          f"Apply them:      python scripts/apply_review.py {OUT.relative_to(rh.ROOT)}\n"
+          f"Hand off the rest: python scripts/review_hospitals.py --reason \"uncertain match\" --skip-reviewed")
+
+
+if __name__ == "__main__":
+    main()

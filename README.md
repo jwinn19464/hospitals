@@ -152,6 +152,25 @@ sets the confirmed websites in `data/registry/domains.csv` (source `manual`) and
 in `data/review/manual_checks.csv`. The next crawl verifies the new websites. Sites that block cloud
 servers are best checked by running the script from your own computer.
 
+#### Three ways to review
+
+- **The crawler on its own:** `python scripts/review_hospitals.py ...` as above.
+- **Watch the crawler:** add `--watch`. Each page it opens shows in a browser window, with a bar that
+  says what it is doing and found; pause, step, slow down or speed up. Same rules as the background
+  crawler: the Hub's user agent, robots.txt, and a bot check counts as a refusal.
+- **You drive, the machine checks:** `python scripts/assist_review.py`. A browser window opens on each
+  hospital needing a person; click through the site yourself. A panel marks the website, price page
+  and file (or picks up a price file the moment your browsing downloads one), then reads the start of
+  the file and reports. You confirm and save. For a site that refuses the crawler, only the file you
+  picked is read, through your window's session, and the notes say so.
+- **Hand over files you downloaded:** `python scripts/assist_review.py --hand-off FOLDER` (files named
+  `<CCN>_...` or in a folder named `<CCN>`), or `--file PATH --ccn 250042`.
+
+Decisions from all of these go to `data/review/assisted-decisions.csv` or the review page's export, and
+`scripts/apply_review.py` applies either. `review_hospitals.py --skip-reviewed` then leaves out the
+hospitals already decided by hand. Assisted and watch modes need `pip install playwright` and
+`python -m playwright install chromium` (or `--chrome` to use your installed Chrome).
+
 ### Domain registry validation
 
 Run the following command to check the domain registry

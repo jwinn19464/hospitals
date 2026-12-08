@@ -119,6 +119,9 @@ class Polite:
         if t > 0:
             time.sleep(t)
 
+    def show(self, msg: str, url: str | None = None) -> None:
+        """Narrate a step. Does nothing here; the watch window (scripts/watch_browser.py) shows it."""
+
     def allowed(self, url: str) -> bool:
         p = up.urlparse(url)
         host = p.netloc.lower()
@@ -383,6 +386,7 @@ def age_days(s: str) -> int | None:
 def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
     """Automatic checks of one price file, from its first bytes."""
     notes = []
+    pol.show(f"Reading the first 64 KB of {url}")
     st, hdr, body = pol.first_bytes(url)
     ctype = hdr.get("Content-Type", "")
     if st is None:
@@ -453,6 +457,21 @@ def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
             "body": body}
 
 
+def file_verdict(f: dict) -> str:
+    """One line on a checked price file: starts with yes / no / readable, but / couldn't check / not checked."""
+    if not f:
+        return "not checked: no price file found"
+    if f.get("blocked") or f.get("status") in ("", None):
+        return "couldn't check: " + (f["notes"][0] if f.get("notes") else "no answer")
+    if f.get("unchecked"):
+        return "couldn't check: " + next((n for n in f["notes"] if n.startswith(("zip", "gzip"))), "could not read inside")
+    if f.get("ok") and f.get("names_hospital") == "no":
+        return "readable, but names another hospital: " + f.get("hospital_name", "")[:100]
+    if f.get("ok"):
+        return "yes: " + f["template"]
+    return "no: " + "; ".join(x for x in (f.get("template") or f.get("kind"), (f.get("notes") or [""])[0]) if x)
+
+
 # ---------------------------------------------------------------- one hospital
 
 def entry_score(h: dict, loc: str) -> float:
@@ -464,6 +483,7 @@ def read_site(pol: Polite, h: dict, domain: str) -> dict:
     """What a candidate website says about this hospital."""
     site = {"domain": domain, "lists": "", "score": 0.0, "mrf": "", "issue": "", "shows": "",
             "price_page": "", "claims": False, "estimator": "", "files": []}
+    pol.show(f"Reading cms-hpt.txt on {domain}", f"https://www.{domain}/cms-hpt.txt")
     got = discover.fetch_domain(pol.sess, domain)  # cms-hpt.txt: required to be open, so no robots.txt check
     site["issue"] = got["domain"]["access_issue"] if got["domain"]["source"] != "live" else ""
     best = max(got["entries"], key=lambda e: entry_score(h, e.get("location_name", "")), default=None)
@@ -472,6 +492,8 @@ def read_site(pol: Polite, h: dict, domain: str) -> dict:
                     mrf=best.get("mrf_url", ""))
         if len(got["entries"]) > 1:
             site["lists"] += f" (+{len(got['entries']) - 1} other entries)"
+    pol.show(f"cms-hpt.txt on {domain}: " + (f"lists {site['lists']} (match {site['score']:.2f})" if site["lists"]
+             else (site["issue"] or "nothing usable")))
     home = None
     for host in ("www." + domain, domain):
         f = pol.page(f"https://{host}/")
@@ -484,7 +506,9 @@ def read_site(pol: Polite, h: dict, domain: str) -> dict:
         return site
     links, text = parse_page(home.body, home.final_url)
     site["shows"] = address_shown(text, h) or ("home page shows the hospital's name" if name_shown(text, h["name"]) else "")
+    pol.show(f"Home page: {site['shows'] or 'no address or name of this hospital found'}")
     pages = price_links(links, domain)[:MAX_PAGES]
+    pol.show(f"Price-transparency links on the home page: {len(pages)}" + (f" (first: {pages[0]})" if pages else ""))
     found = file_links([(u, t) for u, t in links if PRICE_LINK.search(t) or FILE_TEXT.search(t)])
     est = [u for u, t in links if ESTIMATOR.search(t)]
     for p in pages:
@@ -492,6 +516,8 @@ def read_site(pol: Polite, h: dict, domain: str) -> dict:
         if not (f and f.status == 200 and f.body):
             continue
         pl, ptext = parse_page(f.body, f.final_url)
+        pol.show(f"Price page: {len(file_links(pl))} file link(s)" + ("; it says the file is machine readable"
+                 if CLAIM.search(ptext) else ""))
         site["price_page"] = site["price_page"] or f.final_url
         site["claims"] = site["claims"] or bool(CLAIM.search(ptext))
         found += file_links(pl)
@@ -551,18 +577,8 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str]) -> dict:
         verdict = "blocked: check in a browser"
     else:
         verdict = "needs a person"
-    if not f:
-        mr = "not checked: no price file found"
-    elif f.get("blocked") or f.get("status") in ("", None):
-        mr = "couldn't check: " + (f["notes"][0] if f.get("notes") else "no answer")
-    elif f.get("unchecked"):
-        mr = "couldn't check: " + next((n for n in f["notes"] if n.startswith(("zip", "gzip"))), "could not read inside")
-    elif f.get("ok") and f.get("names_hospital") == "no":
-        mr = "readable, but names another hospital: " + f.get("hospital_name", "")[:100]
-    elif f.get("ok"):
-        mr = "yes: " + f["template"]
-    else:
-        mr = "no: " + "; ".join(x for x in (f.get("template") or f.get("kind"), (f.get("notes") or [""])[0]) if x)
+    mr = file_verdict(f)
+    pol.show(f"File: {mr}")
     todo = []
     if verdict != "current website confirmed":
         todo.append("Confirm the website belongs to this hospital (name and address on the site)")
@@ -628,6 +644,16 @@ def unsure_hospitals(ccns=None, reason: str = "") -> list[dict]:
     return out
 
 
+def reviewed_by_hand() -> set[str]:
+    """CCNs with a decision from the review page or the assisted browser."""
+    out = set()
+    for p in (REVIEW_DIR / "manual_checks.csv", REVIEW_DIR / "assisted-decisions.csv"):
+        if p.exists():
+            with p.open(newline="", encoding="utf-8") as f:
+                out |= {r["ccn"].zfill(6) for r in csv.DictReader(f) if r.get("ccn")}
+    return out
+
+
 def load_leads() -> dict[str, list[str]]:
     leads: dict[str, list[str]] = {}
     with (REG_DIR / "domain_leads.csv").open(newline="", encoding="utf-8") as f:
@@ -682,6 +708,12 @@ def main(argv=None):
     ap.add_argument("--reason", default="", help='only hospitals whose reason contains this, e.g. "uncertain match"')
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--watch", action="store_true",
+                    help="show the crawler's steps in a browser window you can pause (one hospital at a time)")
+    ap.add_argument("--watch-delay", type=float, default=1.5, help="seconds to hold each step in watch mode")
+    ap.add_argument("--chrome", action="store_true", help="watch mode: use your installed Google Chrome")
+    ap.add_argument("--skip-reviewed", action="store_true",
+                    help="leave out hospitals already decided by hand (review page or assist_review.py)")
     ap.add_argument("--page-only", action="store_true", help="rebuild review.html from queue.csv without crawling")
     a = ap.parse_args(argv)
     if a.page_only:
@@ -689,11 +721,32 @@ def main(argv=None):
         print(f"review page -> {PAGE}")
         return
     hs = unsure_hospitals(set(a.ccn) if a.ccn else None, a.reason)
+    if a.skip_reviewed:
+        done = reviewed_by_hand()
+        hs = [h for h in hs if h["ccn"] not in done]
+        print(f"  skipping {len(done)} hospitals already reviewed by hand")
     if a.limit:
         hs = hs[:a.limit]
     leads, eins = load_leads(), load_eins()
-    pol = Polite()
     rows = []
+    if a.watch:
+        from watch_browser import WatchPolite
+        with WatchPolite(delay=a.watch_delay, chrome=a.chrome) as pol:
+            for i, h in enumerate(hs, 1):
+                pol.hospital(h, i, len(hs))
+                try:
+                    rows.append(review(pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set())))
+                    pol.show(f"Result: {rows[-1]['auto_verdict']}")
+                except pol.Closed:
+                    print("  watch window closed; stopping", file=sys.stderr)
+                    break
+                except Exception as e:  # noqa: BLE001
+                    print(f"  {h['ccn']} {h['name']}: {type(e).__name__}: {e}", file=sys.stderr)
+        write_queue(rows)
+        write_page()
+        print(f"{len(rows)} hospitals checked\nqueue -> {OUT}\nreview page -> {PAGE}")
+        return
+    pol = Polite()
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
         futs = {ex.submit(review, pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set())): h for h in hs}
         for i, fu in enumerate(as_completed(futs), 1):
