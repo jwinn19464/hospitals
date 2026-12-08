@@ -162,7 +162,8 @@ servers are best checked by running the script from your own computer.
   hospital needing a person; click through the site yourself. A panel marks the website, price page
   and file (or picks up a price file the moment your browsing downloads one), then reads the start of
   the file and reports. You confirm and save. For a site that refuses the crawler, only the file you
-  picked is read, through your window's session, and the notes say so.
+  picked is read, through your window's session, and the notes say so. A file you download in the
+  window is kept in `data/review/downloads/` as `<CCN>_<file name>`, and Check reads that copy.
 - **Hand over files you downloaded:** `python scripts/assist_review.py --hand-off FOLDER` (files named
   `<CCN>_...` or in a folder named `<CCN>`), or `--file PATH --ccn 250042`.
 
