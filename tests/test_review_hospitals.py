@@ -350,3 +350,12 @@ def test_file_link_words_seen_on_real_price_pages():
              ("https://www.nwmrmc.org/x", "Hospital Charges Listing (machine readable format)"),
              ("https://www.creekhealth.org/careers", "Careers")]
     assert [u for u, _ in rh.file_links(links)] == ["https://www.creekhealth.org/cdm.aspx?id=7", "https://www.nwmrmc.org/x"]
+
+
+def test_names_forgive_small_misspellings_but_not_other_hospitals():
+    # CMS spells it 'Missississippi'; the hospital's own cms-hpt.txt spells it right.
+    assert rh.name_score("Northwest Missississippi Regional Medical Center", "Clarksdale",
+                         "Northwest Mississippi Regional Medical Center") >= 0.9
+    assert rh.name_score("Council Oak Comprehensive Healthcare", "Tulsa", "Creek Nation Community Hospital") < 0.5
+    assert rh.name_score("Northwest Mississippi Regional Medical Center", "Clarksdale", "Delta Health System") < 0.5
+    assert rh.name_score("Northwest Medical Center", "Tucson", "Northeast Medical Center") < 0.9

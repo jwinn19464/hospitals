@@ -434,7 +434,7 @@ def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
         notes.append(f"EIN {e} differs from the EIN we know for this CCN ({', '.join(sorted(eins))})")
     named = " / ".join(dict.fromkeys(n for n in (tpl["hospital_name"], tpl["location_name"]) if n))
     locs = [x.strip() for x in re.split(r"\s*\|\s*", tpl["location_name"]) if x.strip()]
-    sc = max([discover.hospital_score(h["name"], h["city"], n) for n in [tpl["hospital_name"], *locs] if n] or [0])
+    sc = max([name_score(h["name"], h["city"], n) for n in [tpl["hospital_name"], *locs] if n] or [0])
     if len(locs) > 1:
         notes.append(f"file lists {len(locs)} locations" + (" including this hospital" if sc >= 0.8 else ""))
     z = str(h["zip"]).split("-")[0].zfill(5)[:5]
@@ -474,6 +474,29 @@ def file_verdict(f: dict) -> str:
     return "no: " + "; ".join(x for x in (f.get("template") or f.get("kind"), (f.get("notes") or [""])[0]) if x)
 
 
+def _typo_of(a: str, b: str) -> bool:
+    """Same word, but for a few letters added or dropped (no letters swapped):
+    'missississippi' / 'mississippi' yes, 'northwest' / 'northeast' no."""
+    if a == b:
+        return True
+    short, long_ = sorted((a, b), key=len)
+    if len(short) < 5 or len(long_) - len(short) > 3:
+        return False
+    it = iter(long_)
+    return all(c in it for c in short)
+
+
+def name_score(name: str, city: str, other: str) -> float:
+    """How well `other` names this hospital: the Hub's own score, forgiving small misspellings on
+    either side (CMS lists 'Northwest Missississippi Regional Medical Center')."""
+    base = discover.hospital_score(name, city, other)
+    a = re.findall(r"[a-z0-9]+", (name or "").lower())
+    b = re.findall(r"[a-z0-9]+", (other or "").lower())
+    if len(a) >= 2 and len(a) == len(b) and a != b and all(_typo_of(x, y) for x, y in zip(a, b)):
+        return max(base, 0.9)
+    return base
+
+
 # ---------------------------------------------------------------- web search (step 1 of the manual routine)
 
 SEARCH_API = "https://api.search.brave.com/res/v1/web/search"
@@ -505,8 +528,8 @@ def search_hits(h: dict, key: str, sess=None, count: int = 10) -> list[dict]:
         if not host or NOT_HOSPITAL_SITES.search(host) or any(o["domain"] == host for o in out):
             continue
         title = htmlmod.unescape(re.sub(r"<[^>]+>", "", res.get("title", "")))
-        sc = max(discover.hospital_score(h["name"], h.get("city", ""), title),
-                 discover.hospital_score(h["name"], h.get("city", ""), title.split(" | ")[0].split(" - ")[0].split(":")[0]))
+        sc = max(name_score(h["name"], h.get("city", ""), title),
+                 name_score(h["name"], h.get("city", ""), title.split(" | ")[0].split(" - ")[0].split(":")[0]))
         if sc >= 0.5 or name_shown(title.lower(), h["name"]):
             out.append({"domain": host, "title": title, "rank": i, "score": round(sc, 2)})
         if len(out) == 2:
@@ -517,8 +540,8 @@ def search_hits(h: dict, key: str, sess=None, count: int = 10) -> list[dict]:
 # ---------------------------------------------------------------- one hospital
 
 def entry_score(h: dict, loc: str) -> float:
-    return max(discover.hospital_score(h["name"], h["city"], loc),
-               discover.hospital_score(h.get("pos_name") or h["name"], h["city"], loc))
+    return max(name_score(h["name"], h["city"], loc),
+               name_score(h.get("pos_name") or h["name"], h["city"], loc))
 
 
 SEARCH_NAMES = ("s", "q", "query", "search", "keyword", "keywords", "term", "k", "searchtext", "search_api_fulltext")
@@ -548,7 +571,7 @@ def hospital_page(links, h: dict, domain: str) -> str:
     best, best_sc = "", 0.0
     for u, t in links:
         if same_site(u, domain) and 3 <= len(t) <= 120:
-            sc = discover.hospital_score(h["name"], h.get("city", ""), t)
+            sc = name_score(h["name"], h.get("city", ""), t)
             if sc > best_sc:
                 best, best_sc = u.split("#")[0], sc
     return best if best_sc >= 0.8 else ""
