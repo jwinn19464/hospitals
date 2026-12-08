@@ -105,7 +105,7 @@ class FakeWeb:
 
     def get(self, url, headers=None, **k):
         self.seen.append(url)
-        url = re.sub(r"^https://(?!www\.)(nwmrmc|reaganhealth|deltahealthsystem|gonzaleshealthcare|blocked-example|freemanhealthnw|freemanhealth)",
+        url = re.sub(r"^https://(?!www\.)(nwmrmc|reaganhealth|deltahealthsystem|gonzaleshealthcare|blocked-example|freemanhealthnw|freemanhealth|anyorder)",
                      r"https://www.\1", url)
         if url not in SITES:
             return Resp(url, 404, "text/html", b"<html>not found</html>")
@@ -429,7 +429,7 @@ def test_freeman_trail_billing_section_offsite_price_page_and_the_right_download
              city="Siloam Springs", state="AR", zip="72761", hpt_txt_domain="freemanhealthnw.com")
     r = rh.review(pol, h, [], set())
     assert r["price_page"] == "https://www.freemanhealth.com/price-transparency/"
-    assert r["price_link_found_by"] == "billing or patients section"
+    assert r["price_link_found_by"] == "followed Patients & Visitors > Financial Information"
     assert r["price_file"] == siloam, r["price_file"]
     assert r["file_names_hospital"] == "yes" and r["machine_readable"].startswith("yes")
     assert pol.sess.seen.count(base + "0.csv") == 0     # went straight to the Siloam Springs row
@@ -441,3 +441,60 @@ def test_swapped_neighbouring_letters_are_a_typo_too():
     assert not rh._typo_of("northwest", "northeast")       # a letter changed: a different word
     assert not rh._typo_of("form", "from")                  # too short to tell
     assert not rh._typo_of("tucson", "tusocn")              # letters moved further apart
+
+
+
+def _site(monkeypatch, host, pages):
+    for path, html in pages.items():
+        monkeypatch.setitem(SITES, f"https://www.{host}{path}", (200, "text/html", html))
+    monkeypatch.setitem(SITES, f"https://www.{host}/cms-hpt.txt", (404, "text/html", "not found"))
+
+
+@pytest.mark.parametrize("pages, trail", [
+    # Patient Services > Pricing > Price Transparency
+    ({"/": "<a href='/careers'>Careers</a><a href='/news'>News</a><a href='/patient-services'>Patient Services</a>",
+      "/patient-services": "<a href='/pricing'>Pricing</a><a href='/events'>Events</a>",
+      "/pricing": "<a href='/pt'>Price Transparency</a>"},
+     "followed Patient Services"),   # 'Pricing' there is a price link; read_site goes on to Price Transparency
+    # Billing > Patient Information > Standard Charges
+    ({"/": "<a href='/about'>About</a><a href='/billing'>Billing</a>",
+      "/billing": "<a href='/patient-info'>Patient Information</a>",
+      "/patient-info": "<a href='/sc'>Standard Charges</a>"},
+     "followed Billing > Patient Information"),
+    # The more price-like link wins, wherever it is: Pricing is opened before Patients & Visitors
+    ({"/": "<a href='/patients'>Patients &amp; Visitors</a><a href='/costs'>Pricing &amp; Estimates</a>",
+      "/patients": "<a href='/x'>Nothing here</a>",
+      "/costs": "<a href='/pt'>Price Transparency</a>"},
+     "followed Pricing & Estimates"),
+])
+def test_finds_price_links_whatever_order_the_site_uses(pol, monkeypatch, pages, trail):
+    _site(monkeypatch, "anyorder.org", {k: f"<html><body>{v}</body></html>" for k, v in pages.items()})
+    links, _ = rh.parse_page(SITES["https://www.anyorder.org/"][2].encode(), "https://www.anyorder.org/")
+    found, path = rh.hunt_price_pages(pol, links, "anyorder.org", start="https://www.anyorder.org/")
+    assert found and found[0].endswith(("/pt", "/sc", "/pricing"))
+    assert "followed " + " > ".join(path) == trail
+    assert not any(u.endswith(("/careers", "/news", "/events", "/about")) for u in pol.sess.seen)
+
+
+def test_hunting_stops_after_a_few_pages(pol, monkeypatch):
+    pages = {"/": "".join(f"<a href='/p{i}'>Patient page {i}</a>" for i in range(30))}
+    pages.update({f"/p{i}": f"<a href='/q{i}'>Patient info {i}</a>" for i in range(30)})
+    _site(monkeypatch, "anyorder.org", {k: f"<html><body>{v}</body></html>" for k, v in pages.items()})
+    links, _ = rh.parse_page(SITES["https://www.anyorder.org/"][2].encode(), "https://www.anyorder.org/")
+    found, _ = rh.hunt_price_pages(pol, links, "anyorder.org")
+    assert found == [] and len([u for u in pol.sess.seen if "anyorder" in u]) <= rh.HUNT_PAGES + 2
+
+
+
+def test_a_pricing_page_without_the_file_leads_on_to_price_transparency(pol, monkeypatch):
+    csv_url = "https://www.anyorder.org/files/123456789_Any-Order-Hospital_standardcharges.csv"
+    _site(monkeypatch, "anyorder.org", {
+        "/": "<html><body><p>1300 N Main Avenue, Big Lake, TX 76932</p><a href='/patient-services'>Patient Services</a></body></html>",
+        "/patient-services": "<html><body><a href='/pricing'>Pricing</a></body></html>",
+        "/pricing": "<html><body><a href='/pt'>Price Transparency</a><a href='/estimate'>Get an estimate</a></body></html>",
+        "/pt": f"<html><body><a href='{csv_url}'>Standard charges (machine readable)</a></body></html>"})
+    monkeypatch.setitem(SITES, csv_url, (200, "text/csv", CMS_CSV.format(
+        name="Reagan Memorial Hospital", date="2026-10-01", addr="1300 N Main, Big Lake, TX 76932")))
+    site = rh.read_site(pol, H_REAGAN, "anyorder.org")
+    assert site["files"] == [csv_url]
+    assert site["found_by"] == "followed Patient Services"
