@@ -225,3 +225,81 @@ def test_apply_review_rejects_things_that_are_not_websites(tmp_path):
     _, problems = apply_review.apply([{"ccn": "451301", "website_decision": "other", "website": "not a site"}],
                                      dom, tmp_path / "c.csv")
     assert problems and dom.read_text() == "ccn,domains,source,note\n"
+
+
+# ---- cases from the first live run (2026-12-08) ----
+
+def test_a_refused_site_is_never_picked_as_best_for_lack_of_a_rival(pol, monkeypatch):
+    # Live: nwmrmc.org answered 403, and the crawler then named deltahealthsystem.org "best".
+    for u in ("https://www.nwmrmc.org/cms-hpt.txt", "https://www.nwmrmc.org/"):
+        monkeypatch.setitem(SITES, u, (403, "text/html", "<html>Access denied</html>"))
+    r = rh.review(pol, H_NWMRMC, ["nwmrmc.org", "deltahealthsystem.org"], set())
+    assert r["auto_verdict"] == "blocked: check in a browser"
+    assert r["best_website"] == ""
+    assert "nwmrmc.org" in r["blocked"]
+    assert r["suggested_domains_row"] == ""
+
+
+def test_a_readable_file_naming_another_hospital_is_said_plainly(pol, monkeypatch):
+    # Live: EAMC-Lanier's site lists East Alabama Medical Center's file only.
+    url = "https://www.eastalabamahealth.org/636000526_EastAlabama_standardcharges.zip"
+    monkeypatch.setitem(SITES, "https://www.eastalabamahealth.org/cms-hpt.txt", (200, "text/plain",
+        f"location-name: East Alabama Medical Center\nsource-page-url: https://www.eastalabamahealth.org/p\n"
+        f"mrf-url: {url}\ncontact-name: x\ncontact-email: x@eastalabamahealth.org\n"))
+    monkeypatch.setitem(SITES, url, (200, "application/zip", zipped("636000526_EastAlabama_standardcharges.csv",
+        CMS_CSV.format(name="East Alabama Medical Center", date="2026-10-01", addr="2000 Pepperell Pkwy, Opelika, AL 36801"))))
+    h = dict(H_REAGAN, ccn="010780", name="Eamc - Lanier", address="4800 48th Street", city="Valley", state="AL",
+             zip="36854", hpt_txt_domain="eastalabamahealth.org")
+    r = rh.review(pol, h, [], set())
+    assert r["auto_verdict"] == "needs a person"
+    assert r["machine_readable"].startswith("readable, but names another hospital: East Alabama Medical Center")
+    assert "Open the file" in r["to_check"]
+
+
+def zip64(name: str, text: str, monkeypatch) -> bytes:
+    import zipfile as zf
+    monkeypatch.setattr(zf, "ZIP64_LIMIT", 16)   # small limit: Python writes ZIP64 records, as big files have
+    b = io.BytesIO()
+    with zf.ZipFile(b, "w", zf.ZIP_DEFLATED) as z:
+        z.writestr("readme.txt", "hello")
+        z.writestr(name, text * 20)
+    monkeypatch.undo()
+    return b.getvalue()
+
+
+def test_reads_inside_zip64_files(pol, monkeypatch):
+    body = zip64("x_standardcharges.csv", CMS_CSV.format(name="Reagan Hospital District", date="2026-10-01",
+                                                          addr="1300 N Main, Big Lake, TX 76932"), monkeypatch)
+    assert b"PK\x06\x06" in body
+    url = "https://www.reaganhealth.com/z64_standardcharges.zip"
+    monkeypatch.setitem(SITES, url, (200, "application/zip", body))
+    f = rh.check_file(pol, url, H_REAGAN, set())
+    assert f["kind"] == "csv" and f["template"].startswith("CMS CSV template"), f["notes"]
+    assert "zip holds x_standardcharges.csv (+1 more files)" in f["notes"]
+
+
+def test_a_zip_that_cannot_be_opened_is_couldnt_check_not_no(pol, monkeypatch):
+    url = "https://www.reaganhealth.com/broken_standardcharges.zip"
+    monkeypatch.setitem(SITES, url, (200, "application/zip", b"PK\x03\x04" + b"\0" * 5000))
+    monkeypatch.setitem(SITES, "https://www.reaganhealth.com/cms-hpt.txt", (200, "text/plain",
+        f"location-name: Reagan Memorial Hospital\nsource-page-url: https://www.reaganhealth.com/p\n"
+        f"mrf-url: {url}\ncontact-name: x\ncontact-email: x@reaganhealth.com\n"))
+    monkeypatch.setitem(SITES, "https://www.reaganhealth.com/", (200, "text/html", "<html>1300 North Main Big Lake, TX 76932</html>"))
+    r = rh.review(pol, H_REAGAN, ["reaganhealth.com"], set())
+    assert r["machine_readable"].startswith("couldn't check: zip")
+    assert "did not agree" not in r["to_check"]
+
+
+def test_name_alone_on_a_system_site_does_not_confirm(pol, monkeypatch):
+    # Live: creekhealth.org lists all Creek Nation hospitals in its menu; the name alone confirmed it.
+    monkeypatch.setitem(SITES, "https://www.creekhealth.org/cms-hpt.txt", (200, "text/plain",
+        "location-name: Muscogee Creek Nation Hospital & Clinics\nsource-page-url: https://www.creekhealth.org/pt\n"
+        "mrf-url: https://www.creekhealth.org/files/730967185_mcn_standardcharges.zip\ncontact-name: x\ncontact-email: x@creekhealth.org\n"))
+    monkeypatch.setitem(SITES, "https://www.creekhealth.org/", (200, "text/html",
+        "<html><body><nav>Hospitals<a href='/coch'>Council Oak Comprehensive Healthcare</a>"
+        "<a href='/cnch'>Creek Nation Community Hospital</a></nav><footer><a href='/pt'>Price Transparency</a></footer></body></html>"))
+    h = dict(H_REAGAN, ccn="370244", name="Council Oak Comprehensive Healthcare", address="9100 E 91st St",
+             city="Tulsa", state="OK", zip="74133", hpt_txt_domain="creekhealth.org")
+    r = rh.review(pol, h, [], set())
+    assert r["best_website"] == "creekhealth.org"
+    assert r["auto_verdict"] == "needs a person"
