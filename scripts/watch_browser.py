@@ -172,12 +172,78 @@ class WatchPolite(rh.Polite):
             self.win.wait_for_load_state("load", timeout=8000)   # let menus that are built by script appear
         except Exception:  # noqa: BLE001
             pass
+        if st == 200 and not _challenge(self.win.content().encode("utf-8")[:20000]):
+            self._open_menus()
         body = self.win.content().encode("utf-8")
         if st in (403, 429, 503) or (st == 200 and _challenge(body)):
             self.show(f"{up.urlparse(url).netloc} refused the crawler (HTTP {st}); left for a person")
             st = 403
         self._render()
         return http.Fetched(url, self.win.url, st, ctype, len(body), "", body, False)
+
+
+    # -- step 3 of the manual routine: the price link is often inside the ☰ menu, under Contact
+    def _has_price_link(self) -> bool:
+        return self.win.evaluate(f"() => [...document.querySelectorAll('a[href]')].some(a => {PRICE_RE}.test(a.textContent))")
+
+    def _open_menus(self):
+        if self._has_price_link():
+            return
+        if self.win.evaluate(OPEN_MENU_JS):
+            self.show("No price link on the page; opening the ☰ menu")
+            self.win.wait_for_timeout(700)
+            if self._has_price_link():
+                self.show("Price link found in the menu")
+                return
+        for word in SECTIONS:
+            how = self.win.evaluate(OPEN_SECTION_JS, word)
+            if not how:
+                continue
+            self.show(f"Opening {word} in the menu" + (" (its page)" if how == "page" else ""))
+            if how == "page":
+                try:
+                    self.win.wait_for_load_state("load", timeout=15000)
+                except Exception:  # noqa: BLE001
+                    pass
+            self.win.wait_for_timeout(700)
+            if self._has_price_link():
+                self.show(f"Price link found under {word}")
+                return
+        self.show("No price link in the menus either")
+
+
+PRICE_RE = r"/price[\s_-]*transparen|standard[\s_-]*charge|chargemaster|machine[\s-]*readable|price[\s_-]*estimat|hospital[\s_-]*charges/i"
+SECTIONS = ["Contact", "Patients", "Patient Resources", "Patients & Visitors", "Patient Information", "Billing",
+            "Billing & Insurance", "Patient Info", "Financial Services", "About", "About Us", "Resources"]
+# Clicks the first visible menu button (☰), if any. Returns whether one was clicked.
+OPEN_MENU_JS = r"""() => {
+  const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const sel = ['button[aria-label*="menu" i]', 'a[aria-label*="menu" i]', '[class*="hamburger" i]', '[class*="menu-toggle" i]',
+               '[class*="nav-toggle" i]', '[class*="navbar-toggler" i]', 'button[aria-controls*="menu" i]', 'button[aria-controls*="nav" i]',
+               '[class*="mobile-menu" i] button', 'button[class*="menu" i]'];
+  for (const s of sel) for (const e of document.querySelectorAll(s)) if (vis(e)) { e.click(); return true; }
+  return false;
+}"""
+# Opens a menu section by its name: its expand button if it has one, else the link itself.
+# Returns "expanded", "page" (followed the link) or "" (no such section).
+OPEN_SECTION_JS = r"""word => {
+  const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const norm = t => (t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const w = word.toLowerCase();
+  const items = [...document.querySelectorAll('a, button, [role="button"], li > span, summary')]
+    .filter(e => norm(e.textContent) === w && vis(e));
+  for (const e of items) {
+    const box = e.closest('li') || e.parentElement;
+    const toggle = box && [...box.querySelectorAll('button, [aria-expanded], [class*="toggle" i], [class*="arrow" i], [class*="chevron" i]')]
+      .find(t => t !== e && vis(t) && !t.closest('ul ul li'));
+    if (e.tagName !== 'A' || e.getAttribute('aria-expanded') !== null || !e.getAttribute('href') || e.getAttribute('href') === '#') {
+      e.click(); return 'expanded';
+    }
+    if (toggle) { toggle.click(); return 'expanded'; }
+    e.click(); return 'page';
+  }
+  return '';
+}"""
 
 
 def _challenge(body: bytes) -> bool:

@@ -94,7 +94,7 @@ QUEUE_COLS = [
     "price_page", "price_page_claims_machine_readable", "estimator", "price_file", "file_format",
     "file_template", "file_names_hospital", "file_hospital_name", "file_address", "file_ein",
     "file_last_updated_on", "file_age_days", "file_notes", "sample",
-    "auto_verdict", "machine_readable", "suggested_domains_row", "to_check", "blocked", "candidates",
+    "auto_verdict", "machine_readable", "suggested_domains_row", "to_check", "blocked", "search_hits", "candidates",
     "checked_at",
 ]
 
@@ -472,6 +472,46 @@ def file_verdict(f: dict) -> str:
     return "no: " + "; ".join(x for x in (f.get("template") or f.get("kind"), (f.get("notes") or [""])[0]) if x)
 
 
+# ---------------------------------------------------------------- web search (step 1 of the manual routine)
+
+SEARCH_API = "https://api.search.brave.com/res/v1/web/search"
+# Sites that come up for a hospital's name but are never its own website.
+NOT_HOSPITAL_SITES = re.compile(
+    r"(^|\.)(wikipedia\.org|wikidata\.org|healthgrades\.com|usnews\.com|yelp\.com|facebook\.com|linkedin\.com|"
+    r"instagram\.com|twitter\.com|x\.com|youtube\.com|tiktok\.com|mapquest\.com|yellowpages\.com|medicare\.gov|"
+    r"cms\.gov|hhs\.gov|npiregistry\.cms\.hhs\.gov|npino\.com|npiprofile\.com|hospitalsafetygrade\.org|ahd\.com|"
+    r"vitals\.com|webmd\.com|glassdoor\.com|indeed\.com|ziprecruiter\.com|zocdoc\.com|bbb\.org|google\.com|bing\.com|"
+    r"apple\.com|guidestar\.org|propublica\.org|causeiq\.com|definitivehc\.com|beckershospitalreview\.com|"
+    r"leapfroggroup\.org|medicaid\.gov|hospitalpricingfiles\.org|turquoise\.health|moqri-lab\.org)$", re.I)
+
+
+def search_hits(h: dict, key: str, sess=None, count: int = 10) -> list[dict]:
+    """Search the hospital's name like a person would, and keep results whose title matches the
+    hospital, skipping directories (Healthgrades, Wikipedia, ...). Best first, at most two.
+    Uses the Brave Search API, made for programs; needs an API key."""
+    sess = sess or http.session(retries=1)
+    q = f"{h['name']} {h.get('city', '')} {h.get('state', '')}".strip()
+    try:
+        r = sess.get(SEARCH_API, params={"q": q, "count": count, "country": "us"}, timeout=20,
+                     headers={"Accept": "application/json", "X-Subscription-Token": key})
+        results = r.json().get("web", {}).get("results", []) if r.status_code == 200 else []
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for i, res in enumerate(results, 1):
+        host = (up.urlparse(res.get("url", "")).hostname or "").lower().removeprefix("www.")
+        if not host or NOT_HOSPITAL_SITES.search(host) or any(o["domain"] == host for o in out):
+            continue
+        title = htmlmod.unescape(re.sub(r"<[^>]+>", "", res.get("title", "")))
+        sc = max(discover.hospital_score(h["name"], h.get("city", ""), title),
+                 discover.hospital_score(h["name"], h.get("city", ""), title.split(" | ")[0].split(" - ")[0].split(":")[0]))
+        if sc >= 0.5 or name_shown(title.lower(), h["name"]):
+            out.append({"domain": host, "title": title, "rank": i, "score": round(sc, 2)})
+        if len(out) == 2:
+            break
+    return out
+
+
 # ---------------------------------------------------------------- one hospital
 
 def entry_score(h: dict, loc: str) -> float:
@@ -529,9 +569,14 @@ def read_site(pol: Polite, h: dict, domain: str) -> dict:
     return site
 
 
-def review(pol: Polite, h: dict, leads: list[str], eins: set[str]) -> dict:
+def review(pol: Polite, h: dict, leads: list[str], eins: set[str], search_key: str = "") -> dict:
     now = (h.get("hpt_txt_domain") or "").lower()
-    cands = list(dict.fromkeys(d for d in [now, *leads] if d))
+    hits = []
+    if search_key:
+        hits = search_hits(h, search_key, pol.sess)
+        pol.show("Search: " + ("; ".join(f"#{x['rank']} {x['domain']} ({x['title'][:60]})" for x in hits)
+                               or "no result matching the hospital's name"))
+    cands = list(dict.fromkeys(d for d in [now, *[x["domain"] for x in hits], *leads] if d))
     sites = [read_site(pol, h, d) for d in cands]
     by = {s["domain"]: s for s in sites}
 
@@ -615,6 +660,7 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str]) -> dict:
         "file_notes": "; ".join(f.get("notes", [])), "sample": sample, "auto_verdict": verdict,
         "machine_readable": mr, "suggested_domains_row": row_suggest, "to_check": " | ".join(todo),
         "blocked": "; ".join(blocked),
+        "search_hits": "; ".join(f"#{x['rank']} {x['domain']}" for x in hits),
         "candidates": json.dumps([{k: s[k] for k in ("domain", "lists", "score", "shows", "issue", "price_page")}
                                   | {"files": s["files"][:5]} for s in sites]),
         "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -712,6 +758,8 @@ def main(argv=None):
                     help="show the crawler's steps in a browser window you can pause (one hospital at a time)")
     ap.add_argument("--watch-delay", type=float, default=1.5, help="seconds to hold each step in watch mode")
     ap.add_argument("--chrome", action="store_true", help="watch mode: use your installed Google Chrome")
+    ap.add_argument("--search", action="store_true",
+                    help="also search each hospital's name (Brave Search API; set BRAVE_SEARCH_API_KEY)")
     ap.add_argument("--skip-reviewed", action="store_true",
                     help="leave out hospitals already decided by hand (review page or assist_review.py)")
     ap.add_argument("--page-only", action="store_true", help="rebuild review.html from queue.csv without crawling")
@@ -728,6 +776,12 @@ def main(argv=None):
     if a.limit:
         hs = hs[:a.limit]
     leads, eins = load_leads(), load_eins()
+    key = ""
+    if a.search:
+        import os
+        key = os.environ.get("BRAVE_SEARCH_API_KEY", "")
+        if not key:
+            sys.exit("--search needs a Brave Search API key in BRAVE_SEARCH_API_KEY (https://brave.com/search/api/)")
     rows = []
     if a.watch:
         from watch_browser import WatchPolite
@@ -735,7 +789,7 @@ def main(argv=None):
             for i, h in enumerate(hs, 1):
                 pol.hospital(h, i, len(hs))
                 try:
-                    rows.append(review(pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set())))
+                    rows.append(review(pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set()), key))
                     pol.show(f"Result: {rows[-1]['auto_verdict']}")
                 except pol.Closed:
                     print("  watch window closed; stopping", file=sys.stderr)
@@ -748,7 +802,7 @@ def main(argv=None):
         return
     pol = Polite()
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
-        futs = {ex.submit(review, pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set())): h for h in hs}
+        futs = {ex.submit(review, pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set()), key): h for h in hs}
         for i, fu in enumerate(as_completed(futs), 1):
             h = futs[fu]
             try:
