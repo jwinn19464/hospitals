@@ -259,3 +259,15 @@ def test_stop_hands_control_back(site, tmp_path, monkeypatch):
             ar.rh.read_site(pol, h, "127.0.0.1", home_url=site + "/menu")
         b.close()
     assert len(said) == 2      # stopped right after the second step
+
+
+def test_never_opens_the_doubted_website_even_in_site_mode():
+    # Live: Northwest Mississippi's window opened deltahealthsystem.org, the very site in doubt.
+    h = dict(ccn="250042", name="Northwest Mississippi Regional Medical Center", city="Clarksdale", state="MS",
+             website_now="deltahealthsystem.org", best_website="", auto_verdict="blocked: check in a browser")
+    a = ar.Assist([h], out=None, start="site")
+    assert a.start_url().startswith("https://www.google.com/search?q=Northwest+Mississippi")
+    a.hs[0].update(best_website="nwmrmc.org", auto_verdict="needs a person")
+    assert "google.com" in a.start_url()      # a guess, not a confirmed site: search instead
+    a.hs[0].update(auto_verdict="better website found")
+    assert a.start_url() == "https://www.nwmrmc.org/"

@@ -122,9 +122,12 @@ class Assist:
         if self.start == "search":   # how a person starts: search the hospital's name
             q = " ".join(x for x in (h.get("name"), h.get("city"), h.get("state")) if x)
             return "https://www.google.com/search?q=" + up.quote_plus(q)
-        for d in (h.get("best_website"), h.get("website_now"), h.get("hpt_txt_domain")):
-            if d:
-                return f"https://www.{d}/" if not d.startswith("www.") else f"https://{d}/"
+        # Open a site only when the crawler found evidence for it. The website the Hub uses now is
+        # what is in doubt (e.g. Delta Health System's for Northwest Mississippi), so never fall back to it.
+        good = h.get("best_website") and (h.get("auto_verdict") or "") in ("better website found", "current website confirmed", "")
+        if good:
+            d = h["best_website"]
+            return f"https://www.{d}/" if not d.startswith("www.") else f"https://{d}/"
         q = " ".join(x for x in (h.get("name"), h.get("city"), h.get("state")) if x)
         return "https://www.google.com/search?q=" + up.quote_plus(q)
 
