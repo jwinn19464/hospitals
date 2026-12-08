@@ -430,7 +430,7 @@ ccn,domains,source,note
 182003,selectspecialtyhospitals.com selectmedical.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 182004,selectspecialtyhospitals.com selectmedical.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 193028,brrehab.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
-192004,kpcph.com specialtymonroe.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
+192004,kpcph.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 193092,bethesdarehab.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 192007,bridgepointhealthcare.com squarespace.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 194123,freedombehavioral.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
@@ -627,7 +627,7 @@ ccn,domains,source,note
 392037,selectspecialtyhospitals.com selectmedical.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 392031,selectspecialtyhospitals.com selectmedical.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 392045,selectspecialtyhospitals.com selectmedical.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
-392044,upmc.com selectspecialtyhospitals.com selectmedical.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
+392044,selectspecialtyhospitals.com selectmedical.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 392036,selectspecialtyhospitals.com selectmedical.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 393055,stmaryrehabilitationhospital.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 391319,wgh.org,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
@@ -883,3 +883,6 @@ ccn,domains,source,note
 173035,clearskyhealth.com,claude,"its cms-hpt.txt lists ClearSky Rehabilitation Hospital of Elwood St. Joseph (checked 2026-12-05)"
 452044,lifecare-health.com,claude,"its cms-hpt.txt lists LifeCare Hospital of Plano, price file 842743487_LifeCare-Hospitals-of-North-Texas_standardcharges.csv; home page gives Carrollton, TX 75010; location name differs from the CMS name (checked 2026-12-05)"
 344035,raleighoaksbh.com,claude,"its cms-hpt.txt lists Garner Behavioral Hospital, LLC, the only entry; home page gives Garner, NC 27529; location name differs from the CMS name (checked 2026-12-05)"
+474004,mentalhealth.vermont.gov,manual,Vermont Psychiatric Care Hospital official state website; not affiliated with UVM Health Network
+244016,prairie-care.com,manual,"PrairieCare official website, Brooklyn Park location confirmed on its own location page"
+170779,sckhealth.org,manual,SCK Health official website; phone number on homepage matches CMS record
