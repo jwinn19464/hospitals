@@ -246,35 +246,57 @@ def file_links(links) -> list[tuple[str, str]]:
 
 def zip_first_member(pol: Polite, url: str, size: int | None) -> tuple[str, bytes, str]:
     """(member name, its first bytes, note) for the first CSV or JSON inside a remote ZIP,
-    using range requests: the directory at the end of the file, then the member's start."""
-    st, _h, tail = pol.range(url, "bytes=-262144", 262_144)
-    if st != 206 or b"PK\x05\x06" not in tail:
-        return "", b"", "zip: server did not send the end of the file, so its contents could not be listed"
+    using range requests: the directory at the end of the file, then the member's start.
+    Handles ZIP64, which large price files and some servers' ZIP writers use."""
+    st, hdr, tail = pol.range(url, "bytes=-262144", 262_144)
+    if st == 206 and not tail.count(b"PK\x05\x06"):
+        return "", b"", "zip: no zip directory in the last 256 KB, contents not listed"
+    if st != 206:
+        return "", b"", ("zip: server ignores range requests" if st == 200 else f"zip: end of file answered HTTP {st}") \
+            + ", contents not listed"
+    m = re.search(r"/(\d+)$", hdr.get("Content-Range", ""))
+    total = int(m.group(1)) if m else size
+    if not total:
+        return "", b"", "zip: server did not say how big the file is, contents not listed"
+    base = total - len(tail)          # file offset of tail[0]
     e = tail.rfind(b"PK\x05\x06")
     try:
         _sig, _d, _cd, _n1, n, cd_size, cd_off, _cl = struct.unpack("<IHHHHIIH", tail[e:e + 22])
     except struct.error:
         return "", b"", "zip: unreadable directory"
-    total = size if size else None
-    if total is None:
-        cr = _h.get("Content-Range", "")
-        m = re.search(r"/(\d+)$", cr)
-        total = int(m.group(1)) if m else None
-    if total is None or cd_off == 0xFFFFFFFF:
-        return "", b"", "zip: size unknown or ZIP64, contents not listed"
-    start = cd_off - (total - len(tail))
-    if start < 0:
-        return "", b"", "zip: directory larger than the bytes read"
-    i, names, pick = start, [], None
+    if cd_off == 0xFFFFFFFF or n == 0xFFFF or cd_size == 0xFFFFFFFF:
+        loc = tail.rfind(b"PK\x06\x07", 0, e)
+        if loc < 0:
+            return "", b"", "zip: ZIP64 locator not found"
+        rec = struct.unpack("<IIQI", tail[loc:loc + 20])[2] - base
+        if rec < 0 or tail[rec:rec + 4] != b"PK\x06\x06":
+            return "", b"", "zip: ZIP64 directory record outside the bytes read"
+        cd_size, cd_off = struct.unpack("<QQ", tail[rec + 40:rec + 56])
+    i = cd_off - base
+    if i < 0:
+        return "", b"", "zip: directory larger than the bytes read (very many files in the zip)"
+    names, pick = [], None
     while i + 46 <= len(tail) and tail[i:i + 4] == b"PK\x01\x02":
         method = struct.unpack("<H", tail[i + 10:i + 12])[0]
+        csize, usize = struct.unpack("<II", tail[i + 20:i + 28])
         ln, lx, lc = struct.unpack("<HHH", tail[i + 28:i + 34])
         off = struct.unpack("<I", tail[i + 42:i + 46])[0]
         nm = tail[i + 46:i + 46 + ln].decode("utf-8", "replace")
+        if off == 0xFFFFFFFF:     # real offset is in the ZIP64 extra field, after any 64-bit sizes
+            ex, j = tail[i + 46 + ln:i + 46 + ln + lx], 0
+            while j + 4 <= len(ex):
+                tag, sz = struct.unpack("<HH", ex[j:j + 4])
+                if tag == 1:
+                    k = j + 4 + 8 * (usize == 0xFFFFFFFF) + 8 * (csize == 0xFFFFFFFF)
+                    off = struct.unpack("<Q", ex[k:k + 8])[0]
+                    break
+                j += 4 + sz
         names.append(nm)
         if pick is None and re.search(r"\.(csv|json)$", nm, re.I) and not nm.startswith("__MACOSX"):
             pick = (nm, method, off)
         i += 46 + ln + lx + lc
+    if not names:
+        return "", b"", "zip: directory could not be read"
     if pick is None:
         return "", b"", "zip holds no CSV or JSON: " + ", ".join(names[:5])
     nm, method, off = pick
@@ -287,6 +309,8 @@ def zip_first_member(pol: Polite, url: str, size: int | None) -> tuple[str, byte
         body = zlib.decompressobj(-15).decompress(data, SAMPLE_BYTES) if method == 8 else data[:SAMPLE_BYTES]
     except zlib.error:
         return nm, b"", f"zip: {nm} uses a compression this check can't read"
+    if method not in (0, 8):
+        return nm, b"", f"zip: {nm} uses compression method {method}, which this check can't read"
     extra = f" (+{len(names) - 1} more files)" if len(names) > 1 else ""
     return nm, body, f"zip holds {nm}{extra}"
 
@@ -386,6 +410,14 @@ def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
             body, kind = inner, kind_of(inner)
         elif re.search(r"\[Content_Types\]\.xml|xl/", note):
             kind = "xlsx"
+    if kind == "gzip":
+        try:
+            body, kind = zlib.decompressobj(16 + 15).decompress(body, SAMPLE_BYTES), ""
+            kind = kind_of(body)
+            notes.append("gzip-compressed file")
+        except zlib.error:
+            notes.append("gzip: could not read its start")
+    unchecked = kind in ("zip", "gzip")      # could not see inside
     tpl = template(kind, body)
     e, _npi = ein.from_parts(url, fname)
     if not e and member:
@@ -414,7 +446,7 @@ def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
     if kind == "xlsx":
         notes.append("Excel workbook: CMS requires its CSV or JSON template")
     readable = tpl["template"].startswith("CMS")
-    return {"url": url, "status": st, "kind": kind, "ok": readable, "template": tpl["template"],
+    return {"url": url, "status": st, "kind": kind, "ok": readable, "unchecked": unchecked, "template": tpl["template"],
             "filename": fname, "member": member, "ein": e, "hospital_name": named.strip(),
             "address": tpl["address"], "names_hospital": names_hospital, "score": sc,
             "last_updated_on": tpl["last_updated_on"], "age": age, "notes": [n for n in notes if n],
@@ -477,14 +509,22 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str]) -> dict:
     sites = [read_site(pol, h, d) for d in cands]
     by = {s["domain"]: s for s in sites}
 
-    def strength(s):
-        return (s["score"] >= 0.8) * 3 + bool(s["shows"]) * 2 + (s["score"] >= 0.6) + s["score"]
+    def by_address(s):
+        return bool(s["shows"]) and "hospital's name" not in s["shows"]
 
-    best = max(sites, key=strength, default=None)
+    def strength(s):
+        return (s["score"] >= 0.8) * 3 + by_address(s) * 2 + bool(s["shows"]) + (s["score"] >= 0.6) + s["score"]
+
+    # Only a website with some evidence can be "best": its cms-hpt.txt names the hospital, or its home
+    # page shows the address or name. A site we could not read is never picked for lack of a rival.
+    best = max((s for s in sites if s["score"] >= 0.6 or s["shows"]), key=strength, default=None)
     cur = by.get(now, {})
     files = []
-    if best:
-        for u in dict.fromkeys([best["mrf"]] * bool(best["score"] >= 0.6) + best["files"]):
+    # Check the best website's files; with no best, the current website's, so a reviewer can see
+    # whose file the Hub is pointing at (e.g. a parent system's or another hospital's).
+    src = best or (cur if cur and (cur.get("mrf") or cur.get("files")) else None)
+    if src:
+        for u in dict.fromkeys([src["mrf"]] * bool(src["score"] >= 0.6 or src is cur) + src["files"]):
             if u and len(files) < MAX_FILES:
                 files.append(check_file(pol, u, h, eins))
     f = next((x for x in files if x.get("ok")), files[0] if files else {})
@@ -497,7 +537,9 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str]) -> dict:
         sample = str(p.relative_to(ROOT))
 
     # verdicts
-    best_ok = bool(best) and (best["score"] >= 0.8 or (best["shows"] and (best["files"] or best["mrf"])))
+    # Confirmed means: cms-hpt.txt names this hospital, or the home page shows its street address and
+    # the site has a price file. The name alone is weak: a system's site lists all its hospitals.
+    best_ok = bool(best) and (best["score"] >= 0.8 or (by_address(best) and bool(best["files"] or best["mrf"])))
     switch = bool(best) and best["domain"] != now and best_ok and strength(best) > strength(cur) if cur else best_ok
     blocked = [f"{s['domain']}: {s['issue']}" for s in sites if s["issue"]] + \
         [x["notes"][0] for x in files if x.get("blocked")]
@@ -509,20 +551,26 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str]) -> dict:
         verdict = "blocked: check in a browser"
     else:
         verdict = "needs a person"
-    if f.get("ok") and f.get("names_hospital") != "no":
-        mr = "yes: " + f["template"]
-    elif f:
-        mr = "no: " + (f.get("template") or f.get("kind") or "") + ("; " + f["notes"][0] if f.get("notes") else "")
-    else:
+    if not f:
         mr = "not checked: no price file found"
+    elif f.get("blocked") or f.get("status") in ("", None):
+        mr = "couldn't check: " + (f["notes"][0] if f.get("notes") else "no answer")
+    elif f.get("unchecked"):
+        mr = "couldn't check: " + next((n for n in f["notes"] if n.startswith(("zip", "gzip"))), "could not read inside")
+    elif f.get("ok") and f.get("names_hospital") == "no":
+        mr = "readable, but names another hospital: " + f.get("hospital_name", "")[:100]
+    elif f.get("ok"):
+        mr = "yes: " + f["template"]
+    else:
+        mr = "no: " + "; ".join(x for x in (f.get("template") or f.get("kind"), (f.get("notes") or [""])[0]) if x)
     todo = []
     if verdict != "current website confirmed":
         todo.append("Confirm the website belongs to this hospital (name and address on the site)")
-    if best and best["score"] < 0.8 and (best["files"] or best["mrf"]) and f.get("names_hospital") != "yes":
+    if best and best["score"] < 0.8 and (best["files"] or best["mrf"]) and f.get("names_hospital") == "":
         todo.append("Confirm the price file is this hospital's, not a sister hospital's or the parent system's")
-    if f and not f.get("ok"):
+    if f and (not f.get("ok") or f.get("names_hospital") == "no"):
         todo.append("Open the file: is it readable data with this hospital's prices?")
-    if best and best["claims"] and not f.get("ok"):
+    if best and best["claims"] and f and not f.get("ok") and not f.get("unchecked") and not f.get("blocked"):
         todo.append("The price page says the file is machine readable, but the automatic check did not agree")
     if not files:
         todo.append("Find the price transparency page by hand (menu, footer, or Patients/Billing section)")
