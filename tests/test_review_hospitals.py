@@ -366,3 +366,30 @@ def test_plain_verdicts_for_excel_pdf_and_web_pages():
     assert rh.file_verdict({"status": 200, "kind": "xlsx", "notes": ["zip holds no CSV or JSON: [Content_Types].xml"]}) \
         == "no: Excel workbook (.xlsx); CMS requires its CSV or JSON template"
     assert rh.file_verdict({"status": 200, "kind": "pdf", "notes": []}).startswith("no: PDF")
+
+
+def test_on_a_system_site_the_hospitals_own_file_is_found_not_a_sisters(pol, monkeypatch):
+    # Live (2026-12-08): freemanhealthnw.com for Siloam Springs Regional Hospital; the crawler
+    # checked Freeman Neosho Hospital's file and stopped.
+    base = "https://www.freemanhealthnw.com/files/"
+    neosho, siloam = base + "1_Freeman-Neosho_standardcharges.csv", base + "2_Siloam-Springs_standardcharges.csv"
+    for u, v in {
+        "https://www.freemanhealthnw.com/cms-hpt.txt": (200, "text/plain",
+            f"location-name: Freeman Neosho Hospital\nsource-page-url: https://www.freemanhealthnw.com/pt\nmrf-url: {neosho}\n"
+            "contact-name: x\ncontact-email: x@freemanhealthnw.com\n\n"
+            f"location-name: Siloam Springs Regional Hosp\nsource-page-url: https://www.freemanhealthnw.com/pt\nmrf-url: {siloam}\n"
+            "contact-name: x\ncontact-email: x@freemanhealthnw.com\n"),
+        "https://www.freemanhealthnw.com/": (200, "text/html",
+            f"<html><body>Siloam Springs Regional Hospital, 603 N Progress Ave, Siloam Springs, AR 72761"
+            f"<footer><a href='{neosho}'>Standard Charges (machine readable)</a></footer></body></html>"),
+        neosho: (200, "text/csv", CMS_CSV.format(name="Freeman Neosho Hospital", date="2026-10-01", addr="113 W Hickory St, Neosho, MO 64850")),
+        siloam: (200, "text/csv", CMS_CSV.format(name="Siloam Springs Regional Hospital", date="2026-10-01",
+                                                 addr="603 N Progress Ave, Siloam Springs, AR 72761")),
+    }.items():
+        monkeypatch.setitem(SITES, u, v)
+    h = dict(H_REAGAN, ccn="040001", name="Siloam Springs Regional Hospital", address="603 N Progress Ave",
+             city="Siloam Springs", state="AR", zip="72761", hpt_txt_domain="freemanhealthnw.com")
+    r = rh.review(pol, h, [], set())
+    assert r["price_file"] == siloam, r["price_file"]
+    assert r["machine_readable"].startswith("yes")
+    assert r["file_names_hospital"] == "yes"
