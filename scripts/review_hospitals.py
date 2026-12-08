@@ -525,10 +525,14 @@ def file_verdict(f: dict) -> str:
 
 
 def _typo_of(a: str, b: str) -> bool:
-    """Same word, but for a few letters added or dropped (no letters swapped):
-    'missississippi' / 'mississippi' yes, 'northwest' / 'northeast' no."""
+    """Same word, but for a typo: a few letters added or dropped ('missississippi' / 'mississippi'),
+    or two neighbouring letters in each other's place ('tuscon' / 'tucson'). A letter changed for
+    another is a different word ('northwest' / 'northeast')."""
     if a == b:
         return True
+    if len(a) == len(b) >= 5:
+        diff = [i for i in range(len(a)) if a[i] != b[i]]
+        return len(diff) == 2 and diff[1] == diff[0] + 1 and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]]
     short, long_ = sorted((a, b), key=len)
     if len(short) < 5 or len(long_) - len(short) > 3:
         return False
