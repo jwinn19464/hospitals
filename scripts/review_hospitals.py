@@ -473,6 +473,11 @@ def file_verdict(f: dict) -> str:
         return "readable, but names another hospital: " + f.get("hospital_name", "")[:100]
     if f.get("ok"):
         return "yes: " + f["template"]
+    plain = {"xlsx": "Excel workbook (.xlsx); CMS requires its CSV or JSON template",
+             "pdf": "PDF; CMS requires its CSV or JSON template",
+             "html": "the link opens a web page, not a data file"}
+    if f.get("kind") in plain:
+        return "no: " + plain[f["kind"]]
     return "no: " + "; ".join(x for x in (f.get("template") or f.get("kind"), (f.get("notes") or [""])[0]) if x)
 
 

@@ -359,3 +359,10 @@ def test_names_forgive_small_misspellings_but_not_other_hospitals():
     assert rh.name_score("Council Oak Comprehensive Healthcare", "Tulsa", "Creek Nation Community Hospital") < 0.5
     assert rh.name_score("Northwest Mississippi Regional Medical Center", "Clarksdale", "Delta Health System") < 0.5
     assert rh.name_score("Northwest Medical Center", "Tucson", "Northeast Medical Center") < 0.9
+
+
+def test_plain_verdicts_for_excel_pdf_and_web_pages():
+    # Live: Council Oak's file is an .xlsx; the verdict led with zip internals.
+    assert rh.file_verdict({"status": 200, "kind": "xlsx", "notes": ["zip holds no CSV or JSON: [Content_Types].xml"]}) \
+        == "no: Excel workbook (.xlsx); CMS requires its CSV or JSON template"
+    assert rh.file_verdict({"status": 200, "kind": "pdf", "notes": []}).startswith("no: PDF")
