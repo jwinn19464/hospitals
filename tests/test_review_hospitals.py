@@ -303,3 +303,50 @@ def test_name_alone_on_a_system_site_does_not_confirm(pol, monkeypatch):
     r = rh.review(pol, h, [], set())
     assert r["best_website"] == "creekhealth.org"
     assert r["auto_verdict"] == "needs a person"
+
+
+def test_shared_system_site_hospital_page_site_search_and_multi_location_file(pol, monkeypatch):
+    # Live (2026-12-08): creekhealth.org serves several Creek Nation hospitals; Council Oak is in its
+    # Hospitals menu; the price page turns up through the site's search box (?s=price).
+    csv_url = "https://www.creekhealth.org/wp-content/uploads/730967185_mcn_standardcharges.csv"
+    multi = CMS_CSV.format(name="Muscogee Creek Nation Hospital & Clinics", date="2026-05-05",
+                           addr="10109 E 79th St, Tulsa, OK 74133 | 309 N 14th St, Okemah, OK 74859")
+    multi = multi.replace("Muscogee Creek Nation Hospital & Clinics,\"",
+                          "Council Oak Comprehensive Healthcare|Creek Nation Community Hospital,\"", 1)
+    home = ("<html><head><link rel='stylesheet' href='/wp-content/themes/x.css'></head><body>"
+            "<form action='/' method='get'><input type='search' name='s' placeholder=\"I'm looking for...\"></form>"
+            "<nav>Hospitals<a href='/council-oak/'>Council Oak Comprehensive Healthcare</a>"
+            "<a href='/cnch/'>Creek Nation Community Hospital</a><a href='/contact/'>Contact</a></nav></body></html>")
+    for u, v in {
+        "https://www.creekhealth.org/cms-hpt.txt": (200, "text/plain",
+            f"location-name: Muscogee Creek Nation Hospital & Clinics\nsource-page-url: https://www.creekhealth.org/pt\n"
+            f"mrf-url: {csv_url}\ncontact-name: x\ncontact-email: x@creekhealth.org\n"),
+        "https://www.creekhealth.org/": (200, "text/html", home),
+        "https://www.creekhealth.org/council-oak/": (200, "text/html",
+            "<html><body><h1>Council Oak Comprehensive Healthcare</h1><p>10109 E 79th St, Tulsa, OK 74133</p></body></html>"),
+        "https://www.creekhealth.org/?s=price+transparency": (200, "text/html",
+            "<html><body><h1>1 search results for price transparency</h1><a href='/price-transparency/'>Price Transparency</a></body></html>"),
+        "https://www.creekhealth.org/price-transparency/": (200, "text/html",
+            f"<html><body><a href='{csv_url}'>Standard charges (machine readable file)</a></body></html>"),
+        csv_url: (200, "text/csv", multi),
+    }.items():
+        monkeypatch.setitem(SITES, u, v)
+    h = dict(H_REAGAN, ccn="370244", name="Council Oak Comprehensive Healthcare", address="10109 E 79th St",
+             city="Tulsa", state="OK", zip="74133", hpt_txt_domain="creekhealth.org")
+    r = rh.review(pol, h, [], set())
+    assert r["shared_site"].endswith("/council-oak/")
+    assert r["price_link_found_by"] == "site search"
+    assert r["price_page"].endswith("/price-transparency/")
+    assert r["machine_readable"].startswith("yes")
+    assert "file lists 2 locations including this hospital" in r["file_notes"]
+    assert "Shared health-system site" in r["to_check"]
+    assert r["best_evidence"].startswith("hospital's page shows") and "74133" in r["best_evidence"]
+
+
+def test_file_link_words_seen_on_real_price_pages():
+    # creekhealth.org: "View Standard Charge File" (singular), to a link with no file extension.
+    links = [("https://www.creekhealth.org/cdm.aspx?id=7", "View Standard Charge File"),
+             ("https://www.creekhealth.org/estimator", "Patient Price Estimator"),
+             ("https://www.nwmrmc.org/x", "Hospital Charges Listing (machine readable format)"),
+             ("https://www.creekhealth.org/careers", "Careers")]
+    assert [u for u, _ in rh.file_links(links)] == ["https://www.creekhealth.org/cdm.aspx?id=7", "https://www.nwmrmc.org/x"]

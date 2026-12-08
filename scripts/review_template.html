@@ -72,12 +72,15 @@ function card(r){
   <div class="links">${site?a('https://'+site,'Open website'):''}${site?a('https://'+site+'/cms-hpt.txt','cms-hpt.txt'):''}${a(r.price_page,'Price page')}${a(r.price_file,'Price file')}${a(r.estimator,'Estimator')}${r.website_now&&r.website_now!==site?a('https://'+r.website_now,'Website now'):''}</div>
   ${r.price_page_claims_machine_readable?'<div class="sub">The price page says its file is machine readable.</div>':''}
   ${todo.length?`<ul class="todo">${todo.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  ${r.shared_site?`<div class="sub">Shared health-system site: ${a(r.shared_site.split(': ').pop(),'this hospital\'s page')}</div>`:''}
+  ${r.price_link_found_by==='site search'?'<div class="sub">Price link found through the site\'s search box.</div>':''}
   ${r.suggested_domains_row?`<div class="sub">Suggested registry row: <code>${esc(r.suggested_domains_row)}</code></div>`:''}
   <fieldset><legend>Which website is this hospital's?</legend>
    ${site&&site!==r.website_now?radio('website','suggested','Best website found ('+esc(site)+')'):''}
    ${r.website_now?radio('website','current','Keep the current one ('+esc(r.website_now)+')'):''}
    ${radio('website','other','Another one:')} <input type="text" data-ccn="${r.ccn}" data-k="other" value="${esc(d.other||'')}" placeholder="example.org">
    ${radio('website','unsure','Not sure')}
+   <label><input type="checkbox" data-ccn="${r.ccn}" data-k="shared" ${d.shared==='yes'?'checked':''}>Shared health-system site (serves several hospitals)</label>
   </fieldset>
   <fieldset><legend>Price file, checked by hand</legend>
    ${radio('file','readable','Opens, CSV or JSON, has this hospital\'s prices')}
@@ -96,7 +99,7 @@ function draw(){
   const done=ROWS.filter(r=>(dec[r.ccn]||{}).website).length;
   document.getElementById('n').textContent=`${rows.length} shown${rows.length>200?' (first 200)':''} · ${done} of ${ROWS.length} reviewed`;
 }
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.ccn)return;(dec[t.dataset.ccn]=dec[t.dataset.ccn]||{})[t.dataset.k]=t.value;dec[t.dataset.ccn].at=new Date().toISOString().slice(0,10);save();if(t.dataset.k==='website')t.closest('.card').classList.add('done');document.getElementById('n').textContent=document.getElementById('n').textContent.replace(/\d+ of/,ROWS.filter(r=>(dec[r.ccn]||{}).website).length+' of')});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.ccn)return;(dec[t.dataset.ccn]=dec[t.dataset.ccn]||{})[t.dataset.k]=t.type==='checkbox'?(t.checked?'yes':''):t.value;dec[t.dataset.ccn].at=new Date().toISOString().slice(0,10);save();if(t.dataset.k==='website')t.closest('.card').classList.add('done');document.getElementById('n').textContent=document.getElementById('n').textContent.replace(/\d+ of/,ROWS.filter(r=>(dec[r.ccn]||{}).website).length+' of')});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ccn&&t.type==='text'){(dec[t.dataset.ccn]=dec[t.dataset.ccn]||{})[t.dataset.k]=t.value;save()}});
 ['f','d','q'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
 document.getElementById('exp').addEventListener('click',()=>{
@@ -105,7 +108,8 @@ document.getElementById('exp').addEventListener('click',()=>{
   const lines=['ccn,name,website_decision,website,file_check,notes,reviewer,reviewed_on'];
   for(const r of ROWS){const d=dec[r.ccn];if(!d||!d.website)continue;
     const w=d.website==='suggested'?r.best_website:d.website==='current'?r.website_now:d.website==='other'?(d.other||'').trim().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,''):'';
-    lines.push([r.ccn,r.name,d.website,w,d.file||'',d.notes||'',who,d.at||''].map(q).join(','))}
+    const notes=[d.shared==='yes'&&w?'shared health-system website':'',d.notes||''].filter(Boolean).join('; ');
+    lines.push([r.ccn,r.name,d.website,w,d.file||'',notes,who,d.at||''].map(q).join(','))}
   const b=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='review-decisions.csv';l.click();
 });
 draw();

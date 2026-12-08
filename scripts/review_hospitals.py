@@ -81,7 +81,7 @@ PRICE_LINK = re.compile(r"price[\s_-]*transparen|standard[\s_-]*charge|charge[\s
                         r"hospital[\s_-]*charges|patient[\s_-]*(cost|price|financial)", re.I)
 FILE_LINK = re.compile(r"\.(csv|json|zip|xlsx?|txt)(\?|#|$)|standard[_-]?charges|charge[_-]?master|"
                        r"fileType=(csv|json)|/download", re.I)
-FILE_TEXT = re.compile(r"machine[\s-]*readable|standard\s*charges|charges?\s*listing|charge\s*master|"
+FILE_TEXT = re.compile(r"machine[\s-]*readable|standard\s*charges?(\s*file)?|charges?\s*listing|charge\s*master|"
                        r"chargemaster|download", re.I)
 ESTIMATOR = re.compile(r"estimat", re.I)
 CLAIM = re.compile(r"machine[\s-]*readable", re.I)
@@ -94,7 +94,7 @@ QUEUE_COLS = [
     "price_page", "price_page_claims_machine_readable", "estimator", "price_file", "file_format",
     "file_template", "file_names_hospital", "file_hospital_name", "file_address", "file_ein",
     "file_last_updated_on", "file_age_days", "file_notes", "sample",
-    "auto_verdict", "machine_readable", "suggested_domains_row", "to_check", "blocked", "search_hits", "candidates",
+    "auto_verdict", "machine_readable", "suggested_domains_row", "to_check", "blocked", "shared_site", "price_link_found_by", "search_hits", "candidates",
     "checked_at",
 ]
 
@@ -433,8 +433,10 @@ def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
     if e and eins and e.replace("-", "") not in eins:
         notes.append(f"EIN {e} differs from the EIN we know for this CCN ({', '.join(sorted(eins))})")
     named = " / ".join(dict.fromkeys(n for n in (tpl["hospital_name"], tpl["location_name"]) if n))
-    sc = max(discover.hospital_score(h["name"], h["city"], tpl["hospital_name"]) if tpl["hospital_name"] else 0,
-             discover.hospital_score(h["name"], h["city"], tpl["location_name"]) if tpl["location_name"] else 0)
+    locs = [x.strip() for x in re.split(r"\s*\|\s*", tpl["location_name"]) if x.strip()]
+    sc = max([discover.hospital_score(h["name"], h["city"], n) for n in [tpl["hospital_name"], *locs] if n] or [0])
+    if len(locs) > 1:
+        notes.append(f"file lists {len(locs)} locations" + (" including this hospital" if sc >= 0.8 else ""))
     z = str(h["zip"]).split("-")[0].zfill(5)[:5]
     addr_ok = bool(tpl["address"]) and z in tpl["address"]
     names_hospital = "yes" if sc >= 0.8 or addr_ok else ("no" if named.strip() and sc < 0.5 else "")
@@ -519,10 +521,44 @@ def entry_score(h: dict, loc: str) -> float:
                discover.hospital_score(h.get("pos_name") or h["name"], h["city"], loc))
 
 
+SEARCH_NAMES = ("s", "q", "query", "search", "keyword", "keywords", "term", "k", "searchtext", "search_api_fulltext")
+
+
+def site_search_urls(body: bytes, base: str, words=("price transparency", "price")) -> list[str]:
+    """Search URLs for the site's own search box: its form if the page has one, else WordPress's ?s=."""
+    text = http.decode_text(body)
+    for m in re.finditer(r"<form\b([^>]*)>(.*?)</form>", text, re.I | re.S):
+        attrs, inner = m.group(1), m.group(2)
+        if re.search(r'method\s*=\s*["\']?post', attrs, re.I):
+            continue
+        name = next((n for n in re.findall(r'<input\b[^>]*\bname\s*=\s*["\']([^"\']+)', inner, re.I)
+                     if n.lower() in SEARCH_NAMES), None)
+        if name:
+            act = re.search(r'action\s*=\s*["\']([^"\']*)', attrs, re.I)
+            url = up.urljoin(base, htmlmod.unescape(act.group(1)) if act and act.group(1) else base)
+            return [url + ("&" if "?" in url else "?") + up.urlencode({name: w}) for w in words]
+    if "wp-content" in text or "wp-json" in text:
+        root = up.urljoin(base, "/")
+        return [root + "?" + up.urlencode({"s": w}) for w in words]
+    return []
+
+
+def hospital_page(links, h: dict, domain: str) -> str:
+    """On a health system's site, its link for this hospital (e.g. a Hospitals menu item)."""
+    best, best_sc = "", 0.0
+    for u, t in links:
+        if same_site(u, domain) and 3 <= len(t) <= 120:
+            sc = discover.hospital_score(h["name"], h.get("city", ""), t)
+            if sc > best_sc:
+                best, best_sc = u.split("#")[0], sc
+    return best if best_sc >= 0.8 else ""
+
+
 def read_site(pol: Polite, h: dict, domain: str) -> dict:
     """What a candidate website says about this hospital."""
     site = {"domain": domain, "lists": "", "score": 0.0, "mrf": "", "issue": "", "shows": "",
-            "price_page": "", "claims": False, "estimator": "", "files": []}
+            "price_page": "", "claims": False, "estimator": "", "files": [], "shared": False, "hospital_page": "",
+            "found_by": ""}
     pol.show(f"Reading cms-hpt.txt on {domain}", f"https://www.{domain}/cms-hpt.txt")
     got = discover.fetch_domain(pol.sess, domain)  # cms-hpt.txt: required to be open, so no robots.txt check
     site["issue"] = got["domain"]["access_issue"] if got["domain"]["source"] != "live" else ""
@@ -547,7 +583,33 @@ def read_site(pol: Polite, h: dict, domain: str) -> dict:
     links, text = parse_page(home.body, home.final_url)
     site["shows"] = address_shown(text, h) or ("home page shows the hospital's name" if name_shown(text, h["name"]) else "")
     pol.show(f"Home page: {site['shows'] or 'no address or name of this hospital found'}")
+    # A health system's site (several hospitals): note its page for this hospital, and look there too.
+    others = [e for e in got["entries"] if entry_score(h, e.get("location_name", "")) < 0.6]
+    hp = hospital_page(links, h, domain)
+    if hp and (len(got["entries"]) > 1 or others or site["score"] < 0.8):
+        site.update(shared=True, hospital_page=hp)
+        pol.show(f"Shared health-system site; it has a page for this hospital: {hp}")
+        f = pol.page(hp)
+        if f and f.status == 200 and f.body:
+            hl, htext = parse_page(f.body, f.final_url)
+            links = hl + links
+            if not site["shows"].startswith("home page shows") or "name" in site["shows"]:
+                site["shows"] = (address_shown(htext, h) or site["shows"]).replace("home page", "hospital's page")
     pages = price_links(links, domain)[:MAX_PAGES]
+    if pages:
+        site["found_by"] = "link on the page"
+    if not pages:   # last resort, as a person does: the site's own search box
+        for su in site_search_urls(home.body, home.final_url)[:2]:
+            pol.show(f"No price link found; using the site's search: {su}")
+            f = pol.page(su)
+            if not (f and f.status == 200 and f.body):
+                continue
+            sl, _ = parse_page(f.body, f.final_url)
+            pages = [u for u in price_links(sl, domain) if "?" not in u or "s=" not in u][:MAX_PAGES]
+            if pages:
+                site["found_by"] = "site search"
+                pol.show(f"Site search found: {pages[0]}")
+                break
     pol.show(f"Price-transparency links on the home page: {len(pages)}" + (f" (first: {pages[0]})" if pages else ""))
     found = file_links([(u, t) for u, t in links if PRICE_LINK.search(t) or FILE_TEXT.search(t)])
     est = [u for u, t in links if ESTIMATOR.search(t)]
@@ -635,6 +697,9 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str], search_key: s
         todo.append("The price page says the file is machine readable, but the automatic check did not agree")
     if not files:
         todo.append("Find the price transparency page by hand (menu, footer, or Patients/Billing section)")
+    if best and best["shared"]:
+        todo.append("Shared health-system site: check that the system's price file covers this hospital, "
+                    "or that its own page links a file")
     if blocked:
         todo.append("Website or file refused our crawler: check it in a browser")
     row_suggest = ""
@@ -660,6 +725,8 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str], search_key: s
         "file_notes": "; ".join(f.get("notes", [])), "sample": sample, "auto_verdict": verdict,
         "machine_readable": mr, "suggested_domains_row": row_suggest, "to_check": " | ".join(todo),
         "blocked": "; ".join(blocked),
+        "shared_site": ("yes; page for this hospital: " + best["hospital_page"]) if best and best["shared"] else "",
+        "price_link_found_by": best["found_by"] if best else "",
         "search_hits": "; ".join(f"#{x['rank']} {x['domain']}" for x in hits),
         "candidates": json.dumps([{k: s[k] for k in ("domain", "lists", "score", "shows", "issue", "price_page")}
                                   | {"files": s["files"][:5]} for s in sites]),
