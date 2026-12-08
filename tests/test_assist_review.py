@@ -2,6 +2,7 @@
 hospital site on this machine. Skipped where Playwright or its browser is not installed."""
 
 import csv
+import json
 import http.server
 import threading
 
@@ -313,3 +314,45 @@ def test_script_buttons_are_not_taken_for_file_links():
     links, _ = ar.rh.parse_page(b"<a href='#'>VIEW STANDARD CHARGE FILE</a><a href='javascript:void(0)'>Download</a>"
                                 b"<a href='/f.csv'>Standard charges</a>", "https://www.creekhealth.org/price-transparency/")
     assert [u for u, _ in ar.rh.file_links(links)] == ["https://www.creekhealth.org/f.csv"]
+
+
+def test_the_path_is_recorded_as_a_straight_line_and_patterns_are_read_from_it(site, tmp_path, monkeypatch):
+    # The person opens Patients (a wrong turn), goes back, then Billing (footer) > Price Transparency
+    # > downloads the file. The saved path has no detour, and the pattern report reads it.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setattr(ar, "DOWNLOADS", tmp_path / "downloads")
+    for k, v in {
+        "/h": "<html><body><nav><a id='pat' href='/patients'>Patients</a></nav><p>1300 North Main Big Lake, TX 76932</p>"
+              "<footer><a id='bill' href='/billing'>Billing</a></footer></body></html>",
+        "/patients": "<html><body><a href='/visit'>Visiting hours</a></body></html>",
+        "/billing": "<html><body><a id='pt' href='/price'>Price Transparency</a></body></html>",
+    }.items():
+        monkeypatch.setitem(PAGES, k, v)
+    hs = [dict(ccn="451301", name="Reagan Memorial Hospital", address="1300 N Main Avenue", city="Big Lake",
+               state="TX", zip="76932", start_url=site + "/h")]
+    a = ar.Assist(hs, "tester", out=tmp_path / "o.csv")
+    steps = [("1. ", lambda p: p.click("#pat")),
+             ("/patients", lambda p: p.go_back()),
+             ("taken back", lambda p: p.click("#bill")),
+             ("Billing (footer)", lambda p: p.click("text=Price Transparency")),
+             ("Price Transparency (page)", lambda p: p.click("#dl")),
+             ("Saved:", lambda p: click_panel(p, "Check")),
+             ("Machine says", lambda p: click_panel(p, "Save & next"))]
+
+    def person(page):
+        if steps and steps[0][0] in panel_text(page):
+            steps.pop(0)[1](page)
+
+    ar.run(a, headless=True, profile=tmp_path / "p", script=person, give_up_after=60)
+    rec = json.loads((tmp_path / "paths.jsonl").read_text().splitlines()[-1])
+    kinds = [(x["kind"], x["via_text"], x["via_where"]) for x in rec["steps"]]
+    assert [k[1] for k in kinds] == ["", "Billing", "Price Transparency", "Hospital Charges Listing (machine readable format)"], kinds
+    assert kinds[1][2] == "footer" and kinds[-1][0] == "file"
+    assert rec["backtracks"] == 1 and not any("/patients" in x["url"] for x in rec["steps"])
+    from scripts import path_patterns as pp
+    an = pp.analyse(pp.load(tmp_path / "paths.jsonl"))
+    assert an["clicks to file"][3] == 1
+    assert an["first link sat in"]["footer"] == 1
+    assert an["whole trails"]["billing > price transparency > FILE"] == 1
+    assert an["file hosted on"]["the hospital's own site"] == 1

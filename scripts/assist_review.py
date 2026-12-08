@@ -46,10 +46,11 @@ import review_hospitals as rh  # noqa: E402
 from hpthub import discover, http  # noqa: E402
 
 OUT = rh.REVIEW_DIR / "assisted-decisions.csv"
+PATHS = rh.REVIEW_DIR / "paths.jsonl"      # one line per saved hospital: the straight path to its price file
 DOWNLOADS = rh.REVIEW_DIR / "downloads"    # files you download in the window, named <CCN>_<file name>
 PROFILE = rh.REVIEW_DIR / "browser-profile"
 COLS = ["ccn", "name", "website_decision", "website", "file_check", "notes", "reviewer", "reviewed_on",
-        "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked"]
+        "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked", "path"]
 FILE_CHECKS = {"readable": "Opens, CSV or JSON, has this hospital's prices",
                "other_hospital": "Belongs to another hospital or only the system",
                "not_readable": "Not machine readable (PDF, web page, broken)",
@@ -92,6 +93,9 @@ class Assist:
         self.website = self.price_page = self.file = ""
         self.shared = False             # the site serves several hospitals (a health system's)
         self.log: list[str] = []        # what the machine did after "Take over from here"
+        self.path: list[dict] = []      # straight line to the file: going back removes the steps after
+        self.backtracks = 0
+        self.last_click: dict | None = None
         self.running = False
         self.stop = False
         self.hpt = ""                   # what cms-hpt.txt lists
@@ -116,7 +120,8 @@ class Assist:
                 "suggest": h.get("best_website", ""),
                 "website": self.website, "shared": self.shared, "hpt": self.hpt, "price_page": self.price_page, "file": self.file,
                 "picking": self.picking, "busy": self.busy, "log": self.log[-6:], "running": self.running,
-                "local": self.local.name if self.local else "", "result": self.result, "seen": self.seen[-6:],
+                "local": self.local.name if self.local else "",
+                "path": [step_label(x) for x in self.path], "backtracks": self.backtracks, "result": self.result, "seen": self.seen[-6:],
                 "checks": FILE_CHECKS}
 
     def start_url(self) -> str:
@@ -182,6 +187,48 @@ class Assist:
                        "names": f.get("hospital_name", ""), "updated": f.get("last_updated_on", ""),
                        "template": f.get("template", "")}
 
+    # -- the path: what the person (or the machine, after Take over) opened, in a straight line
+    def clicked(self, text: str, href: str, where: str):
+        self.last_click = {"text": " ".join((text or "").split())[:80], "href": href.split("#")[0], "where": where,
+                           "t": time.monotonic()}
+
+    def navigated(self, url: str, title: str = ""):
+        if not url.startswith("http"):
+            return
+        u = url.split("#")[0]
+        urls = [x["url"] for x in self.path]
+        if u in urls:                       # back to a page already on the path: drop the detour
+            i = urls.index(u)
+            if i < len(self.path) - 1:
+                self.backtracks += 1
+                del self.path[i + 1:]
+            return
+        c = self.last_click
+        via = c if c and (c["href"] == u or time.monotonic() - c["t"] < 6) else None
+        self.last_click = None
+        host = (up.urlparse(u).hostname or "").lower().removeprefix("www.")
+        q = up.parse_qs(up.urlparse(u).query)
+        kind = ("search engine" if re.search(r"(^|\.)(google|bing|duckduckgo|yahoo)\.", host) else
+                "site search" if any(k in q for k in rh.SEARCH_NAMES) else "page")
+        self.path.append({"url": u, "host": host, "title": (title or "")[:100], "kind": kind,
+                          "via_text": via["text"] if via else "", "via_where": via["where"] if via else "",
+                          "by": "machine" if self.running else "you",
+                          "search_words": " ".join(sum((q[k] for k in rh.SEARCH_NAMES if k in q), []))[:80]})
+
+    def reached_file(self, url: str, text: str = ""):
+        """The last step: the price file (downloaded, picked, or found by the machine)."""
+        self.path = [x for x in self.path if x["kind"] != "file"]
+        c = self.last_click
+        self.path.append({"url": url, "host": (up.urlparse(url).hostname or "").lower().removeprefix("www."),
+                          "title": "", "kind": "file", "via_text": text or (c["text"] if c else ""),
+                          "via_where": c["where"] if c else "", "by": "machine" if self.running else "you",
+                          "search_words": ""})
+
+    def undo_step(self):
+        if self.path:
+            self.path.pop()
+            self.backtracks += 1
+
     def took_over(self, site: dict):
         """Fill in what the machine found after taking over on the hospital's site."""
         self.website = self.website or site["domain"]
@@ -235,10 +282,27 @@ class Assist:
                 "website": self.website if wd != "unsure" else "", "file_check": file_check, "notes": note,
                 "reviewer": self.reviewer, "reviewed_on": dt.date.today().isoformat(),
                 "price_page": self.price_page, "price_file": self.file, "cms_hpt_lists": self.hpt,
-                "machine_said": self.result.get("verdict", ""), "how_checked": self.how}
+                "machine_said": self.result.get("verdict", ""), "how_checked": self.how,
+                "path": json.dumps(self.path_record()["steps"])}
+
+    def path_record(self) -> dict:
+        """The path from the hospital's own site to the file (searches before it kept as one step)."""
+        steps, i = self.path, 0
+        while i < len(steps) - 1 and steps[i]["kind"] == "search engine":
+            i += 1
+        lead = steps[:i]
+        return {"ccn": self.h["ccn"], "name": self.h.get("name", ""), "state": self.h.get("state", ""),
+                "website": self.website, "shared": self.shared, "file": self.file,
+                "verdict": self.result.get("verdict", ""), "searched": bool(lead),
+                "search_words": next((x["search_words"] for x in lead if x["search_words"]), ""),
+                "steps": [{k: v for k, v in x.items() if k != "search_words" or v} for x in steps[i:]],
+                "backtracks": self.backtracks, "reviewer": self.reviewer, "date": dt.date.today().isoformat()}
 
     def save(self, row: dict):
         self.out.parent.mkdir(parents=True, exist_ok=True)
+        if any(x["kind"] != "search engine" for x in self.path):
+            with (self.out.parent / PATHS.name).open("a", encoding="utf-8") as f:
+                f.write(json.dumps(self.path_record()) + "\n")
         old = {}
         if self.out.exists():
             with self.out.open(newline="", encoding="utf-8") as f:
@@ -252,6 +316,7 @@ class Assist:
     def next(self):
         self.i += 1
         self.reset()
+        self.path, self.backtracks, self.last_click = [], 0, None
 
 
 class LocalFile(rh.Polite):
@@ -309,6 +374,9 @@ PANEL_JS = r"""
         : `<button class="p1" data-a="takeover" title="On the hospital's site: the machine looks for the price link (footer, menu, Contact, site search) and the file, in this window">Take over from here</button>
            ${(S.log || []).length ? `<details><summary class="s">What the machine did</summary>${S.log.map(l => `<div class="s">· ${esc(l)}</div>`).join('')}</details>` : ''}`}
       ${S.busy && !S.running ? `<div class="row m">${esc(S.busy)}</div>` : ''}
+      ${(S.path || []).length ? `<div class="row"><b>Your path${S.backtracks ? ` (${S.backtracks} step${S.backtracks > 1 ? 's' : ''} taken back)` : ''}</b>
+        ${S.path.map((l, i) => `<div class="s">${i + 1}. ${esc(l)}</div>`).join('')}
+        <button data-a="undo">Undo last step</button></div>` : ''}
       <div class="row"><b>Website</b>${esc(S.website) || '—'}${S.shared ? ' <span class="s">(shared health-system site)</span>' : ''}${S.hpt ? `<div class="s">cms-hpt.txt: ${esc(S.hpt)}</div>` : ''}</div>
       <button data-a="website">This site is the hospital's</button><button data-a="shared">Shared system site</button>
       <div class="row"><b>Price page</b>${esc(S.price_page) || '—'}</div>
@@ -338,6 +406,16 @@ PANEL_JS = r"""
     });
   }
   window.__hptRender = s => { S = s; draw(); };
+  // Record every link the person clicks, with where it sat on the page.
+  document.addEventListener('click', e => {
+    if (!e.isTrusted || (host && e.composedPath().includes(host))) return;
+    const a = e.target.closest && e.target.closest('a[href], button');
+    if (!a) return;
+    const where = a.closest('footer, [class*="footer" i]') ? 'footer' : a.closest('header, [class*="header" i]') ? 'header'
+      : a.closest('nav, [role="navigation"], [class*="menu" i], [class*="nav" i]') ? 'menu' : 'page';
+    const text = (a.innerText || a.getAttribute('aria-label') || a.title || '').trim();
+    try { window.hptAct('click', JSON.stringify({text, href: a.href || '', where})); } catch (_) {}
+  }, true);
   // In pick mode, the next click on a link is captured, not followed.
   document.addEventListener('click', e => {
     // Only the person's own clicks: a site's script "clicking" a hidden link to start a download is let through.
@@ -359,6 +437,18 @@ PANEL_JS = r"""
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 """
+
+
+def step_label(x: dict) -> str:
+    """One line for a path step, e.g. 'Price Transparency (footer) → nwmrmc.org/price.html'."""
+    if x["kind"] == "search engine":
+        return "Web search" + (f": {x['search_words']}" if x.get("search_words") else "")
+    if x["kind"] == "site search":
+        return f"Site search: {x.get('search_words', '')}"
+    where = f" ({x['via_where']})" if x.get("via_where") else ""
+    who = " [machine]" if x.get("by") == "machine" else ""
+    target = "file" if x["kind"] == "file" else (x["host"] + up.urlparse(x["url"]).path)[:60]
+    return (f"{x['via_text']}{where} → {target}" if x.get("via_text") else target) + who
 
 
 def browser_session(context, page):
@@ -389,6 +479,10 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
             assist.picking = not assist.picking
         if action == "stop":
             assist.stop = True
+        if action == "click":     # recorded at once: the page may be leaving
+            c = json.loads(arg)
+            assist.clicked(c.get("text", ""), c.get("href", ""), c.get("where", ""))
+            pending.remove((action, arg))
         return assist.state()
 
     with sync_playwright() as p:
@@ -410,9 +504,15 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                 pass
 
         ctx.on("response", on_response)
+
+        def watch_nav(pg):
+            pg.on("framenavigated", lambda fr: fr == pg.main_frame and pending.append(("nav", (fr.url, ""))))
+
+        ctx.on("page", watch_nav)
         ctx.on("page", lambda pg: pg.on("download", on_download))
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.on("download", on_download)
+        watch_nav(page)
 
         def push():
             for pg in ctx.pages:
@@ -459,6 +559,8 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                         site = rh.read_site(pol, assist.h, domain_of(cur.url), home_url=cur.url)
                         assist.took_over(site)
                         if assist.file:
+                            assist.reached_file(assist.file, "found by the machine")
+                        if assist.file:
                             narrate("Checking the file…")
                             assist.browser_sess = browser_session(ctx, cur)
                             assist.check()
@@ -491,15 +593,21 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                         assist.local, assist.local_url = path, d.url if d.url.startswith("http") else ""
                     except Exception as e:  # noqa: BLE001
                         assist.log.append(f"Could not save the download: {type(e).__name__}")
+                    assist.reached_file(d.url if d.url.startswith("http") else str(path.name))
                     if d.url.startswith("http"):
                         assist.file, assist.picking = d.url, False
                         assist.website = assist.website or domain_of(cur.url)
                     elif assist.local:
                         assist.file, assist.picking = assist.local.name, False
+                elif action == "nav":
+                    assist.navigated(*arg)
+                elif action == "undo":
+                    assist.undo_step()
                 elif action == "seen":
                     assist.saw(arg)
                 elif action in ("picked", "file"):
                     assist.file, assist.picking = arg, False
+                    assist.reached_file(arg)
                     assist.website = assist.website or domain_of(cur.url if action == "picked" else arg)
                 elif action == "check":
                     busy("Reading the start of the file…")

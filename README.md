@@ -177,6 +177,13 @@ Search API (set `BRAVE_SEARCH_API_KEY`); results that are directories (Healthgra
 whose title doesn't match the hospital are ignored. In watch mode, when a page shows no price link,
 the crawler opens the ☰ menu and then sections like Contact, Patients or Billing, as a person would.
 
+Assisted mode also records your path to each file: every link you click, its words and where it
+sat (header, menu, footer, page). Going back removes the steps after, so each saved path is a
+straight line from the hospital's site to its file (`data/review/paths.jsonl`).
+`python scripts/path_patterns.py` reads all paths and reports how many clicks it takes, where the
+first link sits, the link words at each step, common trails, files on other sites or vendors, and
+words that led to prices that the crawler doesn't weigh yet (to add to `LEAD_WORDS`).
+
 Decisions from all of these go to `data/review/assisted-decisions.csv` or the review page's export, and
 `scripts/apply_review.py` applies either. `review_hospitals.py --skip-reviewed` then leaves out the
 hospitals already decided by hand. Assisted and watch modes need `pip install playwright` and
