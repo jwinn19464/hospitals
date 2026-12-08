@@ -710,7 +710,7 @@ ccn,domains,source,note
 452091,continuecare.org longview.continuecare.org,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 673038,memorialhermann.org,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 673031,methodist-rehab.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
-452083,jeffersonhealth.org midjeffextendedcare.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
+452083,midjeffextendedcare.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl; jeffersonhealth.org removed, this hospital is not part of Jefferson Health, see #52"
 673049,ernesthealth.com nbrrh.ernesthealth.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 670784,northrunnelshospital.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 673072,pamhealth.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"

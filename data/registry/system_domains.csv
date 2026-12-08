@@ -77,7 +77,7 @@ pattern,domains,system
 \bpromedica\b,promedica.org,ProMedica
 \bsumma\b,summahealth.org,Summa
 \bjefferson hospital\b.*\bPA\b,ahn.org,AHN
-\bjefferson\b(?!.*\b(LA|AR)\b)|\bjefferson health\b,jeffersonhealth.org,Jefferson Health
+\bjefferson\b(?!.*\b(LA|AR)\b).*\b(PA|NJ)\b|\bjefferson health\b,jeffersonhealth.org,Jefferson Health
 \bpenn presbyterian\b|\bhospital of univ of pennsylvania\b|\bpennsylvania hospital\b|\blancaster general\b|\bchester county hospital\b,pennmedicine.org,Penn Medicine
 \bgeisinger\b,geisinger.org,Geisinger
 \bwellspan\b,wellspan.org,WellSpan
