@@ -47,6 +47,14 @@ def test_jefferson_state_code_is_case_sensitive():
     assert assigned_system("Jefferson Hospital", "NJ") == "Jefferson Health"
 
 
+def test_jefferson_rule_is_scoped_to_pa_and_nj():
+    # The bare \bjefferson\b catch-all used to label any hospital with
+    # "jefferson" in its name as Jefferson Health, regardless of state.
+    # Jefferson Health only operates in PA and NJ (#52).
+    assert assigned_system("Jefferson County Hospital", "OK") != "Jefferson Health"
+    assert assigned_system("Jefferson Stratford Hospital", "NJ") == "Jefferson Health"
+
+
 def test_state_code_right_after_a_word_boundary_escape():
     # Most rules write the state code straight after \b, e.g. \bIN\b, not
     # inside a group like \b(LA|AR)\b. The literal "b" of that \b is itself
