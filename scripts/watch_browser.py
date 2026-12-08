@@ -231,7 +231,8 @@ class WatchPolite(rh.Polite):
 
 PRICE_RE = r"/price[\s_-]*transparen|standard[\s_-]*charge|chargemaster|machine[\s-]*readable|price[\s_-]*estimat|hospital[\s_-]*charges/i"
 SECTIONS = ["Contact", "Patients", "Patient Resources", "Patients & Visitors", "Patient Information", "Billing",
-            "Billing & Insurance", "Patient Info", "Financial Services", "About", "About Us", "Resources"]
+            "Billing & Insurance", "Billing Information", "Financial Information", "Patient Info",
+            "Financial Services", "About", "About Us", "Resources"]
 # Clicks the first visible menu button (☰), if any. Returns whether one was clicked.
 OPEN_MENU_JS = r"""() => {
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };

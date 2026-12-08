@@ -105,7 +105,7 @@ class FakeWeb:
 
     def get(self, url, headers=None, **k):
         self.seen.append(url)
-        url = re.sub(r"^https://(?!www\.)(nwmrmc|reaganhealth|deltahealthsystem|gonzaleshealthcare|blocked-example)",
+        url = re.sub(r"^https://(?!www\.)(nwmrmc|reaganhealth|deltahealthsystem|gonzaleshealthcare|blocked-example|freemanhealthnw|freemanhealth)",
                      r"https://www.\1", url)
         if url not in SITES:
             return Resp(url, 404, "text/html", b"<html>not found</html>")
@@ -393,3 +393,43 @@ def test_on_a_system_site_the_hospitals_own_file_is_found_not_a_sisters(pol, mon
     assert r["price_file"] == siloam, r["price_file"]
     assert r["machine_readable"].startswith("yes")
     assert r["file_names_hospital"] == "yes"
+
+
+def test_freeman_trail_billing_section_offsite_price_page_and_the_right_download_row(pol, monkeypatch):
+    # Live (2026-12-08), as the reviewer found it: freemanhealthnw.com > Patients & Visitors >
+    # Financial Information > "Price Information" -> freemanhealth.com/price-transparency/, a list of
+    # 8 files each behind a bare "Download"; Siloam Springs' is 7th, as "Siloam Springs Medical Center".
+    rows = ["Freeman Joplin - West", "Freeman Joplin - East", "Freeman Fort Scott Hospital, Inc.", "Freeman Neosho",
+            "Freeman Health System - Bentonville Medical Center", "Freeman Health System - Springdale Medical Center",
+            "Freeman Health System - Siloam Springs Medical Center", "Freeman Health System - Willow Creek Medical Center"]
+    base = "https://www.freemanhealth.com/files/"
+    lst = "".join(f"<div class='row'><span>CSV</span><span>{r} Standard Charges and Machine-Readable File</span>"
+                  f"<a href='{base}{i}.csv'>Download</a></div>" for i, r in enumerate(rows))
+    siloam = base + "6.csv"
+    pages = {
+        "https://www.freemanhealthnw.com/cms-hpt.txt": (404, "text/html", "not found"),
+        "https://www.freemanhealthnw.com/": (200, "text/html",
+            "<html><body><h1>Freeman Health System - Siloam Springs</h1><p>603 N Progress Ave, Siloam Springs, AR 72761</p>"
+            "<nav><a href='/patients-visitors'>Patients &amp; Visitors</a><a href='/careers'>Careers</a></nav></body></html>"),
+        "https://www.freemanhealthnw.com/patients-visitors": (200, "text/html",
+            "<html><body><a href='/financial-information'>Financial Information</a><a href='/events'>Events</a></body></html>"),
+        "https://www.freemanhealthnw.com/financial-information": (200, "text/html",
+            "<html><body><a href='/billing-insurance'>Billing &amp; Insurance</a>"
+            "<a href='https://www.freemanhealth.com/price-transparency/'>Price Information</a></body></html>"),
+        "https://www.freemanhealth.com/price-transparency/": (200, "text/html",
+            f"<html><body><h2>Freeman Health System machine-readable files</h2>{lst}</body></html>"),
+    }
+    for i, r in enumerate(rows):
+        pages[f"{base}{i}.csv"] = (200, "text/csv", CMS_CSV.format(name=r, date="2026-10-01", addr="1 Main St, Joplin, MO 64804"))
+    pages[siloam] = (200, "text/csv", CMS_CSV.format(name="Freeman Health System - Siloam Springs Medical Center",
+                                                     date="2026-10-01", addr="603 N Progress Ave, Siloam Springs, AR 72761"))
+    for u, v in pages.items():
+        monkeypatch.setitem(SITES, u, v)
+    h = dict(H_REAGAN, ccn="040001", name="Siloam Springs Regional Hospital", address="603 North Progress Avenue",
+             city="Siloam Springs", state="AR", zip="72761", hpt_txt_domain="freemanhealthnw.com")
+    r = rh.review(pol, h, [], set())
+    assert r["price_page"] == "https://www.freemanhealth.com/price-transparency/"
+    assert r["price_link_found_by"] == "billing or patients section"
+    assert r["price_file"] == siloam, r["price_file"]
+    assert r["file_names_hospital"] == "yes" and r["machine_readable"].startswith("yes")
+    assert pol.sess.seen.count(base + "0.csv") == 0     # went straight to the Siloam Springs row
