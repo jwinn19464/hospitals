@@ -589,6 +589,7 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
     (the site the person handed over) instead of https://www.<domain>/."""
     site = {"domain": domain, "lists": "", "score": 0.0, "mrf": "", "issue": "", "shows": "",
             "price_page": "", "claims": False, "estimator": "", "files": [], "shared": False, "hospital_page": "",
+            "entry_files": [],
             "found_by": ""}
     pol.show(f"Reading cms-hpt.txt on {domain}", f"https://www.{domain}/cms-hpt.txt")
     got = discover.fetch_domain(pol.sess, domain)  # cms-hpt.txt: required to be open, so no robots.txt check
@@ -599,6 +600,9 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
                     mrf=best.get("mrf_url", ""))
         if len(got["entries"]) > 1:
             site["lists"] += f" (+{len(got['entries']) - 1} other entries)"
+        # A system's cms-hpt.txt lists a file per hospital: keep them, closest name first.
+        ranked = sorted(got["entries"], key=lambda e: -entry_score(h, e.get("location_name", "")))
+        site["entry_files"] = list(dict.fromkeys(e["mrf_url"] for e in ranked if e.get("mrf_url")))
     pol.show(f"cms-hpt.txt on {domain}: " + (f"lists {site['lists']} (match {site['score']:.2f})" if site["lists"]
              else (site["issue"] or "nothing usable")))
     home = None
@@ -688,10 +692,20 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str], search_key: s
     # whose file the Hub is pointing at (e.g. a parent system's or another hospital's).
     src = best or (cur if cur and (cur.get("mrf") or cur.get("files")) else None)
     if src:
-        for u in dict.fromkeys([src["mrf"]] * bool(src["score"] >= 0.6 or src is cur) + src["files"]):
-            if u and len(files) < MAX_FILES:
-                files.append(check_file(pol, u, h, eins))
-    f = next((x for x in files if x.get("ok")), files[0] if files else {})
+        # On a system site the first file may be a sister hospital's (Freeman Neosho for Siloam Springs):
+        # keep checking until a file names this hospital.
+        many = src.get("shared") or len(src.get("entry_files", [])) > 1
+        for u in dict.fromkeys([src["mrf"]] * bool(src["score"] >= 0.6 or src is cur) + src["files"]
+                               + src.get("entry_files", [])[:6 if many else 0]):
+            if not u or len(files) >= (MAX_FILES + 3 if many else MAX_FILES):
+                continue
+            files.append(check_file(pol, u, h, eins))
+            if files[-1].get("ok") and files[-1].get("names_hospital") == "yes":
+                break
+    f = (next((x for x in files if x.get("ok") and x.get("names_hospital") == "yes"), None)
+         or next((x for x in files if x.get("ok") and x.get("names_hospital") != "no"), None)
+         or next((x for x in files if x.get("ok")), None)
+         or (files[0] if files else {}))
     sample = ""
     if f.get("body"):
         SAMPLES.mkdir(parents=True, exist_ok=True)
