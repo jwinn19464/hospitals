@@ -433,3 +433,11 @@ def test_freeman_trail_billing_section_offsite_price_page_and_the_right_download
     assert r["price_file"] == siloam, r["price_file"]
     assert r["file_names_hospital"] == "yes" and r["machine_readable"].startswith("yes")
     assert pol.sess.seen.count(base + "0.csv") == 0     # went straight to the Siloam Springs row
+
+
+def test_swapped_neighbouring_letters_are_a_typo_too():
+    # Live: tucson-rehabhospital.com's cms-hpt.txt lists 'Tuscon Rehabilitation Hospital'.
+    assert rh.name_score("Tucson Rehabilitation Hospital", "South Tucson", "Tuscon Rehabilitation Hospital") >= 0.9
+    assert not rh._typo_of("northwest", "northeast")       # a letter changed: a different word
+    assert not rh._typo_of("form", "from")                  # too short to tell
+    assert not rh._typo_of("tucson", "tusocn")              # letters moved further apart
