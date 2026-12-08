@@ -886,3 +886,6 @@ ccn,domains,source,note
 474004,mentalhealth.vermont.gov,manual,Vermont Psychiatric Care Hospital official state website; not affiliated with UVM Health Network
 244016,prairie-care.com,manual,"PrairieCare official website, Brooklyn Park location confirmed on its own location page"
 170779,sckhealth.org,manual,SCK Health official website; phone number on homepage matches CMS record
+110100,jeffersonhosp.com,manual,"Jefferson Hospital (Louisville, GA) was matched to ahn.org's Jefferson Hospital (PA) via the broad jefferson system rule; its own cms-hpt.txt lists it"
+110124,wmhweb.com,manual,"Wayne Memorial Hospital (Jesup, GA) had an unrelated wmh.org entry alongside its own wmhweb.com; dropped the wrong one"
+250085,myforrest.org,manual,"Marion General Hospital (Columbia, MS) was matched to marionhealth.com (the Indiana hospital of the same name); myforrest.org's cms-hpt.txt lists it under Forrest Health"
