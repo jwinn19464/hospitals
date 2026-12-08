@@ -554,8 +554,9 @@ def hospital_page(links, h: dict, domain: str) -> str:
     return best if best_sc >= 0.8 else ""
 
 
-def read_site(pol: Polite, h: dict, domain: str) -> dict:
-    """What a candidate website says about this hospital."""
+def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
+    """What a candidate website says about this hospital. `home_url`: start from this address
+    (the site the person handed over) instead of https://www.<domain>/."""
     site = {"domain": domain, "lists": "", "score": 0.0, "mrf": "", "issue": "", "shows": "",
             "price_page": "", "claims": False, "estimator": "", "files": [], "shared": False, "hospital_page": "",
             "found_by": ""}
@@ -571,8 +572,8 @@ def read_site(pol: Polite, h: dict, domain: str) -> dict:
     pol.show(f"cms-hpt.txt on {domain}: " + (f"lists {site['lists']} (match {site['score']:.2f})" if site["lists"]
              else (site["issue"] or "nothing usable")))
     home = None
-    for host in ("www." + domain, domain):
-        f = pol.page(f"https://{host}/")
+    for start in ([home_url] if home_url else [f"https://www.{domain}/", f"https://{domain}/"]):
+        f = pol.page(start)
         if f and f.status == 200 and f.body:
             home = f
             break

@@ -77,6 +77,15 @@ class WatchPolite(rh.Polite):
         self.paused, self.stepping = False, False
         self.state = {"hospital": "", "where": "", "step": "Starting…", "log": []}
 
+    @classmethod
+    def attach(cls, ctx, page, narrate, stopped, delay: float = 0.8):
+        """Drive a window the person already has open (assisted mode's "Take over from here").
+        Steps are narrated through `narrate(msg)`; `stopped()` true means hand control back."""
+        self = cls(delay=delay)
+        self._ctx, self.win, self._closed = ctx, page, False
+        self._narrate, self._stopped = narrate, stopped
+        return self
+
     # -- window
     def __enter__(self):
         from playwright.sync_api import sync_playwright
@@ -119,6 +128,8 @@ class WatchPolite(rh.Polite):
         return {**self.state, "paused": self.paused, "delay": self.delay}
 
     def _render(self):
+        if getattr(self, "_narrate", None):
+            return
         try:
             self.win.evaluate("s => window.__hptwRender && window.__hptwRender(s)", self._snapshot())
         except Exception:  # noqa: BLE001  (navigating)
@@ -128,8 +139,7 @@ class WatchPolite(rh.Polite):
         """Keep the window responsive for `seconds`, then wait while paused until Resume or Next step."""
         end = time.monotonic() + seconds
         while time.monotonic() < end or (self.paused and not self.stepping):
-            if self._closed:
-                raise self.Closed()
+            self._check_stop()
             self.win.wait_for_timeout(100)
         self.stepping = False
 
@@ -139,11 +149,16 @@ class WatchPolite(rh.Polite):
                           where=f"{h.get('city', '')}, {h.get('state', '')} · {i} of {n}", log=[])
         self.show("Starting")
 
-    def show(self, msg: str, url: str | None = None) -> None:
-        if self._closed:
+    def _check_stop(self):
+        if self._closed or self.win.is_closed() or (getattr(self, "_stopped", None) and self._stopped()):
             raise self.Closed()
+
+    def show(self, msg: str, url: str | None = None) -> None:
+        self._check_stop()          # before every step, so Stop works even with no delay between steps
         self.state["step"] = msg
         self.state["log"] = (self.state["log"] + [msg])[-30:]
+        if getattr(self, "_narrate", None):
+            self._narrate(msg)
         if url:   # e.g. cms-hpt.txt: a small text file, shown in the window
             try:
                 self._wait(up.urlparse(url).netloc.lower())
@@ -176,7 +191,9 @@ class WatchPolite(rh.Polite):
             self._open_menus()
         body = self.win.content().encode("utf-8")
         if st in (403, 429, 503) or (st == 200 and _challenge(body)):
-            self.show(f"{up.urlparse(url).netloc} refused the crawler (HTTP {st}); left for a person")
+            self.show(f"{up.urlparse(url).netloc} refused the crawler (HTTP {st}) or asks to prove you're human; "
+                      "over to you" if getattr(self, "_narrate", None) else
+                      f"{up.urlparse(url).netloc} refused the crawler (HTTP {st}); left for a person")
             st = 403
         self._render()
         return http.Fetched(url, self.win.url, st, ctype, len(body), "", body, False)

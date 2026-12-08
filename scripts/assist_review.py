@@ -90,6 +90,9 @@ class Assist:
     def reset(self):
         self.website = self.price_page = self.file = ""
         self.shared = False             # the site serves several hospitals (a health system's)
+        self.log: list[str] = []        # what the machine did after "Take over from here"
+        self.running = False
+        self.stop = False
         self.hpt = ""                   # what cms-hpt.txt lists
         self.result: dict = {}
         self.how = ""
@@ -109,7 +112,7 @@ class Assist:
                 "now": h.get("website_now") or h.get("hpt_txt_domain", ""), "hint": h.get("auto_verdict", ""),
                 "suggest": h.get("best_website", ""),
                 "website": self.website, "shared": self.shared, "hpt": self.hpt, "price_page": self.price_page, "file": self.file,
-                "picking": self.picking, "busy": self.busy, "result": self.result, "seen": self.seen[-6:],
+                "picking": self.picking, "busy": self.busy, "log": self.log[-6:], "running": self.running, "result": self.result, "seen": self.seen[-6:],
                 "checks": FILE_CHECKS}
 
     def start_url(self) -> str:
@@ -167,6 +170,20 @@ class Assist:
         self.result = {"verdict": v, "suggest": suggested_file_check(v), "notes": f.get("notes", []),
                        "names": f.get("hospital_name", ""), "updated": f.get("last_updated_on", ""),
                        "template": f.get("template", "")}
+
+    def took_over(self, site: dict):
+        """Fill in what the machine found after taking over on the hospital's site."""
+        self.website = self.website or site["domain"]
+        self.shared = self.shared or site.get("shared", False)
+        if site.get("lists"):
+            self.hpt = f"lists {site['lists']}" + (" (matches this hospital)" if site["score"] >= 0.8 else " (does not clearly match)")
+        self.price_page = self.price_page or site.get("price_page", "")
+        found = ([site["mrf"]] if site.get("mrf") and site["score"] >= 0.6 else []) + site.get("files", [])
+        if found and not self.file:
+            self.file = found[0]
+        for u in found[1:5]:
+            if u not in self.seen:
+                self.seen.append(u)
 
     def saw(self, url: str):
         """The browser loaded something that looks like a price file."""
@@ -272,7 +289,11 @@ PANEL_JS = r"""
      <div class="b">
       <div class="s">${esc(S.address)}</div>
       <div class="s">Hub uses: ${esc(S.now) || 'none'} · crawler said: ${esc(S.hint) || '-'}${S.suggest ? ' (' + esc(S.suggest) + ')' : ''}</div>
-      ${S.busy ? `<div class="row m">${esc(S.busy)}</div>` : ''}
+      ${S.running ? `<div class="row"><b>Machine is working</b>${(S.log || []).map(l => `<div class="s">· ${esc(l)}</div>`).join('')}
+        <button data-a="stop">Stop, I'll take it from here</button></div>`
+        : `<button class="p1" data-a="takeover" title="On the hospital's site: the machine looks for the price link (footer, menu, Contact, site search) and the file, in this window">Take over from here</button>
+           ${(S.log || []).length ? `<details><summary class="s">What the machine did</summary>${S.log.map(l => `<div class="s">· ${esc(l)}</div>`).join('')}</details>` : ''}`}
+      ${S.busy && !S.running ? `<div class="row m">${esc(S.busy)}</div>` : ''}
       <div class="row"><b>Website</b>${esc(S.website) || '—'}${S.shared ? ' <span class="s">(shared health-system site)</span>' : ''}${S.hpt ? `<div class="s">cms-hpt.txt: ${esc(S.hpt)}</div>` : ''}</div>
       <button data-a="website">This site is the hospital's</button><button data-a="shared">Shared system site</button>
       <div class="row"><b>Price page</b>${esc(S.price_page) || '—'}</div>
@@ -334,7 +355,7 @@ def browser_session(context, page):
 
 
 def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: Path = PROFILE, script=None,
-        give_up_after: float = 0):
+        give_up_after: float = 0, step_delay: float = 0.8):
     """Open the window and go through the hospitals. `script` (tests only) stands in for the person:
     it is called with the page whenever the window is idle."""
     from playwright.sync_api import sync_playwright
@@ -346,6 +367,8 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
             pending.append((action, arg))
         if action == "pick":
             assist.picking = not assist.picking
+        if action == "stop":
+            assist.stop = True
         return assist.state()
 
     with sync_playwright() as p:
@@ -407,6 +430,31 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     continue
                 action, arg = pending.pop(0)
                 cur = next((pg for pg in reversed(ctx.pages) if not pg.is_closed()), page)
+                if action == "takeover":
+                    import watch_browser as wb
+                    assist.running, assist.stop, assist.log = True, False, []
+                    push()
+
+                    def narrate(msg, _a=assist):
+                        _a.log.append(msg)
+                        push()
+                    pol = wb.WatchPolite.attach(ctx, cur, narrate, lambda: assist.stop, delay=step_delay)
+                    try:   # start from the page the person is on (e.g. this hospital's page on a system site)
+                        site = rh.read_site(pol, assist.h, domain_of(cur.url), home_url=cur.url)
+                        assist.took_over(site)
+                        if assist.file:
+                            narrate("Checking the file…")
+                            assist.browser_sess = browser_session(ctx, cur)
+                            assist.check()
+                            narrate("Done: " + assist.result.get("verdict", ""))
+                        else:
+                            narrate("No price file found; over to you")
+                    except wb.WatchPolite.Closed:
+                        assist.log.append("Stopped; over to you")
+                    except Exception as e:  # noqa: BLE001
+                        assist.log.append(f"Stopped on an error: {type(e).__name__}: {str(e)[:120]}")
+                    assist.running, assist.stop = False, False
+                    pending[:] = [x for x in pending if x[0] in ("picked", "seen")]
                 if action == "shared":
                     assist.shared = True
                     action = "website"
@@ -516,6 +564,8 @@ def main(argv=None):
     ap.add_argument("--chrome", action="store_true", help="use your installed Google Chrome")
     ap.add_argument("--start", choices=["search", "site"], default="search",
                     help="open each hospital with a Google search of its name (default), or the crawler's best website")
+    ap.add_argument("--step-delay", type=float, default=0.8,
+                    help='seconds between the machine\'s steps after "Take over from here", so you can follow them')
     ap.add_argument("--hand-off", metavar="FOLDER",
                     help="check price files you already downloaded: name each <CCN>_... or put it in a folder named <CCN>")
     ap.add_argument("--file", help="check one file you downloaded (with --ccn and, if you know them, --url and --website)")
@@ -538,7 +588,7 @@ def main(argv=None):
         return
     print(f"{len(hs)} hospitals. A browser window will open; use the panel in its corner. Decisions -> {OUT}")
     assist = Assist(hs, a.reviewer, rh.load_eins(), start=a.start)
-    run(assist, chrome=a.chrome)
+    run(assist, chrome=a.chrome, step_delay=a.step_delay)
     print(f"Saved {sum(1 for _ in open(OUT, encoding='utf-8')) - 1 if OUT.exists() else 0} decisions in {OUT}.\n"
           f"Apply them:      python scripts/apply_review.py {OUT.relative_to(rh.ROOT)}\n"
           f"Hand off the rest: python scripts/review_hospitals.py --reason \"uncertain match\" --skip-reviewed")

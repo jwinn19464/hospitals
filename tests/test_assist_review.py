@@ -214,3 +214,48 @@ def test_assisted_mode_starts_with_a_search_like_a_person():
     assert a.start_url().startswith("https://www.google.com/search?q=Northwest+Mississippi+Regional+Medical+Center+Clarksdale+MS")
     a.start = "site"
     assert a.start_url() == "https://www.nwmrmc.org/"
+
+
+def test_take_over_from_here_finds_the_menu_link_and_file_in_the_persons_window(site, tmp_path, monkeypatch):
+    # The person searched and clicked through to the hospital's site; the machine does the rest:
+    # opens the menu and Contact (as on nwmrmc.org), follows Price Transparency, finds and checks the file.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setitem(PAGES, "/menu", MENU_PAGE)
+    hs = [dict(ccn="451301", name="Reagan Memorial Hospital", address="1300 N Main Avenue", city="Big Lake",
+               state="TX", zip="76932", website_now="gonzaleshealthcare.com", start_url=site + "/menu")]
+    a = ar.Assist(hs, "tester", out=tmp_path / "o.csv")
+    steps = [("Take over from here", lambda p: click_panel(p, "Take over from here")),
+             ("Machine says", lambda p: click_panel(p, "Save & next"))]
+
+    def person(page):
+        if steps and steps[0][0] in panel_text(page):
+            steps.pop(0)[1](page)
+
+    ar.run(a, headless=True, profile=tmp_path / "p", script=person, give_up_after=60, step_delay=0)
+    r = next(csv.DictReader((tmp_path / "o.csv").open()))
+    assert r["price_page"].endswith("/price"), r
+    assert r["price_file"].endswith("756003050_reagan_standardcharges.csv")
+    assert r["machine_said"].startswith("yes: CMS CSV template")
+    assert r["website"] == "127.0.0.1"
+
+
+def test_stop_hands_control_back(site, tmp_path, monkeypatch):
+    # Pressing Stop sets a flag the machine checks before every step; the next step hands back.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setitem(PAGES, "/menu", MENU_PAGE)
+    from scripts import watch_browser as wb
+    h = dict(ccn="451301", name="Reagan Memorial Hospital", address="1300 N Main Avenue", city="Big Lake",
+             state="TX", zip="76932")
+    said = []
+    with pw.sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx = b.new_context()
+        page = ctx.new_page()
+        page.goto(site + "/menu")
+        pol = wb.WatchPolite.attach(ctx, page, said.append, lambda: len(said) >= 2, delay=0)
+        with pytest.raises(wb.WatchPolite.Closed):
+            ar.rh.read_site(pol, h, "127.0.0.1", home_url=site + "/menu")
+        b.close()
+    assert len(said) == 2      # stopped right after the second step
