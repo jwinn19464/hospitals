@@ -89,6 +89,7 @@ class Assist:
     # -- state shown in the panel
     def reset(self):
         self.website = self.price_page = self.file = ""
+        self.shared = False             # the site serves several hospitals (a health system's)
         self.hpt = ""                   # what cms-hpt.txt lists
         self.result: dict = {}
         self.how = ""
@@ -107,7 +108,7 @@ class Assist:
                 "address": ", ".join(x for x in (h.get("address"), h.get("city"), h.get("state"), h.get("zip")) if x),
                 "now": h.get("website_now") or h.get("hpt_txt_domain", ""), "hint": h.get("auto_verdict", ""),
                 "suggest": h.get("best_website", ""),
-                "website": self.website, "hpt": self.hpt, "price_page": self.price_page, "file": self.file,
+                "website": self.website, "shared": self.shared, "hpt": self.hpt, "price_page": self.price_page, "file": self.file,
                 "picking": self.picking, "busy": self.busy, "result": self.result, "seen": self.seen[-6:],
                 "checks": FILE_CHECKS}
 
@@ -196,6 +197,8 @@ class Assist:
             wd = "suggested"
         else:
             wd = "other"
+        if self.shared and wd != "unsure":
+            note = "shared health-system website" + (f"; {note}" if note else "")
         return {"ccn": h["ccn"], "name": h.get("name", ""), "website_decision": wd,
                 "website": self.website if wd != "unsure" else "", "file_check": file_check, "notes": note,
                 "reviewer": self.reviewer, "reviewed_on": dt.date.today().isoformat(),
@@ -270,8 +273,8 @@ PANEL_JS = r"""
       <div class="s">${esc(S.address)}</div>
       <div class="s">Hub uses: ${esc(S.now) || 'none'} · crawler said: ${esc(S.hint) || '-'}${S.suggest ? ' (' + esc(S.suggest) + ')' : ''}</div>
       ${S.busy ? `<div class="row m">${esc(S.busy)}</div>` : ''}
-      <div class="row"><b>Website</b>${esc(S.website) || '—'}${S.hpt ? `<div class="s">cms-hpt.txt: ${esc(S.hpt)}</div>` : ''}</div>
-      <button data-a="website">This site is the hospital's</button>
+      <div class="row"><b>Website</b>${esc(S.website) || '—'}${S.shared ? ' <span class="s">(shared health-system site)</span>' : ''}${S.hpt ? `<div class="s">cms-hpt.txt: ${esc(S.hpt)}</div>` : ''}</div>
+      <button data-a="website">This site is the hospital's</button><button data-a="shared">Shared system site</button>
       <div class="row"><b>Price page</b>${esc(S.price_page) || '—'}</div>
       <button data-a="price_page">This page is the price page</button>
       <div class="row"><b>Price file</b>${esc(S.file) || '—'}</div>
@@ -404,6 +407,9 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     continue
                 action, arg = pending.pop(0)
                 cur = next((pg for pg in reversed(ctx.pages) if not pg.is_closed()), page)
+                if action == "shared":
+                    assist.shared = True
+                    action = "website"
                 if action == "website":
                     busy("Reading cms-hpt.txt…")
                     assist.browser_sess = browser_session(ctx, cur)
