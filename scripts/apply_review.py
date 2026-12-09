@@ -31,9 +31,9 @@ DOMAIN_RE = re.compile(r"^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+
 
 
 def _row(ccn: str, domain: str, d: dict) -> str:
-    note = f"hospital website, confirmed by hand by {d.get('reviewer') or 'a reviewer'} on {d.get('reviewed_on')}"
-    if d.get("notes"):
-        note += ": " + d["notes"]
+    # Same style as the registry's other manual rows: the evidence, then when it was checked.
+    note = (d.get("notes") or "hospital website, confirmed by hand").strip().rstrip(".")
+    note += f" (checked {d.get('reviewed_on')})" if d.get("reviewed_on") else ""
     buf = io.StringIO()
     csv.writer(buf, lineterminator="").writerow([ccn, domain, "manual", note.replace("\n", " ")])
     return buf.getvalue()
@@ -92,10 +92,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("decisions")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--domains", type=Path, default=DOMAINS,
+                    help="the domains.csv to change, e.g. in a separate checkout used only for a pull request")
     a = ap.parse_args(argv)
     with open(a.decisions, newline="", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
-    changes, problems = apply(rows, dry_run=a.dry_run)
+    changes, problems = apply(rows, domains_path=a.domains.expanduser(), dry_run=a.dry_run)
     for c in changes:
         print(c)
     for p in problems:

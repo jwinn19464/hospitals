@@ -36,6 +36,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import review_hospitals as rh  # noqa: E402
 import spot_check  # noqa: E402
+import website_check  # noqa: E402
 
 AUDIT_COLS = ["ccn", "name", "city", "state", "facility_type", "hub_status", "hub_reason", "hub_website",
               "hub_file", "hub_file_updated", "audit", "agrees", "detail", "file_checked", "file_verdict",
@@ -345,10 +346,20 @@ def main(argv=None):
     ap.add_argument("--per", type=int, default=10, help="hospitals per finding for --spot-check")
     ap.add_argument("--seed", type=int, default=1, help="a different number gives a different sample")
     ap.add_argument("--spot-score", metavar="ANSWERS_CSV", help="score the answers exported from spot-check.html")
+    ap.add_argument("--website-check", action="store_true",
+                    help="list the website corrections the audit suggests, for a person to confirm (website-check.html)")
     ap.add_argument("--still-current", metavar="REF", nargs="?", const="origin/main",
                     help="after 'git fetch origin': which findings the Hub at REF (default origin/main) still has")
     a = ap.parse_args(argv)
     path = audit_path()
+    if a.website_check:
+        if not path.exists():
+            print(f"No audit yet ({path}).")
+            return
+        page, items = website_check.run(path)
+        print(f"{len(items)} website corrections to confirm -> {page}\nOpen it in your browser, decide each one, "
+              f"Export decisions, then\n  python scripts/apply_review.py <website-decisions.csv> --domains <domains.csv>")
+        return
     if a.still_current:
         if not path.exists():
             print(f"No audit yet ({path}).")
