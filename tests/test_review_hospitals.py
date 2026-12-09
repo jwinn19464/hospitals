@@ -608,3 +608,30 @@ def test_cms_hpt_txt_gets_one_try_per_address():
     assert got["entries"] == [] and "timed out" in got["domain"]["access_issue"]
     assert [u for u, _ in calls] == ["https://www.iuhealth.org/cms-hpt.txt", "https://iuhealth.org/cms-hpt.txt"]
     assert all(t <= 20 for _, t in calls)
+
+
+def test_an_old_file_in_cms_hpt_does_not_hide_the_new_one_on_the_price_page(pol, monkeypatch):
+    # Spot check (2026-12-09): Troy Regional's cms-hpt.txt still named the 2024 file; the price page had
+    # one updated 12/31/2025. The crawler stopped at the old file and called the hospital out of date.
+    base = "https://www.troymedicalcenter.com/docs/"
+    old, new = base + "636001_troy-regional_standardcharges_2024.csv", base + "636001_troy-regional_standardcharges_2025.csv"
+    addr = "1330 Highway 231 South, Troy, AL 36081"
+    for u, v in {
+        "https://www.troymedicalcenter.com/cms-hpt.txt": (200, "text/plain",
+            f"location-name: Troy Regional Medical Center\nsource-page-url: https://www.troymedicalcenter.com/charges\n"
+            f"mrf-url: {old}\ncontact-name: x\ncontact-email: x@troymedicalcenter.com\n"),
+        "https://www.troymedicalcenter.com/": (200, "text/html",
+            f"<html><body>Troy Regional Medical Center, {addr}<footer>"
+            f"<a href='https://www.troymedicalcenter.com/charges'>Price Transparency</a></footer></body></html>"),
+        "https://www.troymedicalcenter.com/charges": (200, "text/html",
+            f"<html><body><a href='{old}'>Standard charges 2024 (CSV)</a> <a href='{new}'>Standard charges 2025 (CSV)</a>"
+            "</body></html>"),
+        old: (200, "text/csv", CMS_CSV.format(name="Troy Regional Medical Center", date="2024-12-31", addr=addr)),
+        new: (200, "text/csv", CMS_CSV.format(name="Troy Regional Medical Center", date="2026-01-01", addr=addr)),
+    }.items():
+        monkeypatch.setitem(SITES, u, v)
+    monkeypatch.setitem(SITES, "https://www.troymedicalcenter.com/robots.txt", (404, "text/plain", ""))
+    h = dict(H_REAGAN, ccn="010126", name="Troy Regional Medical Center", address="1330 Highway 231 South",
+             city="Troy", state="AL", zip="36081", hpt_txt_domain="troymedicalcenter.com")
+    r = rh.review(pol, h, [], set())
+    assert r["price_file"] == new, r["price_file"]

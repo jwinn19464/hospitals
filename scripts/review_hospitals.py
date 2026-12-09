@@ -585,6 +585,11 @@ def age_days(s: str) -> int | None:
     return None
 
 
+def stale(f: dict) -> bool:
+    """Last updated over a year ago (CMS asks for an update at least once a year)."""
+    return f.get("age") is not None and f["age"] > STALE_DAYS
+
+
 def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
     """Automatic checks of one price file, from its first bytes."""
     notes = []
@@ -962,9 +967,12 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str], search_key: s
             if not u or len(files) >= (MAX_FILES + 3 if many else MAX_FILES):
                 continue
             files.append(check_file(pol, u, h, eins))
-            if files[-1].get("ok") and files[-1].get("names_hospital") == "yes":
+            # A good file ends the search, unless it is over a year old: cms-hpt.txt often still points at
+            # last year's file while the price page has the new one (Troy, Atmore, Caldwell, Wyandot).
+            if files[-1].get("ok") and files[-1].get("names_hospital") == "yes" and not stale(files[-1]):
                 break
-    f = (next((x for x in files if x.get("ok") and x.get("names_hospital") == "yes"), None)
+    named = [x for x in files if x.get("ok") and x.get("names_hospital") == "yes"]
+    f = (min(named, key=lambda x: (stale(x), x.get("age") if x.get("age") is not None else STALE_DAYS), default=None)
          or next((x for x in files if x.get("ok") and x.get("names_hospital") != "no"), None)
          or next((x for x in files if x.get("ok")), None)
          or (files[0] if files else {}))
