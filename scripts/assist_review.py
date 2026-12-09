@@ -620,6 +620,12 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
             moved = False
             t0 = time.monotonic()
             while not moved:
+                if rh.STOP.is_set():      # q + Enter in the terminal: end the session, keep what is saved
+                    try:
+                        ctx.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+                    return
                 if give_up_after and time.monotonic() - t0 > give_up_after:
                     raise TimeoutError(f"stuck on {assist.h['ccn']}: {assist.state()}")
                 if not ctx.pages:
@@ -853,6 +859,7 @@ def main(argv=None):
         print("Nothing to review. Run scripts/review_hospitals.py first, or pass --ccn.")
         return
     print(f"{len(hs)} hospitals. A browser window will open; use the panel in its corner. Decisions -> {OUT}")
+    rh.listen_for_stop("the review window")
     assist = Assist(hs, a.reviewer, rh.load_eins(), start=a.start)
     run(assist, chrome=a.chrome, step_delay=a.step_delay)
     print(f"Saved {sum(1 for _ in open(OUT, encoding='utf-8')) - 1 if OUT.exists() else 0} decisions in {OUT}.\n"

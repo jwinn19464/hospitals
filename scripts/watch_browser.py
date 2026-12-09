@@ -212,7 +212,7 @@ class WatchPolite(rh.Polite):
         self.show("Starting")
 
     def _check_stop(self):
-        if self._closed or self.win.is_closed() or (getattr(self, "_stopped", None) and self._stopped()):
+        if self._closed or self.win.is_closed() or rh.STOP.is_set() or (getattr(self, "_stopped", None) and self._stopped()):
             raise self.Closed()
 
     def show(self, msg: str, url: str | None = None) -> None:
