@@ -498,3 +498,10 @@ def test_a_pricing_page_without_the_file_leads_on_to_price_transparency(pol, mon
     site = rh.read_site(pol, H_REAGAN, "anyorder.org")
     assert site["files"] == [csv_url]
     assert site["found_by"] == "followed Patient Services"
+
+
+def test_the_standard_charges_page_comes_before_the_shoppable_services_page():
+    # Live (2026-12-08): Banner Lassen Medical Center's page links both.
+    links = [("https://www.bannerhealth.com/pt-shoppable", "View our shoppable services price transparency for Banner Lassen Medical Center."),
+             ("https://www.bannerhealth.com/pt", "View our hospital price transparency for Banner Lassen Medical Center.")]
+    assert rh.price_links(links, "bannerhealth.com") == ["https://www.bannerhealth.com/pt", "https://www.bannerhealth.com/pt-shoppable"]
