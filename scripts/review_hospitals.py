@@ -647,6 +647,9 @@ def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
             if both["template"] == "CMS JSON template":
                 tpl = both
                 notes.append("the hospital's details are at the end of the JSON file")
+        else:   # the server sent the start again (or nothing): the details may still be at the end
+            unchecked = True
+            notes.append("the end of the JSON file: the server would not send just the end; open the file to check it")
     e, _npi = ein.from_parts(url, fname)
     if not e and member:
         e, _npi = ein.from_parts("https://x/" + member)
@@ -690,7 +693,7 @@ def file_verdict(f: dict) -> str:
     if f.get("blocked") or f.get("status") in ("", None):
         return "couldn't check: " + (f["notes"][0] if f.get("notes") else "no answer")
     if f.get("unchecked"):
-        return "couldn't check: " + next((n for n in f["notes"] if n.startswith(("zip", "gzip", "the first lines"))),
+        return "couldn't check: " + next((n for n in f["notes"] if n.startswith(("zip", "gzip", "the first lines", "the end of"))),
                                          "could not read inside")
     if f.get("ok") and f.get("names_hospital") == "no":
         return "readable, but names another hospital: " + f.get("hospital_name", "")[:100]
