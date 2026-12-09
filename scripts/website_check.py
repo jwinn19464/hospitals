@@ -54,7 +54,7 @@ PAGE = """<!DOCTYPE html>
  button,input{font:inherit;padding:5px 10px}
 </style></head><body>
 <div id="bar"><h1>Website check</h1>
-<span id="progress"></span> &nbsp; Reviewer <input id="who" size="14"> &nbsp; <button id="export">Export decisions</button></div>
+<span id="progress"></span> &nbsp; State <select id="st"><option value="">All</option></select> &nbsp; Reviewer <input id="who" size="14"> &nbsp; <button id="export">Export decisions</button></div>
 <p class="meta">For each hospital, open the proposed website. Confirm it only if the site is this hospital's
 (name and address) and its cms-hpt.txt lists the hospital: the Hub's next crawl accepts a website only then.
 Write what you saw in the note; it becomes the note in domains.csv, followed by the date.</p>
@@ -75,7 +75,7 @@ const who = document.getElementById("who");
 who.value = saved._who || ""; who.addEventListener("input", () => { saved._who = who.value; save(); });
 const box = document.getElementById("items"); let last = "";
 ITEMS.forEach(it => {
-  if (it.state !== last) { last = it.state; box.insertAdjacentHTML("beforeend", "<h2>" + esc(it.state) + "</h2>"); }
+  if (it.state !== last) { last = it.state; box.insertAdjacentHTML("beforeend", "<h2 data-state='" + esc(it.state) + "'>" + esc(it.state) + "</h2>"); }
   const a = saved[it.ccn] || {};
   const link = (t, u) => u ? "<a href='" + esc(u) + "' target='_blank' rel='noopener'>" + esc(t) + ": " + esc(u) + "</a>" : "";
   const opt = (v, t) => "<label><input type='radio' name='d" + it.ccn + "' value='" + v + "'" +
@@ -105,6 +105,16 @@ document.getElementById("export").addEventListener("click", () => {
   const el = document.createElement("a"); el.href = url; el.download = "website-decisions.csv";
   document.body.appendChild(el); el.click(); el.remove();
 });
+const st = document.getElementById("st");
+[...new Set(ITEMS.map(it => it.state))].sort().forEach(v => st.insertAdjacentHTML("beforeend", "<option>" + esc(v) + "</option>"));
+try { st.value = localStorage.getItem(KEY + "-state") || ""; } catch (e) {}
+function filter() {
+  ITEMS.forEach(it => document.getElementById("c" + it.ccn).style.display = !st.value || it.state === st.value ? "" : "none");
+  document.querySelectorAll("h2[data-state]").forEach(h => h.style.display = !st.value || h.dataset.state === st.value ? "" : "none");
+  try { localStorage.setItem(KEY + "-state", st.value); } catch (e) {}
+}
+st.addEventListener("change", filter);
+filter();
 show();
 </script></body></html>
 """

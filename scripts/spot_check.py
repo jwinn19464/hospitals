@@ -48,7 +48,7 @@ def sample(rows: list[dict], per: int = 10, seed: int = 1) -> list[dict]:
     rnd, used, out = random.Random(seed), set(), []
     for key, title, test, ask in BUCKETS:
         pool = sorted((r for r in rows if test(r) and r["ccn"] not in used), key=lambda r: r["ccn"])
-        for r in rnd.sample(pool, min(per, len(pool))):
+        for r in sorted(rnd.sample(pool, min(per, len(pool))), key=lambda r: (r["state"], r["name"])):
             used.add(r["ccn"])
             out.append(dict(r, bucket=key, bucket_title=title, ask=ask, pool=len(pool)))
     return out
@@ -80,7 +80,7 @@ PAGE = """<!DOCTYPE html>
  button{font:inherit;padding:6px 12px}
 </style></head><body>
 <div id="bar"><h1>Audit spot check</h1>
-<span id="progress"></span> &nbsp; <button id="export">Export answers</button></div>
+<span id="progress"></span> &nbsp; State <select id="st"><option value="">All</option></select> &nbsp; <button id="export">Export answers</button></div>
 <p class="meta">Open the links in this browser like a patient would. The crawler is not involved.
 Answers are kept in this page on this computer until you export them.</p>
 <div id="items"></div>
@@ -130,6 +130,16 @@ document.getElementById("export").addEventListener("click", () => {
   const link = document.createElement("a"); link.href = url; link.download = "spot-check-answers.csv";
   document.body.appendChild(link); link.click(); link.remove();
 });
+const st = document.getElementById("st");
+[...new Set(ITEMS.map(it => it.state))].sort().forEach(v => st.insertAdjacentHTML("beforeend", "<option>" + esc(v) + "</option>"));
+try { st.value = localStorage.getItem(KEY + "-state") || ""; } catch (e) {}
+function filter() {
+  ITEMS.forEach(it => document.getElementById("c" + it.ccn).style.display = !st.value || it.state === st.value ? "" : "none");
+  document.querySelectorAll("h2[data-state]").forEach(h => h.style.display = !st.value || h.dataset.state === st.value ? "" : "none");
+  try { localStorage.setItem(KEY + "-state", st.value); } catch (e) {}
+}
+st.addEventListener("change", filter);
+filter();
 show();
 </script></body></html>
 """
