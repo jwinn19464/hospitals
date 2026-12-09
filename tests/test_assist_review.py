@@ -515,3 +515,26 @@ def test_website_button_reads_cms_hpt_txt_through_the_browser_and_take_over_stil
     assert "lists IU Health White Memorial Hospital" in seen["panel"]
     assert "(shared health-system site)" in seen["panel"]
     assert not any("cms-hpt.txt" in u for u in seen["path"][:1])     # the helper tab is not a step
+
+
+def test_a_path_typed_for_a_site_that_blocks_the_review_window(tmp_path, monkeypatch):
+    # Live (2026-12-08): adventhealth.com answers 'Access Denied' to the review window but opens in the
+    # reviewer's own Chrome. The reviewer hands over the file and types the path; it joins the patterns.
+    monkeypatch.setattr(ar, "hospitals_to_review", lambda ccns, **k: [dict(
+        ccn=ccns[0], name="Adventhealthmanchester", address="210 Marie Langdon Drive", city="Manchester",
+        state="KY", zip="40962", website_now="adventhealth.com")])
+    monkeypatch.setattr(ar.rh, "load_eins", lambda: {})
+    f = tmp_path / "610461741_adventhealth-manchester_standardcharges.csv"
+    f.write_text(CSV.replace("Reagan Hospital District", "AdventHealth Manchester")
+                 .replace("1300 N Main, Big Lake, TX 76932", "210 Marie Langdon Drive, Manchester, KY 40962"))
+    rows = ar.hand_off([("180043", f)], "tester", website="adventhealth.com",
+                       url="https://www.adventhealth.com/files/610461741_adventhealth-manchester_standardcharges.csv",
+                       out=tmp_path / "o.csv", path_text="Billing (menu) > Price Transparency (page) > Standard Charges File",
+                       note="review window blocked (Akamai Access Denied); done in my own Chrome")
+    assert rows[0]["website_decision"] == "current" and rows[0]["file_check"] == "readable"
+    assert rows[0]["notes"].startswith("review window blocked")
+    from scripts import path_patterns as pp
+    an = pp.analyse(pp.load(tmp_path / "paths.jsonl"))
+    assert an["first link sat in"]["menu"] == 1
+    assert an["whole trails"]["billing > price transparency > FILE"] == 1
+    assert an["clicks to file"][3] == 1 and an["file hosted on"]["the hospital's own site"] == 1
