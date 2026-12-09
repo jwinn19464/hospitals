@@ -341,7 +341,9 @@ def main(argv=None):
                       f"audit: {row['audit']:22} {mark}", flush=True)
                 if i % 25 == 0 and not rh.STOP.is_set():
                     per = (time.monotonic() - t0) / i
-                    print(f"           {i} done; about {per * (len(hs) - i) / 3600:.1f} h left at this pace; "
+                    left = per * (len(hs) - i) / 60
+                    eta = f"{left / 60:.1f} h" if left >= 90 else f"{left:.0f} min"
+                    print(f"           {i} done; about {eta} left at this pace; "
                           + ", ".join(f"{k}: {n}" for k, n in tally.most_common()), flush=True)
     finally:
         ex.shutdown(wait=False, cancel_futures=True)

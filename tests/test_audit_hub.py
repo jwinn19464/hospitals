@@ -145,3 +145,52 @@ def test_kinds_group_alike_problems():
     assert ah.kind("the Hub lists no price file; website refused the crawler: x.org 403") == \
         "no file on the Hub, website refused the crawler"
     assert ah.kind("no: CSV, too short to read; name does not follow") == "no: CSV, too short to read"
+
+
+class _Pol:
+    """Serves one file by byte ranges, like a server that honours Range."""
+
+    def __init__(self, data: bytes):
+        self.data, self.asked = data, []
+
+    def show(self, *a, **k):
+        pass
+
+    def first_bytes(self, url, n=rh.SAMPLE_BYTES):
+        return self.range(url, f"bytes=0-{n - 1}", n)
+
+    def range(self, url, rng, cap):
+        self.asked.append(rng)
+        a, b = rng.split("=")[1].split("-")
+        part = self.data[-int(b):] if a == "" else self.data[int(a):int(b) + 1]
+        return 206, {"Content-Type": "text/plain", "Content-Range": f"bytes 0-0/{len(self.data)}"}, part[:cap]
+
+
+H = dict(HOSP, name="Princeton Baptist Medical Center", city="Birmingham", zip="35211")
+
+
+def test_a_wide_csv_whose_first_line_is_over_64_kb_is_read_further():
+    head = "hospital_name,last_updated_on,version,location_name,hospital_address," + \
+        ",".join(f"payer_{i}" for i in range(12000)) + "\n"
+    vals = "Princeton Baptist Medical Center,2026-06-01,3.0.0,Princeton Baptist Medical Center,701 Princeton Ave SW Birmingham AL 35211\n"
+    data = (head + vals + "description,code|1,code|1|type,setting,standard_charge|gross\nx,1,CPT,both,10\n").encode()
+    assert len(head) > rh.SAMPLE_BYTES
+    pol = _Pol(data)
+    f = rh.check_file(pol, "https://x/f.csv", H, set())
+    assert len(pol.asked) == 2 and f["names_hospital"] == "yes" and "too short" not in f["template"]
+
+
+def test_a_csv_with_a_line_over_1_mb_is_couldnt_check_not_no():
+    pol = _Pol(("a," * 700_000 + "\n").encode())
+    f = rh.check_file(pol, "https://x/f.csv", H, set())
+    assert rh.file_verdict(f).startswith("couldn't check: the first lines are longer than 1 MB")
+
+
+def test_json_with_the_hospital_details_at_the_end():
+    charges = '{"standard_charge_information": [' + ",".join('{"description": "x"}' for _ in range(8000)) + "],"
+    tail = ('"hospital_name": "Princeton Baptist Medical Center", "last_updated_on": "2026-06-01", '
+            '"version": "3.0.0", "hospital_address": ["701 Princeton Ave SW Birmingham AL 35211"]}')
+    pol = _Pol((charges + tail).encode())
+    f = rh.check_file(pol, "https://x/f.json", H, set())
+    assert f["template"] == "CMS JSON template" and f["names_hospital"] == "yes"
+    assert "the hospital's details are at the end of the JSON file" in f["notes"]
