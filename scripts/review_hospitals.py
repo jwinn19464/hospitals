@@ -520,6 +520,7 @@ def zip_first_member(pol: Polite, url: str, size: int | None) -> tuple[str, byte
 
 
 def kind_of(body: bytes, ctype: str = "") -> str:
+    body = body.removeprefix(b"\xef\xbb\xbf")      # a UTF-8 byte-order mark before '{' (Baptist Health's JSON)
     b = body.lstrip()[:600].lower()
     if body[:4] == b"%PDF":
         return "pdf"
@@ -636,7 +637,11 @@ def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
     if kind == "json" and tpl["template"] != "CMS JSON template" and len(body) >= SAMPLE_BYTES and not member:
         # CMS does not fix the order of the JSON keys: the hospital's details can come after the charges.
         pol.show(f"Reading the last 64 KB of {url}")
-        st3, _h3, tail = pol.range(url, f"bytes=-{SAMPLE_BYTES}", SAMPLE_BYTES)
+        cr = re.search(r"/(\d+)$", hdr.get("Content-Range", ""))
+        total = int(cr.group(1)) if cr else None
+        # Some servers ignore a suffix range (bytes=-N) but honour an explicit one, so use the size when known.
+        rng = f"bytes={total - SAMPLE_BYTES}-{total - 1}" if total and total > SAMPLE_BYTES else f"bytes=-{SAMPLE_BYTES}"
+        st3, _h3, tail = pol.range(url, rng, SAMPLE_BYTES)
         if st3 == 206 and tail:
             both = template(kind, body + b"\n" + tail)
             if both["template"] == "CMS JSON template":
