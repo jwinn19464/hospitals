@@ -339,3 +339,24 @@ def test_website_check_can_keep_only_hospitals_checked_in_the_spot_check(tmp_pat
                    "link-should-change,250043,B,MS,x,wrong,\n")
     page, items = wc.run(audit, ans)
     assert [i["ccn"] for i in items] == ["250042"] and items[0]["hint"] == "its cms-hpt.txt lists A"
+
+
+def test_live_compare_lists_where_the_site_and_the_audit_differ():
+    base = dict(state="AK", detail="d", checked_at="2026-12-08T00:00:00+00:00", file_checked="", hub_file="f",
+                file_hospital_name="", file_last_updated_on="")
+    rows = [dict(base, ccn="020017", name="Alaska Regional Hospital", audit="confirmed"),
+            dict(base, ccn="021314", name="Searhc", audit="confirmed"),
+            dict(base, ccn="020001", name="Providence", audit="confirmed"),
+            dict(base, ccn="030037", name="Tempe", state="AZ", audit="file has a problem"),
+            dict(base, ccn="020026", name="ANMC", audit="couldn't check")]
+    live = {"020017": dict(txt_check="blocked", txt_check_reason="blocks automated requests (HTTP 429)"),
+            "021314": dict(txt_check="unknown"), "020001": dict(txt_check="pass"),
+            "030037": dict(txt_check="pass"), "020026": dict(txt_check="pass")}
+    found = ah.live_compare(rows, live)
+    assert [(x["ccn"], x["finding"]) for x in found] == [
+        ("020017", "site says Not machine readable; a readable file names the hospital"),
+        ("021314", "site says Not machine readable; a readable file names the hospital"),
+        ("030037", "site says Compliant; no good file found")]
+    assert found[0]["see_on_site"] == "https://moqri-lab.org/hospitals/?q=020017"
+    text = ah.live_report(found, "upstream/prod")
+    assert "| AK | 2 | 0 | 2 |" in text and "[Alaska Regional Hospital](https://moqri-lab.org/hospitals/?q=020017)" in text
