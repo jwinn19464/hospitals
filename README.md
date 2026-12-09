@@ -188,10 +188,10 @@ straight line from the hospital's site to its file (`data/review/paths.jsonl`).
 first link sits, the link words at each step, common trails, files on other sites or vendors, and
 words that led to prices that the crawler doesn't weigh yet (to add to `LEAD_WORDS`).
 
-**Stopping.** Ctrl+C often doesn't reach Python from Git Bash on Windows, and the browser and worker
-threads can keep it waiting. Type `q` and press Enter instead (or Ctrl+C, if it arrives): the request
-in progress finishes, the hospitals already checked are saved, and the rest can be run again. A second
-Ctrl+C quits at once. In the review window, closing the window ends the session too.
+**Stopping.** Press Ctrl+C once: the request in progress finishes, the hospitals already checked are
+saved, and the rest can be run again. A second Ctrl+C quits at once. (Typing `q` and Enter does the
+same in terminals that pass typed lines to Python; Git Bash on Windows may not.) In the review
+window, closing the window ends the session too.
 
 **Tiers.** `scripts/review_pipeline.py` runs a batch through all three: `auto --batch NAME --sample 10`
 (the crawler alone), `assist --batch NAME` (for its misses: you click the site, the machine finds the
