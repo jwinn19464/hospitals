@@ -125,6 +125,11 @@ class Polite:
     def show(self, msg: str, url: str | None = None) -> None:
         """Narrate a step. Does nothing here; the watch window (scripts/watch_browser.py) shows it."""
 
+    def fetch_hpt(self, domain: str) -> dict:
+        """cms-hpt.txt for a website, as discover.fetch_domain returns it. The watch window reads it
+        from the window instead (scripts/watch_browser.py)."""
+        return discover.fetch_domain(self.sess, domain)
+
     def allowed(self, url: str) -> bool:
         p = up.urlparse(url)
         host = p.netloc.lower()
@@ -704,8 +709,8 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
             "price_page": "", "claims": False, "estimator": "", "files": [], "shared": False, "hospital_page": "",
             "entry_files": [],
             "found_by": ""}
-    pol.show(f"Reading cms-hpt.txt on {domain}", f"https://www.{domain}/cms-hpt.txt")
-    got = discover.fetch_domain(pol.sess, domain)  # cms-hpt.txt: required to be open, so no robots.txt check
+    pol.show(f"Reading cms-hpt.txt on {domain}")
+    got = pol.fetch_hpt(domain)  # cms-hpt.txt: required to be open, so no robots.txt check
     site["issue"] = got["domain"]["access_issue"] if got["domain"]["source"] != "live" else ""
     best = max(got["entries"], key=lambda e: entry_score(h, e.get("location_name", "")), default=None)
     if best:

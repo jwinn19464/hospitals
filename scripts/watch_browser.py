@@ -22,7 +22,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import review_hospitals as rh  # noqa: E402
-from hpthub import http  # noqa: E402
+from concurrent.futures import ThreadPoolExecutor  # noqa: E402
+
+from hpthub import hpttxt, http  # noqa: E402
+
+_BG = ThreadPoolExecutor(max_workers=2)
 
 BAR_JS = r"""
 (() => {
@@ -142,6 +146,56 @@ class WatchPolite(rh.Polite):
             self._check_stop()
             self.win.wait_for_timeout(100)
         self.stepping = False
+
+    # -- background requests (robots.txt, the start of a file) while the window stays responsive
+    def _bg(self, fn, *args):
+        """Run a slow request off the window's thread, checking for Stop every fifth of a second, so
+        a site that never answers cannot freeze the window (IU Health's cms-hpt.txt did)."""
+        fut = _BG.submit(fn, *args)
+        while not fut.done():
+            self._check_stop()
+            self.win.wait_for_timeout(200)
+        return fut.result()
+
+    def range(self, url, rng, cap):
+        return self._bg(rh.Polite.range, self, url, rng, cap)
+
+    def allowed(self, url: str) -> bool:
+        return self._bg(rh.Polite.allowed, self, url)
+
+    def _hpt_urls(self, domain: str):
+        return [(h, f"https://{h}/cms-hpt.txt") for h in ("www." + domain, domain)]
+
+    def fetch_hpt(self, domain: str) -> dict:
+        """Read cms-hpt.txt in the window (where the person can see it) and parse what the window got.
+        Falls back to a background fetch, which Stop can interrupt."""
+        tried = []
+        for host, url in self._hpt_urls(domain):
+            try:
+                self._wait(host)
+                resp = self.win.goto(url, wait_until="domcontentloaded", timeout=25000)
+            except Exception as e:  # noqa: BLE001
+                tried.append(f"{host}: {type(e).__name__}")
+                continue
+            self._check_stop()
+            st = resp.status if resp else None
+            try:
+                body = resp.body() if resp else b""
+            except Exception:  # noqa: BLE001
+                body = self.win.inner_text("body").encode()
+            text = http.decode_text(body)
+            if st == 200 and "location-name" in text.lower():
+                parsed = hpttxt.parse(text)
+                entries = [dict(domain=domain, **e.as_dict()) for e in parsed.entries] if parsed.ok else []
+                self._render()
+                return {"domain": {"domain": domain, "url": url, "final_url": self.win.url, "http_status": st,
+                                   "access_issue": "", "source": "live"}, "entries": entries}
+            tried.append(f"{host}: HTTP {st}" + ("" if st != 200 else " but no cms-hpt.txt entries"))
+        self._render()
+        got = self._bg(rh.discover.fetch_domain, self.sess, domain)
+        if not got["entries"] and not got["domain"]["access_issue"]:
+            got["domain"]["access_issue"] = "; ".join(tried)
+        return got
 
     # -- what the crawler calls
     def hospital(self, h: dict, i: int, n: int):

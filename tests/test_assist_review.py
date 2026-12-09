@@ -443,3 +443,47 @@ def test_report_says_whether_the_machine_reached_the_file_after_take_over(tmp_pa
     (tmp_path / "p.jsonl").write_text("\n".join(json.dumps(r) for r in recs) + "\n")
     an = pp.analyse(pp.load(tmp_path / "p.jsonl"))
     assert an["after Take over"] == {"machine reached the file itself": 1, "you finished it": 1}
+
+
+HPT = ("location-name: IU Health Arnett Hospital\nsource-page-url: https://iuhealth.org/x\n"
+       "mrf-url: https://cdn.iuhealth.org/resources/263162145_arnett_standardcharges.zip\ncontact-name: T\ncontact-email: t@iuhealth.org\n\n"
+       "location-name: IU Health White Memorial Hospital\nsource-page-url: https://iuhealth.org/x\n"
+       "mrf-url: https://cdn.iuhealth.org/resources/351234567_white-memorial_standardcharges.zip\ncontact-name: T\ncontact-email: t@iuhealth.org\n")
+
+
+def test_take_over_reads_cms_hpt_txt_from_the_window(site, tmp_path, monkeypatch):
+    # Live (2026-12-08): iuhealth.org/cms-hpt.txt showed in the window (via cdn.iuhealth.org), but the
+    # machine's own background fetch of it hung for minutes.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setitem(PAGES, "/cms-hpt.txt", HPT)
+    from scripts import watch_browser as wb
+    with pw.sync_playwright() as p:
+        b = p.chromium.launch()
+        page = b.new_context().new_page()
+        page.goto(site + "/h" if "/h" in PAGES else site + "/")
+        pol = wb.WatchPolite.attach(page.context, page, lambda m: None, lambda: False, delay=0)
+        monkeypatch.setattr(pol, "_hpt_urls", lambda d: [("127.0.0.1", site + "/cms-hpt.txt")])
+        monkeypatch.setattr(ar.rh.discover, "fetch_domain", lambda *a: (_ for _ in ()).throw(AssertionError("fetched twice")))
+        got = pol.fetch_hpt("iuhealth.org")
+        b.close()
+    names = [e["location_name"] for e in got["entries"]]
+    assert names == ["IU Health Arnett Hospital", "IU Health White Memorial Hospital"]
+    best = max(got["entries"], key=lambda e: ar.rh.entry_score(
+        dict(name="Indiana University Health White Memorial Hospital", city="Monticello"), e["location_name"]))
+    assert "white-memorial" in best["mrf_url"]
+
+
+def test_stop_interrupts_a_request_that_never_answers(site, tmp_path):
+    import time
+    from scripts import watch_browser as wb
+    stop_at = time.monotonic() + 0.6
+    with pw.sync_playwright() as p:
+        b = p.chromium.launch()
+        page = b.new_context().new_page()
+        pol = wb.WatchPolite.attach(page.context, page, lambda m: None, lambda: time.monotonic() > stop_at, delay=0)
+        t0 = time.monotonic()
+        with pytest.raises(wb.WatchPolite.Closed):
+            pol._bg(time.sleep, 20)
+        b.close()
+    assert time.monotonic() - t0 < 3
