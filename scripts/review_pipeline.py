@@ -159,8 +159,12 @@ def cmd_auto(a):
         q = {r["ccn"]: r for r in csv.DictReader(f)}
     rows = [r for r in rows if not (r["batch"] == a.batch and r["ccn"] in ccns)]
     missed = []
+    today_start = dt.datetime.now(dt.timezone.utc).replace(hour=0, minute=0, second=0).isoformat(timespec="seconds")
     for h in hs:
-        res, detail = tier1_result(q.get(h["ccn"], {}))
+        if h["ccn"] not in q or (rh.STOP.is_set() and q[h["ccn"]].get("checked_at", "") < today_start):
+            res, detail = "not checked", "run stopped before this hospital"
+        else:
+            res, detail = tier1_result(q.get(h["ccn"], {}))
         rows.append({"batch": a.batch, "ccn": h["ccn"], "name": h["name"], "state": h["state"], "problem": problem(h),
                      "tier1": res, "tier1_detail": detail[:200], "tier1_file": q.get(h["ccn"], {}).get("price_file", ""),
                      "picked_on": dt.date.today().isoformat()})

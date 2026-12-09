@@ -106,6 +106,48 @@ QUEUE_COLS = [
 
 _current = threading.local()     # which hospital this thread is on, for --verbose lines
 
+# Stopping. Ctrl+C often never reaches Python from Git Bash on Windows, and when it does, worker
+# threads and the browser keep it waiting. So: type q and Enter (or Ctrl+C, if it arrives); every
+# request checks STOP first, finished hospitals are saved, and a second Ctrl+C exits at once.
+STOP = threading.Event()
+
+
+class Stopped(Exception):
+    """The person asked to stop."""
+
+
+def listen_for_stop(what: str = "the crawler"):
+    """Type q + Enter to stop; Ctrl+C does the same, twice exits at once."""
+    import os
+    import signal
+
+    def on_line():
+        try:
+            for line in sys.stdin:
+                if line.strip().lower() in ("q", "quit", "stop", "exit"):
+                    request_stop()
+                    return
+        except Exception:  # noqa: BLE001  (no terminal)
+            pass
+
+    def on_ctrl_c(*_):
+        if STOP.is_set():
+            print("\nStopping now.", flush=True)
+            os._exit(130)
+        request_stop()
+
+    def request_stop():
+        print(f"\nStopping {what}: finishing the request in progress and saving what is done "
+              "(Ctrl+C again to quit at once)...", flush=True)
+        STOP.set()
+
+    threading.Thread(target=on_line, daemon=True).start()
+    try:
+        signal.signal(signal.SIGINT, on_ctrl_c)
+    except ValueError:  # not the main thread (tests)
+        pass
+    print(f"  (to stop: type q and press Enter; process {os.getpid()})", flush=True)
+
 
 class Polite:
     """One session for the run; requests to the same host are spaced PAUSE seconds apart,
@@ -119,6 +161,8 @@ class Polite:
         self._lock = threading.Lock()
 
     def _wait(self, host: str):
+        if STOP.is_set():
+            raise Stopped()
         with self._lock:
             t = self._last.get(host, 0) + self.pause - time.monotonic()
             self._last[host] = time.monotonic() + max(t, 0)
@@ -974,7 +1018,8 @@ def load_eins() -> dict[str, set[str]]:
     return out
 
 
-def write_queue(rows: list[dict], path: Path = OUT) -> None:
+def write_queue(rows: list[dict], path: Path | None = None) -> None:
+    path = path or OUT
     path.parent.mkdir(parents=True, exist_ok=True)
     old = {}
     if path.exists():
@@ -990,7 +1035,8 @@ def write_queue(rows: list[dict], path: Path = OUT) -> None:
             w.writerow(r)
 
 
-def write_page(path: Path = PAGE, queue: Path = OUT) -> None:
+def write_page(path: Path | None = None, queue: Path | None = None) -> None:
+    path, queue = path or PAGE, queue or OUT
     with queue.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     tpl = (Path(__file__).resolve().parent / "review_template.html").read_text(encoding="utf-8")
@@ -1036,14 +1082,17 @@ def main(argv=None):
     rows = []
     if a.watch:
         from watch_browser import WatchPolite
+        listen_for_stop()
         with WatchPolite(delay=a.watch_delay, chrome=a.chrome) as pol:
             for i, h in enumerate(hs, 1):
+                if STOP.is_set():
+                    break
                 pol.hospital(h, i, len(hs))
                 try:
                     rows.append(review(pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set()), key))
                     pol.show(f"Result: {rows[-1]['auto_verdict']}")
-                except pol.Closed:
-                    print("  watch window closed; stopping", file=sys.stderr)
+                except (pol.Closed, Stopped):
+                    print("  stopped; saving what is done", file=sys.stderr)
                     break
                 except Exception as e:  # noqa: BLE001
                     print(f"  {h['ccn']} {h['name']}: {type(e).__name__}: {e}", file=sys.stderr)
@@ -1057,14 +1106,18 @@ def main(argv=None):
     started: dict[str, float] = {}
 
     def run_one(h):
+        if STOP.is_set():
+            raise Stopped()
         started[h["ccn"]] = time.monotonic()
         print(f"  started  {h['ccn']} {h['name'][:45]}", flush=True)
         return review(pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set()), key)
 
     print(f"Checking {len(hs)} hospitals, {a.workers} at a time. Each can take a minute or two "
           f"(several websites, a pause between requests, slow sites). --verbose shows every step.", flush=True)
-    with ThreadPoolExecutor(max_workers=a.workers) as ex:
-        futs = {ex.submit(run_one, h): h for h in hs}
+    listen_for_stop()
+    ex = ThreadPoolExecutor(max_workers=a.workers)
+    futs = {ex.submit(run_one, h): h for h in hs}
+    try:
         for i, fu in enumerate(as_completed(futs), 1):
             h = futs[fu]
             took = time.monotonic() - started.get(h["ccn"], t0)
@@ -1073,12 +1126,18 @@ def main(argv=None):
                 rows.append(r)
                 print(f"  [{i}/{len(hs)}] {h['ccn']} {h['name'][:40]:40} {r['auto_verdict']}; "
                       f"file: {r['machine_readable'][:45]} ({took:.0f} s)", flush=True)
+            except Stopped:
+                continue
             except Exception as e:  # noqa: BLE001  (one bad website must not stop the run)
                 print(f"  [{i}/{len(hs)}] {h['ccn']} {h['name'][:40]}: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
             left = len(hs) - i
-            if left and i >= 2:
+            if left and i >= 2 and not STOP.is_set():
                 per = (time.monotonic() - t0) / i
                 print(f"           about {per * left / 60:.0f} min left", flush=True)
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
+    if STOP.is_set():
+        print(f"Stopped. Saved the {len(rows)} hospital(s) finished; run again to check the rest.", flush=True)
     write_queue(rows)
     write_page()
     from collections import Counter

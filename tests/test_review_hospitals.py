@@ -505,3 +505,42 @@ def test_the_standard_charges_page_comes_before_the_shoppable_services_page():
     links = [("https://www.bannerhealth.com/pt-shoppable", "View our shoppable services price transparency for Banner Lassen Medical Center."),
              ("https://www.bannerhealth.com/pt", "View our hospital price transparency for Banner Lassen Medical Center.")]
     assert rh.price_links(links, "bannerhealth.com") == ["https://www.bannerhealth.com/pt", "https://www.bannerhealth.com/pt-shoppable"]
+
+
+def test_stopping_saves_the_hospitals_already_checked(tmp_path, monkeypatch):
+    # Ctrl+C often never reaches Python from Git Bash; 'q' + Enter (or Ctrl+C) sets STOP instead.
+    import signal
+    monkeypatch.setattr(rh, "OUT", tmp_path / "q.csv")
+    monkeypatch.setattr(rh, "PAGE", tmp_path / "p.html")
+    monkeypatch.setattr(rh, "SAMPLES", tmp_path / "s")
+    monkeypatch.setattr(rh, "ROOT", tmp_path)
+    monkeypatch.setattr(rh, "unsure_hospitals", lambda ccns=None, reason="": [H_NWMRMC, H_REAGAN])
+    monkeypatch.setattr(rh, "load_leads", lambda: {"250042": ["nwmrmc.org"], "451301": ["reaganhealth.com"]})
+    monkeypatch.setattr(rh, "load_eins", lambda: {})
+    real_review = rh.review
+
+    def review_then_stop(pol, h, *a, **k):
+        r = real_review(pol, h, *a, **k)
+        rh.STOP.set()            # as if the person typed q after the first hospital
+        return r
+    monkeypatch.setattr(rh, "review", review_then_stop)
+    orig_init = rh.Polite.__init__
+    monkeypatch.setattr(rh.Polite, "__init__", lambda self, sess=None, pause=0: orig_init(self, FakeWeb(), pause=0))
+    old = signal.getsignal(signal.SIGINT)
+    try:
+        rh.main(["--ccn", "250042", "451301", "--workers", "1"])
+    finally:
+        signal.signal(signal.SIGINT, old)
+        rh.STOP.clear()
+    rows = list(csv.DictReader((tmp_path / "q.csv").open()))
+    assert [r["ccn"] for r in rows] == ["250042"]
+
+
+def test_a_stopped_request_raises_before_it_is_sent():
+    pol = rh.Polite(FakeWeb(), pause=0)
+    rh.STOP.set()
+    try:
+        with pytest.raises(rh.Stopped):
+            pol._wait("example.org")
+    finally:
+        rh.STOP.clear()
