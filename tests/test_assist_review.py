@@ -429,3 +429,17 @@ def test_old_paths_without_a_file_step_still_count_their_file(tmp_path):
     assert an["outcome"]["file reached"] == 1 and an["clicks to file"][2] == 1
     assert an["file hosted on"]["vendor.example"] == 1
     assert an["whole trails"]["price transparency > FILE"] == 1
+
+
+
+def test_report_says_whether_the_machine_reached_the_file_after_take_over(tmp_path):
+    from scripts import path_patterns as pp
+    base = [{"url": "https://x.org/", "host": "x.org", "kind": "page", "via_text": "", "via_where": "", "by": "you"},
+            {"url": "https://x.org/pt", "host": "x.org", "kind": "page", "via_text": "Price Transparency", "via_where": "footer", "by": "machine"}]
+    recs = [{"ccn": "1", "file": "f", "steps": base + [{"url": "https://x.org/f.csv", "host": "x.org", "kind": "file",
+                                                        "via_text": "found by the machine", "via_where": "", "by": "machine"}]},
+            {"ccn": "2", "file": "f", "steps": base + [{"url": "https://x.org/f.csv", "host": "x.org", "kind": "file",
+                                                        "via_text": "Download", "via_where": "page", "by": "you"}]}]
+    (tmp_path / "p.jsonl").write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    an = pp.analyse(pp.load(tmp_path / "p.jsonl"))
+    assert an["after Take over"] == {"machine reached the file itself": 1, "you finished it": 1}
