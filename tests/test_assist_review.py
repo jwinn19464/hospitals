@@ -356,3 +356,41 @@ def test_the_path_is_recorded_as_a_straight_line_and_patterns_are_read_from_it(s
     assert an["first link sat in"]["footer"] == 1
     assert an["whole trails"]["billing > price transparency > FILE"] == 1
     assert an["file hosted on"]["the hospital's own site"] == 1
+
+
+def test_a_link_opening_a_new_tab_is_on_the_path_and_closing_it_goes_back(site, tmp_path, monkeypatch):
+    # Live (2026-12-08): cardiovascular.pr.gov's footer 'Price Transparency' opens the vendor's page
+    # (hpt.inmediata.com) in a new tab; that step was missing from the path.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    for k, v in {
+        "/pr": "<html><body><p>Ave. Americo Miranda</p><footer><a id='pt' target='_blank' href='/vendor'>Price Transparency</a>"
+               "<a id='aviso' target='_blank' href='/aviso'>Aviso</a></footer></body></html>",
+        "/vendor": "<html><body><h1>Hospital Price Transparency</h1></body></html>",
+        "/aviso": "<html><body>Aviso sobre practicas</body></html>",
+    }.items():
+        monkeypatch.setitem(PAGES, k, v)
+    hs = [dict(ccn="400124", name="Centro Cardiovascular De Puerto Rico Y El Caribe", city="San Juan", state="PR",
+               zip="00936", start_url=site + "/pr")]
+    a = ar.Assist(hs, "tester", out=tmp_path / "o.csv")
+    tabs = {}
+
+    def person(page):
+        ctx = page.context
+        n = len(a.path)
+        if n == 1 and "aviso" not in tabs:            # a wrong turn in a new tab, then close it
+            with ctx.expect_page() as p:
+                page.click("#aviso")
+            tabs["aviso"] = p.value
+        elif "aviso" in tabs and not tabs["aviso"].is_closed() and n == 2:
+            tabs["aviso"].close()
+        elif "aviso" in tabs and tabs["aviso"].is_closed() and n == 1 and "vendor" not in tabs:
+            with ctx.expect_page() as p:
+                page.click("#pt")
+            tabs["vendor"] = p.value
+        elif "vendor" in tabs and n == 2:
+            tabs["done"] = [(x["url"].rsplit("/", 1)[-1], x["via_text"], x["via_where"]) for x in a.path]
+            click_panel(page, "Skip")
+
+    ar.run(a, headless=True, profile=tmp_path / "p", script=person, give_up_after=60)
+    assert tabs["done"] == [("pr", "", ""), ("vendor", "Price Transparency", "footer")], tabs.get("done")
