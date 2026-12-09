@@ -329,6 +329,55 @@ def upstream_touches(ref: str) -> tuple[dict[str, dict], dict[str, list[str]]]:
     return now, touched
 
 
+LIVE_LABEL = {"pass": "Compliant", "fail": "Not compliant"}   # anything else shows as "Not machine readable"
+SITE = "https://moqri-lab.org/hospitals/?q="
+
+
+def live_compare(rows: list[dict], live: dict[str, dict]) -> list[dict]:
+    """Each audited hospital beside what the live site shows for it, with a link that opens its row there."""
+    out = []
+    for r in rows:
+        c = live.get(r["ccn"])
+        if not c or r["audit"] in (EXEMPT, BLOCKED) or c.get("hpt_exempt") == "True":
+            continue
+        label = LIVE_LABEL.get(c.get("txt_check", ""), "Not machine readable")
+        good = r["audit"] in (CONFIRMED, FOUND_OTHER, OUT_OF_DATE)
+        if label == "Compliant" and not good:
+            kind = "site says Compliant; no good file found"
+        elif label != "Compliant" and good:
+            kind = f"site says {label}; a readable file names the hospital"
+        elif label == "Compliant" and r["audit"] == FOUND_OTHER:
+            kind = "site says Compliant; its file link should change"
+        elif label == "Compliant" and r["audit"] == OUT_OF_DATE:
+            kind = "site says Compliant; file over a year old"
+        else:
+            continue
+        out.append({"state": r["state"], "ccn": r["ccn"], "name": r["name"], "finding": kind, "site_shows": label,
+                    "site_reason": c.get("txt_check_reason", ""), "site_file": c.get("mrf_url", ""),
+                    "audit": r["audit"], "file_found": r.get("file_checked") or r.get("hub_file", ""),
+                    "file_names": r.get("file_hospital_name", ""), "file_updated": r.get("file_last_updated_on", ""),
+                    "audit_detail": r["detail"], "see_on_site": SITE + r["ccn"], "audited_on": r["checked_at"][:10]})
+    return sorted(out, key=lambda x: (x["state"], x["finding"], x["name"]))
+
+
+def live_report(found: list[dict], ref: str) -> str:
+    kinds = Counter(x["finding"] for x in found)
+    lines = [f"# Audit findings against the live Hub ({ref})", "",
+             f"{len(found)} hospitals where the live site and the audit differ. Each row links to the hospital on the site.", ""]
+    lines += [f"- {n} × {k}" for k, n in kinds.most_common()]
+    order = [k for k, _ in kinds.most_common()]
+    lines += ["", "| State | " + " | ".join(order) + " | Total |", "| --- |" + " ---: |" * (len(order) + 1)]
+    for st in sorted({x["state"] for x in found}):
+        c = Counter(x["finding"] for x in found if x["state"] == st)
+        lines.append(f"| {st} | " + " | ".join(str(c[k]) for k in order) + f" | {sum(c.values())} |")
+    for st in sorted({x["state"] for x in found}):
+        lines += ["", f"## {st}", ""]
+        for x in (x for x in found if x["state"] == st):
+            lines.append(f"- [{x['name']}]({x['see_on_site']}) ({x['ccn']}): {x['finding']}. "
+                         f"Site: {x['site_reason'][:90] or '-'}. Audit: {x['audit_detail'][:140]}")
+    return "\n".join(lines) + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--ccn", nargs="*", help="only these CCNs")
@@ -350,10 +399,34 @@ def main(argv=None):
                     help="list the website corrections the audit suggests, for a person to confirm (website-check.html)")
     ap.add_argument("--only-checked", metavar="ANSWERS_CSV",
                     help="with --website-check: only hospitals you marked 'Audit is right' in the spot check")
+    ap.add_argument("--live", metavar="REF", nargs="?", const="upstream/prod",
+                    help="after 'git fetch upstream': compare with what the live site shows (default upstream/prod)")
     ap.add_argument("--still-current", metavar="REF", nargs="?", const="origin/main",
                     help="after 'git fetch origin': which findings the Hub at REF (default origin/main) still has")
     a = ap.parse_args(argv)
     path = audit_path()
+    if a.live:
+        if not path.exists():
+            print(f"No audit yet ({path}).")
+            return
+        with path.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        live = {}
+        for c in csv.DictReader(io.StringIO(git_show(a.live, "data/catalog.csv"))):
+            live.setdefault(c["ccn"], c)
+        found = live_compare(rows, live)
+        if a.state:
+            found = [x for x in found if x["state"] == a.state.upper()]
+        out = path.with_name("live-comparison.csv")
+        with out.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(found[0]) if found else ["ccn"])
+            w.writeheader()
+            w.writerows(found)
+        text = live_report(found, a.live)
+        path.with_name("live-comparison.md").write_text(text, encoding="utf-8")
+        print("\n".join(text.splitlines()[:12]))
+        print(f"-> {out}\n-> {path.with_name('live-comparison.md')}")
+        return
     if a.website_check:
         if not path.exists():
             print(f"No audit yet ({path}).")
