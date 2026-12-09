@@ -507,6 +507,21 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
 
         def watch_nav(pg):
             pg.on("framenavigated", lambda fr: fr == pg.main_frame and pending.append(("nav", (fr.url, ""))))
+            # A link that opens a new tab: the tab has often loaded its first page before we see it,
+            # so record that page now, and again once it has its final address.
+            if pg.url.startswith("http"):
+                pending.append(("nav", (pg.url, "")))
+            pg.once("domcontentloaded", lambda: pending.append(("nav", (pg.url, ""))))
+            try:
+                opener = pg.opener()
+            except Exception:  # noqa: BLE001
+                opener = None
+            if opener is not None:
+                # Closing the tab and carrying on in the one before it is like going back.
+                def back_to_opener(_p=pg, _o=opener):
+                    if not _o.is_closed() and _o.url.startswith("http"):
+                        pending.append(("nav", (_o.url, "")))
+                pg.on("close", lambda _pg: back_to_opener())
 
         ctx.on("page", watch_nav)
         ctx.on("page", lambda pg: pg.on("download", on_download))
@@ -702,6 +717,7 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true", help="every hospital in the queue not yet decided, not only unsure ones")
     ap.add_argument("--reviewer", default="", help="your GitHub name, saved with each decision")
     ap.add_argument("--chrome", action="store_true", help="use your installed Google Chrome")
+    ap.add_argument("--redo", action="store_true", help="with --ccn: include hospitals already saved")
     ap.add_argument("--start", choices=["search", "site"], default="search",
                     help="open each hospital with a Google search of its name (default), or the crawler's best website")
     ap.add_argument("--step-delay", type=float, default=0.8,
@@ -723,6 +739,12 @@ def main(argv=None):
     hs = hospitals_to_review(a.ccn, verdicts=("better website found", "needs a person", "blocked: check in a browser",
                                                 "current website confirmed") if a.all else
                              ("needs a person", "blocked: check in a browser"))
+    if a.ccn and not a.redo:
+        done = rh.reviewed_by_hand()
+        skipped = [h["ccn"] for h in hs if h["ccn"] in done]
+        hs = [h for h in hs if h["ccn"] not in done]
+        if skipped:
+            print(f"Already saved, skipping: {' '.join(skipped)} (add --redo to include them)")
     if not hs:
         print("Nothing to review. Run scripts/review_hospitals.py first, or pass --ccn.")
         return
