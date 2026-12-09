@@ -321,3 +321,21 @@ def test_website_check_lists_only_changes_and_feeds_apply_review(tmp_path):
     assert changes == ["250042: deltahealthsystem.org -> nwmrmc.org"] and not problems
     assert dom.read_bytes().endswith(
         b'250042,nwmrmc.org,manual,its cms-hpt.txt lists the hospital (checked 2026-12-09)\r\n')
+
+
+def test_website_check_can_keep_only_hospitals_checked_in_the_spot_check(tmp_path):
+    wc = ah.website_check
+    base = dict(city="X", state="MS", hub_status="unknown", hub_website="other.org", audit="found a different file",
+                website_verdict="better website found", detail="", price_page="", file_checked="",
+                file_hospital_name="", file_address="")
+    audit = tmp_path / "audit.csv"
+    rows = [dict(base, ccn="250042", name="A", website_found="a.org"), dict(base, ccn="250043", name="B", website_found="b.org")]
+    with audit.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    ans = tmp_path / "answers.csv"
+    ans.write_text("bucket,ccn,name,state,audit,answer,note\nlink-should-change,250042,A,MS,x,right,its cms-hpt.txt lists A\n"
+                   "link-should-change,250043,B,MS,x,wrong,\n")
+    page, items = wc.run(audit, ans)
+    assert [i["ccn"] for i in items] == ["250042"] and items[0]["hint"] == "its cms-hpt.txt lists A"

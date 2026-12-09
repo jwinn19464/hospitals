@@ -348,6 +348,8 @@ def main(argv=None):
     ap.add_argument("--spot-score", metavar="ANSWERS_CSV", help="score the answers exported from spot-check.html")
     ap.add_argument("--website-check", action="store_true",
                     help="list the website corrections the audit suggests, for a person to confirm (website-check.html)")
+    ap.add_argument("--only-checked", metavar="ANSWERS_CSV",
+                    help="with --website-check: only hospitals you marked 'Audit is right' in the spot check")
     ap.add_argument("--still-current", metavar="REF", nargs="?", const="origin/main",
                     help="after 'git fetch origin': which findings the Hub at REF (default origin/main) still has")
     a = ap.parse_args(argv)
@@ -356,7 +358,7 @@ def main(argv=None):
         if not path.exists():
             print(f"No audit yet ({path}).")
             return
-        page, items = website_check.run(path)
+        page, items = website_check.run(path, Path(a.only_checked).expanduser() if a.only_checked else None)
         print(f"{len(items)} website corrections to confirm -> {page}\nOpen it in your browser, decide each one, "
               f"Export decisions, then\n  python scripts/apply_review.py <website-decisions.csv> --domains <domains.csv>")
         return

@@ -110,9 +110,14 @@ show();
 """
 
 
-def run(audit_csv: Path) -> tuple[Path, list[dict]]:
+def run(audit_csv: Path, checked: Path | None = None) -> tuple[Path, list[dict]]:
+    """checked: spot-check answers; keep only hospitals you marked "Audit is right" there, with your note."""
     with audit_csv.open(newline="", encoding="utf-8") as f:
         items = candidates(list(csv.DictReader(f)))
+    if checked:
+        with checked.open(newline="", encoding="utf-8-sig") as f:
+            mine = {r["ccn"].zfill(6): r for r in csv.DictReader(f) if r.get("answer") == "right"}
+        items = [dict(it, hint=(mine[it["ccn"]].get("note") or it["hint"])) for it in items if it["ccn"] in mine]
     keep = ("ccn", "name", "city", "state", "hub_status", "hub_website", "new_website", "detail", "price_page",
             "file_checked", "hint")
     data = [{k: it.get(k, "") for k in keep} for it in items]
