@@ -164,6 +164,10 @@ servers are best checked by running the script from your own computer.
   the file and reports. You confirm and save. For a site that refuses the crawler, only the file you
   picked is read, through your window's session, and the notes say so. A file you download in the
   window is kept in `data/review/downloads/` as `<CCN>_<file name>`, and Check reads that copy.
+- **A site that blocks the review window** (e.g. "Access Denied" from adventhealth.com): find the file in
+  your own browser, then hand it over with the path you took:
+  `python scripts/assist_review.py --file FILE --ccn 180043 --website adventhealth.com --url URL --path "Billing (menu) > Price Transparency (page) > Standard Charges file" --note "review window blocked"`.
+  The window is never disguised to get past such a block.
 - **Hand over files you downloaded:** `python scripts/assist_review.py --hand-off FOLDER` (files named
   `<CCN>_...` or in a folder named `<CCN>`), or `--file PATH --ccn 250042`.
 

@@ -759,7 +759,27 @@ def files_to_hand_off(folder: Path) -> list[tuple[str, Path]]:
     return out
 
 
-def hand_off(pairs, reviewer: str = "", website: str = "", url: str = "", out: Path = OUT) -> list[dict]:
+def typed_path(text: str, website: str, file_url: str = "") -> list[dict]:
+    """A path the person typed, for a site that blocks the review window (AdventHealth's Akamai
+    'Access Denied'): 'Billing (menu) > Price Estimates (page) > Standard Charges (page)'. Each
+    part is the words of a link, optionally with where it sat; the last part is the file's link."""
+    home = f"https://{website}/" if website else ""
+    steps = [{"url": home, "host": website, "title": "", "kind": "page", "via_text": "", "via_where": "",
+              "by": "you (typed)"}]
+    parts = [x.strip() for x in re.split(r"\s*>\s*", text or "") if x.strip()]
+    for i, part in enumerate(parts):
+        m = re.match(r"^(.*?)\s*\((header|menu|footer|page|nav|navigation|top|bottom|sidebar)\)\s*$", part, re.I)
+        words, where = (m.group(1), m.group(2).lower()) if m else (part, "")
+        where = {"nav": "menu", "navigation": "menu", "sidebar": "menu", "top": "header", "bottom": "footer"}.get(where, where)
+        last = i == len(parts) - 1
+        steps.append({"url": file_url if last else "", "host": (up.urlparse(file_url).hostname or website or "").lower()
+                      .removeprefix("www.") if last else website, "title": "", "kind": "file" if last else "page",
+                      "via_text": words, "via_where": where, "by": "you (typed)"})
+    return steps
+
+
+def hand_off(pairs, reviewer: str = "", website: str = "", url: str = "", out: Path = OUT, path_text: str = "",
+             note: str = "") -> list[dict]:
     """Check files the person downloaded and record a decision for each hospital."""
     rows = []
     eins = rh.load_eins()
@@ -771,7 +791,10 @@ def hand_off(pairs, reviewer: str = "", website: str = "", url: str = "", out: P
         a = Assist(hs, reviewer, eins, out=out)
         a.website = website.lower().removeprefix("https://").removeprefix("http://").removeprefix("www.").split("/")[0]
         r = a.check_local(path, url)
-        row = a.decision(r["suggest"], f"file provided by the reviewer: {path.name}", unsure=not a.website)
+        if path_text:
+            a.path = typed_path(path_text, a.website, url or path.name)
+        row = a.decision(r["suggest"], "; ".join(x for x in (note, f"file provided by the reviewer: {path.name}") if x),
+                         unsure=not a.website)
         a.save(row)
         rows.append(row)
         print(f"  {ccn} {hs[0].get('name', '')[:40]:40} {r['verdict']}")
@@ -794,13 +817,16 @@ def main(argv=None):
     ap.add_argument("--file", help="check one file you downloaded (with --ccn and, if you know them, --url and --website)")
     ap.add_argument("--url", default="", help="with --file: where you got it")
     ap.add_argument("--website", default="", help="with --file: the hospital's website you confirmed")
+    ap.add_argument("--path", default="", help='with --file: the links you followed in your own browser, e.g. '
+                    '"Billing (menu) > Price Transparency (page) > Standard Charges file". Where: header, menu, footer, page.')
+    ap.add_argument("--note", default="", help="with --file: a note saved with the decision")
     a = ap.parse_args(argv)
     if a.hand_off or a.file:
         pairs = files_to_hand_off(Path(a.hand_off)) if a.hand_off else [(a.ccn[0], Path(a.file))] if a.ccn else []
         if not pairs:
             print("No files found. Name each file <CCN>_..., put it in a folder named <CCN>, or use --file with --ccn.")
             return
-        rows = hand_off(pairs, a.reviewer, a.website, a.url)
+        rows = hand_off(pairs, a.reviewer, a.website, a.url, path_text=a.path, note=a.note)
         print(f"{len(rows)} decision(s) saved in {OUT}. Apply: python scripts/apply_review.py {OUT.relative_to(rh.ROOT)}")
         return
     hs = hospitals_to_review(a.ccn, verdicts=("better website found", "needs a person", "blocked: check in a browser",

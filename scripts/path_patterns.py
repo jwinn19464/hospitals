@@ -98,6 +98,7 @@ def analyse(recs: list[dict]) -> dict:
             fs = next((x for x in reversed(steps) if x["kind"] == "file"), None)
             a["after Take over"]["machine reached the file itself" if fs and fs.get("by") == "machine" else
                                  "you finished it" if fs else "no file reached"] += 1
+        a["help needed"]["site blocked the review window (path typed)"] += any(x.get("by") == "you (typed)" for x in steps)
         a["help needed"]["file already found, only confirmed"] += any("not clicked" in (x.get("by") or "") for x in steps)
         a["shared system site"]["yes" if r.get("shared") else "no"] += 1
     return a
