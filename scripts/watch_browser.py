@@ -69,6 +69,33 @@ BAR_JS = r"""
 """
 
 
+def read_hpt_in(page, domain: str, urls=None, check=lambda: None, wait=lambda host: None) -> tuple[dict | None, list]:
+    """Read cms-hpt.txt through a browser page (sites that ignore scripts' requests answer browsers):
+    (the result as discover.fetch_domain gives it, or None; what was tried)."""
+    tried = []
+    for host, url in urls or [(h, f"https://{h}/cms-hpt.txt") for h in ("www." + domain, domain)]:
+        try:
+            wait(host)
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=20000)
+        except Exception as e:  # noqa: BLE001
+            tried.append(f"{host}: {type(e).__name__}")
+            continue
+        check()
+        st = resp.status if resp else None
+        try:
+            body = resp.body() if resp else b""
+        except Exception:  # noqa: BLE001
+            body = page.inner_text("body").encode()
+        text = http.decode_text(body)
+        if st == 200 and "location-name" in text.lower():
+            parsed = hpttxt.parse(text)
+            entries = [dict(domain=domain, **e.as_dict()) for e in parsed.entries] if parsed.ok else []
+            return {"domain": {"domain": domain, "url": url, "final_url": page.url, "http_status": st,
+                               "access_issue": "", "source": "live"}, "entries": entries}, tried
+        tried.append(f"{host}: HTTP {st}" + ("" if st != 200 else " but no cms-hpt.txt entries"))
+    return None, tried
+
+
 class WatchPolite(rh.Polite):
     """The crawler's fetcher, showing its web pages and steps in a visible window."""
 
@@ -169,29 +196,10 @@ class WatchPolite(rh.Polite):
     def fetch_hpt(self, domain: str) -> dict:
         """Read cms-hpt.txt in the window (where the person can see it) and parse what the window got.
         Falls back to a background fetch, which Stop can interrupt."""
-        tried = []
-        for host, url in self._hpt_urls(domain):
-            try:
-                self._wait(host)
-                resp = self.win.goto(url, wait_until="domcontentloaded", timeout=25000)
-            except Exception as e:  # noqa: BLE001
-                tried.append(f"{host}: {type(e).__name__}")
-                continue
-            self._check_stop()
-            st = resp.status if resp else None
-            try:
-                body = resp.body() if resp else b""
-            except Exception:  # noqa: BLE001
-                body = self.win.inner_text("body").encode()
-            text = http.decode_text(body)
-            if st == 200 and "location-name" in text.lower():
-                parsed = hpttxt.parse(text)
-                entries = [dict(domain=domain, **e.as_dict()) for e in parsed.entries] if parsed.ok else []
-                self._render()
-                return {"domain": {"domain": domain, "url": url, "final_url": self.win.url, "http_status": st,
-                                   "access_issue": "", "source": "live"}, "entries": entries}
-            tried.append(f"{host}: HTTP {st}" + ("" if st != 200 else " but no cms-hpt.txt entries"))
+        got, tried = read_hpt_in(self.win, domain, self._hpt_urls(domain), self._check_stop, self._wait)
         self._render()
+        if got:
+            return got
         got = self._bg(rh.discover.fetch_domain, self.sess, domain)
         if not got["entries"] and not got["domain"]["access_issue"]:
             got["domain"]["access_issue"] = "; ".join(tried)

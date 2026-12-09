@@ -487,3 +487,31 @@ def test_stop_interrupts_a_request_that_never_answers(site, tmp_path):
             pol._bg(time.sleep, 20)
         b.close()
     assert time.monotonic() - t0 < 3
+
+
+def test_website_button_reads_cms_hpt_txt_through_the_browser_and_take_over_still_works(site, tmp_path, monkeypatch):
+    # Live (2026-12-08): pressing 'Shared system site' on iuhealth.org froze the panel ('Reading
+    # cms-hpt.txt...') and Take over stopped answering: the script's fetch of cms-hpt.txt never returned.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setitem(PAGES, "/cms-hpt.txt", HPT)
+    import watch_browser as wb      # the module as the scripts load it
+    real = wb.read_hpt_in
+    monkeypatch.setattr(wb, "read_hpt_in", lambda page, d, urls=None, **k: real(page, d, [("127.0.0.1", site + "/cms-hpt.txt")], **k))
+    monkeypatch.setattr(ar.rh.discover, "fetch_domain", lambda *a, **k: (_ for _ in ()).throw(AssertionError("script fetch")))
+    hs = [dict(ccn="151312", name="Indiana University Health White Memorial Hospital", address="720 South Sixth St",
+               city="Monticello", state="IN", zip="47960", start_url=site + "/price")]
+    a = ar.Assist(hs, "tester", out=tmp_path / "o.csv")
+    seen = {}
+    steps = [("This site is the hospital", lambda p: click_panel(p, "Shared system site")),
+             ("cms-hpt.txt: lists", lambda p: seen.update(panel=panel_text(p)) or click_panel(p, "Take over from here")),
+             ("What the machine did", lambda p: seen.update(path=[x["url"] for x in a.path]) or click_panel(p, "Skip"))]
+
+    def person(page):
+        if steps and steps[0][0] in panel_text(page):
+            steps.pop(0)[1](page)
+
+    ar.run(a, headless=True, profile=tmp_path / "p", script=person, give_up_after=60, step_delay=0)
+    assert "lists IU Health White Memorial Hospital" in seen["panel"]
+    assert "(shared health-system site)" in seen["panel"]
+    assert not any("cms-hpt.txt" in u for u in seen["path"][:1])     # the helper tab is not a step

@@ -146,11 +146,16 @@ class Assist:
         if self.browser_sess is not None:
             yield rh.Polite(self.browser_sess, pause=0), "read through your browser session (site refused the crawler)"
 
-    def lookup_website(self, url: str):
+    def lookup_website(self, url: str, read=None):
+        """`read(domain)`: how to fetch cms-hpt.txt (the window passes a reader that uses the browser;
+        IU Health's answered the browser but never the script)."""
         self.website = domain_of(url)
         self.hpt = "checking cms-hpt.txt..."
-        for pol, how in self._sessions():
-            got = discover.fetch_domain(pol.sess, self.website)
+        readers = [(read, "")] if read else [(lambda d, _p=pol: discover.fetch_domain(_p.sess, d), how)
+                                             for pol, how in self._sessions()]
+        issue = ""
+        for fetch, how in readers:
+            got = fetch(self.website)
             if got["entries"] or got["domain"]["source"] == "live":
                 best = max(got["entries"], key=lambda e: rh.entry_score(self.h, e.get("location_name", "")), default=None)
                 if best:
@@ -526,7 +531,43 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
 
         ctx.on("response", on_response)
 
+        helper = {"next": False, "pages": set()}
+
+        def read_hpt_in_tab(domain, back_to):
+            """cms-hpt.txt through the browser, in a tab of its own that is closed again."""
+            import watch_browser as wb
+            helper["next"] = True
+            tab = ctx.new_page()
+            try:
+                got, tried = wb.read_hpt_in(tab, domain)
+            finally:
+                tab.close()
+                helper["next"] = False
+                try:
+                    back_to.bring_to_front()
+                except Exception:  # noqa: BLE001
+                    pass
+            if got:
+                return got
+            return {"domain": {"domain": domain, "access_issue": "; ".join(tried) or "not found", "source": ""},
+                    "entries": []}
+
+        def in_background(fn, pg):
+            """Slow work off the window's thread: the window and its buttons keep working meanwhile."""
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=1) as ex:
+                fut = ex.submit(fn)
+                while not fut.done():
+                    try:
+                        pg.wait_for_timeout(200)
+                    except Exception:  # noqa: BLE001  (tab closed)
+                        ctx.pages[0].wait_for_timeout(200) if ctx.pages else time.sleep(0.2)
+                return fut.result()
+
         def watch_nav(pg):
+            if helper["next"]:          # a helper tab (cms-hpt.txt): not part of the person's path
+                helper["pages"].add(id(pg))
+                return
             pg.on("framenavigated", lambda fr: fr == pg.main_frame and pending.append(("nav", (fr.url, ""))))
             # A link that opens a new tab: the tab has often loaded its first page before we see it,
             # so record that page now, and again once it has its final address.
@@ -615,7 +656,7 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                 if action == "website":
                     busy("Reading cms-hpt.txt…")
                     assist.browser_sess = browser_session(ctx, cur)
-                    assist.lookup_website(arg)
+                    assist.lookup_website(arg, read=lambda d: read_hpt_in_tab(d, cur))
                 elif action == "price_page":
                     assist.price_page = arg
                 elif action == "download":
@@ -648,7 +689,7 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                 elif action == "check":
                     busy("Reading the start of the file…")
                     assist.browser_sess = browser_session(ctx, cur)
-                    assist.check()
+                    in_background(assist.check, cur)
                 elif action in ("save", "unsure"):
                     d = json.loads(arg) if arg and arg.startswith("{") else {}
                     try:   # the link to the file on this page, if any (the person may have only hovered it)
