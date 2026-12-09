@@ -394,3 +394,38 @@ def test_a_link_opening_a_new_tab_is_on_the_path_and_closing_it_goes_back(site, 
 
     ar.run(a, headless=True, profile=tmp_path / "p", script=person, give_up_after=60)
     assert tabs["done"] == [("pr", "", ""), ("vendor", "Price Transparency", "footer")], tabs.get("done")
+
+
+def test_a_file_confirmed_without_clicking_still_ends_the_path(site, tmp_path, monkeypatch):
+    # Live (2026-12-08): the file was already known from cms-hpt.txt; the reviewer checked it by
+    # hovering over the link and saved, so the path had no file step.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    hs = [dict(ccn="451301", name="Reagan Memorial Hospital", address="1300 N Main Avenue", city="Big Lake",
+               state="TX", zip="76932", start_url=site + "/price")]
+    a = ar.Assist(hs, "tester", out=tmp_path / "o.csv")
+    steps = [("Pick the price-file link", lambda p: setattr(a, "file", site + "/files/756003050_reagan_standardcharges.csv")
+              or click_panel(p, "Check")),
+             ("Machine says", lambda p: click_panel(p, "Save & next"))]
+
+    def person(page):
+        if steps and steps[0][0] in panel_text(page):
+            steps.pop(0)[1](page)
+
+    ar.run(a, headless=True, profile=tmp_path / "p", script=person, give_up_after=60)
+    rec = json.loads((tmp_path / "paths.jsonl").read_text().splitlines()[-1])
+    last = rec["steps"][-1]
+    assert last["kind"] == "file" and last["by"] == "you (confirmed, not clicked)"
+    assert last["via_text"] == "Hospital Charges Listing (machine readable format)"
+
+
+def test_old_paths_without_a_file_step_still_count_their_file(tmp_path):
+    from scripts import path_patterns as pp
+    rec = {"ccn": "1", "name": "X", "website": "x.org", "file": "https://vendor.example/f.csv", "steps": [
+        {"url": "https://x.org/", "host": "x.org", "kind": "page", "via_text": "", "via_where": ""},
+        {"url": "https://x.org/pt", "host": "x.org", "kind": "page", "via_text": "Price Transparency", "via_where": "footer"}]}
+    (tmp_path / "p.jsonl").write_text(json.dumps(rec) + "\n")
+    an = pp.analyse(pp.load(tmp_path / "p.jsonl"))
+    assert an["outcome"]["file reached"] == 1 and an["clicks to file"][2] == 1
+    assert an["file hosted on"]["vendor.example"] == 1
+    assert an["whole trails"]["price transparency > FILE"] == 1

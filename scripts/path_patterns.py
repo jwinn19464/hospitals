@@ -53,7 +53,11 @@ def load(path: Path) -> list[dict]:
 def analyse(recs: list[dict]) -> dict:
     a = collections.defaultdict(collections.Counter)
     for r in recs:
-        steps = r["steps"]
+        steps = list(r["steps"])
+        if r.get("file") and not any(x["kind"] == "file" for x in steps):
+            # Saved before confirmed-but-not-clicked files were recorded: the file was there all the same.
+            steps.append({"url": r["file"], "host": "", "kind": "file", "via_text": "", "via_where": "",
+                          "by": "you (confirmed, not clicked)"})
         site = [x for x in steps if x["kind"] != "search engine"]
         clicks = [x for x in site[1:] if x["kind"] in ("page", "file", "site search")]
         has_file = any(x["kind"] == "file" for x in steps)
@@ -80,6 +84,8 @@ def analyse(recs: list[dict]) -> dict:
         if pages and pages[-1]["host"] != home and not pages[-1]["host"].endswith("." + home):
             a["price page on another site"][pages[-1]["host"]] += 1
         f = next((x for x in reversed(steps) if x["kind"] == "file"), None)
+        if f and not f["host"]:
+            f = dict(f, host=(rh.up.urlparse(f["url"]).hostname or "").lower().removeprefix("www."))
         if f:
             a["file hosted on"]["the hospital's own site" if f["host"] in (home, "") or f["host"].endswith("." + home)
                                 else f["host"]] += 1
@@ -87,6 +93,7 @@ def analyse(recs: list[dict]) -> dict:
         a["help needed"]["used the site's search box"] += any(x["kind"] == "site search" for x in steps)
         a["help needed"]["went back at least once"] += bool(r.get("backtracks"))
         a["help needed"]["machine took over"] += any(x.get("by") == "machine" for x in steps)
+        a["help needed"]["file already found, only confirmed"] += any("not clicked" in (x.get("by") or "") for x in steps)
         a["shared system site"]["yes" if r.get("shared") else "no"] += 1
     return a
 
