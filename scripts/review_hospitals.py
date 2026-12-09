@@ -106,9 +106,10 @@ QUEUE_COLS = [
 
 _current = threading.local()     # which hospital this thread is on, for --verbose lines
 
-# Stopping. Ctrl+C often never reaches Python from Git Bash on Windows, and when it does, worker
-# threads and the browser keep it waiting. So: type q and Enter (or Ctrl+C, if it arrives); every
-# request checks STOP first, finished hospitals are saved, and a second Ctrl+C exits at once.
+# Stopping. Ctrl+C is handled here: it sets STOP, which every request checks first, so finished
+# hospitals are saved instead of worker threads and the browser keeping the program waiting; a
+# second Ctrl+C exits at once. Typing q and Enter also works in terminals that pass typed lines to
+# Python (Git Bash on Windows may not).
 STOP = threading.Event()
 
 
@@ -146,7 +147,7 @@ def listen_for_stop(what: str = "the crawler"):
         signal.signal(signal.SIGINT, on_ctrl_c)
     except ValueError:  # not the main thread (tests)
         pass
-    print(f"  (to stop: type q and press Enter; process {os.getpid()})", flush=True)
+    print(f"  (to stop: press Ctrl+C once; it saves what is done. Twice quits at once. Process {os.getpid()})", flush=True)
 
 
 class Polite:
