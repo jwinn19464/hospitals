@@ -47,6 +47,7 @@ from hpthub import discover, http  # noqa: E402
 
 OUT = rh.REVIEW_DIR / "assisted-decisions.csv"
 PATHS = rh.REVIEW_DIR / "paths.jsonl"      # one line per saved hospital: the straight path to its price file
+SKIPS = rh.REVIEW_DIR / "skips.jsonl"      # hospitals skipped in the window: they need a fully manual look
 DOWNLOADS = rh.REVIEW_DIR / "downloads"    # files you download in the window, named <CCN>_<file name>
 PROFILE = rh.REVIEW_DIR / "browser-profile"
 COLS = ["ccn", "name", "website_decision", "website", "file_check", "notes", "reviewer", "reviewed_on",
@@ -239,6 +240,15 @@ class Assist:
                           "via_text": (link or {}).get("text") or "found through cms-hpt.txt",
                           "via_where": (link or {}).get("where", ""), "by": "you (confirmed, not clicked)",
                           "search_words": ""})
+
+    def skipped(self):
+        """Skip is a result too: the window could not get this hospital done (e.g. the site refused it)."""
+        rec = {"ccn": self.h["ccn"], "name": self.h.get("name", ""), "date": dt.date.today().isoformat(),
+               "reviewer": self.reviewer, "last_page": self.path[-1]["url"] if self.path else "",
+               "machine_log": self.log[-3:], "took_over": any(x.get("by") == "machine" for x in self.path)}
+        self.out.parent.mkdir(parents=True, exist_ok=True)
+        with (self.out.parent / SKIPS.name).open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
 
     def undo_step(self):
         if self.path:
@@ -701,6 +711,7 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     assist.next()
                     moved = True
                 elif action == "skip":
+                    assist.skipped()
                     assist.next()
                     moved = True
                 assist.busy = ""

@@ -188,6 +188,11 @@ straight line from the hospital's site to its file (`data/review/paths.jsonl`).
 first link sits, the link words at each step, common trails, files on other sites or vendors, and
 words that led to prices that the crawler doesn't weigh yet (to add to `LEAD_WORDS`).
 
+**Tiers.** `scripts/review_pipeline.py` runs a batch through all three: `auto --batch NAME --sample 10`
+(the crawler alone), `assist --batch NAME` (for its misses: you click the site, the machine finds the
+file), and `status --batch NAME` (rates per tier, and the hospitals that still need a fully manual
+look; a Skip in the window counts as one).
+
 Decisions from all of these go to `data/review/assisted-decisions.csv` or the review page's export, and
 `scripts/apply_review.py` applies either. `review_hospitals.py --skip-reviewed` then leaves out the
 hospitals already decided by hand. Assisted and watch modes need `pip install playwright` and
