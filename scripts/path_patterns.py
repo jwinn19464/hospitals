@@ -92,7 +92,12 @@ def analyse(recs: list[dict]) -> dict:
         a["help needed"]["used a web search first"] += bool(r.get("searched"))
         a["help needed"]["used the site's search box"] += any(x["kind"] == "site search" for x in steps)
         a["help needed"]["went back at least once"] += bool(r.get("backtracks"))
-        a["help needed"]["machine took over"] += any(x.get("by") == "machine" for x in steps)
+        took = any(x.get("by") == "machine" for x in steps)
+        a["help needed"]["machine took over"] += took
+        if took:
+            fs = next((x for x in reversed(steps) if x["kind"] == "file"), None)
+            a["after Take over"]["machine reached the file itself" if fs and fs.get("by") == "machine" else
+                                 "you finished it" if fs else "no file reached"] += 1
         a["help needed"]["file already found, only confirmed"] += any("not clicked" in (x.get("by") or "") for x in steps)
         a["shared system site"]["yes" if r.get("shared") else "no"] += 1
     return a
@@ -102,7 +107,7 @@ def report(recs: list[dict], a: dict) -> str:
     lines = ["# Where hospitals put their price files", "",
              f"From {len(recs)} hospital path(s) recorded by reviewers (latest per hospital).", ""]
     order = ["outcome", "clicks to file", "first link sat in"] + sorted(k for k in a if k.startswith("words at step")) + \
-            ["whole trails", "price page on another site", "file hosted on", "help needed", "shared system site",
+            ["whole trails", "price page on another site", "file hosted on", "help needed", "after Take over", "shared system site",
              "words the crawler does not weigh yet"]
     for k in order:
         if k not in a or not a[k]:
