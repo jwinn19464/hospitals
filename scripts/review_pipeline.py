@@ -154,7 +154,7 @@ def cmd_auto(a):
         hs = sample(a.sample, a.seed, taken)
     ccns = [h["ccn"] for h in hs]
     print(f"Tier 1 (automatic) on {len(ccns)} hospitals: {' '.join(ccns)}")
-    rh.main(["--ccn", *ccns] + (["--watch"] if a.watch else []))
+    rh.main(["--ccn", *ccns] + (["--watch"] if a.watch else []) + (["--verbose"] if a.verbose else []))
     with rh.OUT.open(newline="", encoding="utf-8") as f:
         q = {r["ccn"]: r for r in csv.DictReader(f)}
     rows = [r for r in rows if not (r["batch"] == a.batch and r["ccn"] in ccns)]
@@ -241,6 +241,7 @@ def main(argv=None):
     g.add_argument("--ccn", nargs="*")
     p.add_argument("--seed", type=int, default=int(dt.date.today().strftime("%Y%m%d")))
     p.add_argument("--watch", action="store_true", help="watch the crawler in a window")
+    p.add_argument("--verbose", action="store_true", help="print every step of the crawler")
     p = sub.add_parser("assist", help="tier 2: you pick the site, the machine finds the file")
     p.add_argument("--batch", required=True)
     p.add_argument("--reviewer", default="")

@@ -104,6 +104,9 @@ QUEUE_COLS = [
 
 # ---------------------------------------------------------------- polite fetching
 
+_current = threading.local()     # which hospital this thread is on, for --verbose lines
+
+
 class Polite:
     """One session for the run; requests to the same host are spaced PAUSE seconds apart,
     and robots.txt is read once per host."""
@@ -122,8 +125,12 @@ class Polite:
         if t > 0:
             time.sleep(t)
 
+    verbose = False
+
     def show(self, msg: str, url: str | None = None) -> None:
-        """Narrate a step. Does nothing here; the watch window (scripts/watch_browser.py) shows it."""
+        """Narrate a step: printed with --verbose; the watch window (scripts/watch_browser.py) shows it."""
+        if self.verbose:
+            print(f"    {getattr(_current, 'ccn', '')} {msg[:150]}", flush=True)
 
     def fetch_hpt(self, domain: str) -> dict:
         """cms-hpt.txt for a website, as discover.fetch_domain returns it. The watch window reads it
@@ -797,6 +804,7 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
 
 
 def review(pol: Polite, h: dict, leads: list[str], eins: set[str], search_key: str = "") -> dict:
+    _current.ccn = h["ccn"]
     now = (h.get("hpt_txt_domain") or "").lower()
     hits = []
     if search_key:
@@ -996,6 +1004,7 @@ def main(argv=None):
     ap.add_argument("--reason", default="", help='only hospitals whose reason contains this, e.g. "uncertain match"')
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--verbose", action="store_true", help="print every step (sites tried, links followed, files read)")
     ap.add_argument("--watch", action="store_true",
                     help="show the crawler's steps in a browser window you can pause (one hospital at a time)")
     ap.add_argument("--watch-delay", type=float, default=1.5, help="seconds to hold each step in watch mode")
@@ -1043,16 +1052,33 @@ def main(argv=None):
         print(f"{len(rows)} hospitals checked\nqueue -> {OUT}\nreview page -> {PAGE}")
         return
     pol = Polite()
+    pol.verbose = a.verbose
+    t0 = time.monotonic()
+    started: dict[str, float] = {}
+
+    def run_one(h):
+        started[h["ccn"]] = time.monotonic()
+        print(f"  started  {h['ccn']} {h['name'][:45]}", flush=True)
+        return review(pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set()), key)
+
+    print(f"Checking {len(hs)} hospitals, {a.workers} at a time. Each can take a minute or two "
+          f"(several websites, a pause between requests, slow sites). --verbose shows every step.", flush=True)
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
-        futs = {ex.submit(review, pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set()), key): h for h in hs}
+        futs = {ex.submit(run_one, h): h for h in hs}
         for i, fu in enumerate(as_completed(futs), 1):
             h = futs[fu]
+            took = time.monotonic() - started.get(h["ccn"], t0)
             try:
-                rows.append(fu.result())
+                r = fu.result()
+                rows.append(r)
+                print(f"  [{i}/{len(hs)}] {h['ccn']} {h['name'][:40]:40} {r['auto_verdict']}; "
+                      f"file: {r['machine_readable'][:45]} ({took:.0f} s)", flush=True)
             except Exception as e:  # noqa: BLE001  (one bad website must not stop the run)
-                print(f"  {h['ccn']} {h['name']}: {type(e).__name__}: {e}", file=sys.stderr)
-            if i % 10 == 0 or i == len(hs):
-                print(f"  {i}/{len(hs)} hospitals checked", flush=True)
+                print(f"  [{i}/{len(hs)}] {h['ccn']} {h['name'][:40]}: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+            left = len(hs) - i
+            if left and i >= 2:
+                per = (time.monotonic() - t0) / i
+                print(f"           about {per * left / 60:.0f} min left", flush=True)
     write_queue(rows)
     write_page()
     from collections import Counter
