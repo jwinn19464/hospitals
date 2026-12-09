@@ -194,3 +194,20 @@ def test_json_with_the_hospital_details_at_the_end():
     f = rh.check_file(pol, "https://x/f.json", H, set())
     assert f["template"] == "CMS JSON template" and f["names_hospital"] == "yes"
     assert "the hospital's details are at the end of the JSON file" in f["notes"]
+
+
+def test_json_with_a_byte_order_mark_is_json():
+    # Baptist Health Brookwood: the file starts with a UTF-8 BOM, then {"hospital_name": ...} on one 35 MB line.
+    data = ('﻿{"hospital_name":"Princeton Baptist Medical Center","last_updated_on":"2026-04-01",'
+            '"version":"3.0.0","hospital_address":["701 Princeton Ave SW, Birmingham, AL 35211"],'
+            '"standard_charge_information":[' + ",".join('{"description":"x"}' for _ in range(9000)) + "]}").encode()
+    f = rh.check_file(_Pol(data), "https://x/f.json", H, set())
+    assert f["kind"] == "json" and rh.file_verdict(f).startswith("yes") and f["names_hospital"] == "yes"
+
+
+def test_the_end_of_a_json_file_is_asked_for_by_its_size():
+    charges = '{"standard_charge_information": [' + ",".join('{"description": "x"}' for _ in range(8000)) + "],"
+    pol = _Pol((charges + '"hospital_name": "Princeton Baptist Medical Center", "last_updated_on": "2026-06-01", '
+                '"version": "3.0.0"}').encode())
+    rh.check_file(pol, "https://x/f.json", H, set())
+    assert pol.asked[-1] != f"bytes=-{rh.SAMPLE_BYTES}" and pol.asked[-1].endswith(f"-{len(pol.data) - 1}")
