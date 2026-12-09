@@ -297,3 +297,27 @@ def test_still_current_sorts_findings_by_what_the_hub_says_now():
                    "010002": "fixed upstream: the Hub now lists the file the audit found",
                    "010003": "fixed upstream: the Hub's status now matches the audit",
                    "010004": "changed upstream: audit again"}
+
+
+def test_website_check_lists_only_changes_and_feeds_apply_review(tmp_path):
+    from scripts import apply_review as ar
+    wc = ah.website_check
+    rows = [dict(ccn="250042", name="Northwest Mississippi Regional Medical Center", city="Clarksdale", state="MS",
+                 hub_status="unknown", hub_website="deltahealthsystem.org", website_found="https://www.nwmrmc.org/",
+                 audit="found a different file", website_verdict="better website found", detail="d", price_page="",
+                 file_checked="https://www.nwmrmc.org/f/640_nwmrmc_standardcharges.csv",
+                 file_hospital_name="Northwest Mississippi Regional Medical Center", file_address="1970 Hospital Drive"),
+            dict(ccn="010001", name="Same", city="X", state="AL", hub_status="pass", hub_website="same.org",
+                 website_found="https://www.same.org", audit="found a different file", website_verdict="", detail="",
+                 price_page="", file_checked="", file_hospital_name="", file_address="")]
+    items = wc.candidates(rows)
+    assert [i["ccn"] for i in items] == ["250042"] and items[0]["new_website"] == "nwmrmc.org"
+    assert "names Northwest Mississippi Regional Medical Center at 1970 Hospital Drive" in items[0]["hint"]
+    dom = tmp_path / "domains.csv"
+    dom.write_bytes(b"ccn,domains,source,note\r\n250042,deltahealthsystem.org,rule,x\r\n")
+    changes, problems = ar.apply([dict(ccn="250042", website_decision="suggested", website="nwmrmc.org",
+                                       notes="its cms-hpt.txt lists the hospital", reviewed_on="2026-12-09")],
+                                 domains_path=dom, checks_path=tmp_path / "checks.csv")
+    assert changes == ["250042: deltahealthsystem.org -> nwmrmc.org"] and not problems
+    assert dom.read_bytes().endswith(
+        b'250042,nwmrmc.org,manual,its cms-hpt.txt lists the hospital (checked 2026-12-09)\r\n')
