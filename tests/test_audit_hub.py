@@ -275,3 +275,25 @@ def test_redo_only_one_outcome(monkeypatch, tmp_path):
     assert calls == ["000001"]
     rows = {r["ccn"]: r["audit"] for r in csv.DictReader((tmp_path / "audit.csv").open())}
     assert rows == {"000001": ah.CONFIRMED, "000002": ah.CONFIRMED}
+
+
+def test_still_current_sorts_findings_by_what_the_hub_says_now():
+    base = dict(name="H", state="AL", hub_website="h.org", detail="", file_checked="https://h.org/new.csv")
+    rows = [
+        dict(base, ccn="010001", hub_status="fail", hub_file="", audit="found a different file", agrees="no"),
+        dict(base, ccn="010002", hub_status="fail", hub_file="", audit="found a different file", agrees="no"),
+        dict(base, ccn="010003", hub_status="unknown", hub_file="https://h.org/x.csv", audit="confirmed", agrees="no"),
+        dict(base, ccn="010004", hub_status="pass", hub_file="https://h.org/p.csv", audit="file has a problem", agrees="no"),
+        dict(base, ccn="010005", hub_status="pass", hub_file="https://h.org/c.csv", audit="confirmed", agrees="yes"),
+    ]
+    now = {
+        "010001": dict(txt_check="fail", mrf_url="", hpt_txt_domain="h.org"),                       # unchanged
+        "010002": dict(txt_check="pass", mrf_url="https://www.h.org/new.csv", hpt_txt_domain="h.org"),
+        "010003": dict(txt_check="pass", mrf_url="https://h.org/x.csv", hpt_txt_domain="h.org"),
+        "010004": dict(txt_check="pass", mrf_url="https://h.org/p2.csv", hpt_txt_domain="h.org"),
+    }
+    res = {r["ccn"]: r["result"] for r in ah.still_current(rows, now, {"010001": ["a1b2c3d fix: 010001 website"]})}
+    assert res == {"010001": "touched upstream, same result: check",
+                   "010002": "fixed upstream: the Hub now lists the file the audit found",
+                   "010003": "fixed upstream: the Hub's status now matches the audit",
+                   "010004": "changed upstream: audit again"}

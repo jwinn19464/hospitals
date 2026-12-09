@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import io
 import re
 import sys
 import threading
@@ -262,6 +263,71 @@ def summary(path: Path) -> str:
     return "\n".join(lines) + "\n"
 
 
+def git_show(ref: str, path: str) -> str:
+    import subprocess
+    out = subprocess.run(["git", "-C", str(rh.ROOT), "show", f"{ref}:{path}"], capture_output=True, text=True,
+                         encoding="utf-8")
+    if out.returncode:
+        raise SystemExit(f"Could not read {path} at {ref}: {out.stderr.strip()} (run: git fetch origin)")
+    return out.stdout
+
+
+def git_lines(*args: str) -> str:
+    import subprocess
+    out = subprocess.run(["git", "-C", str(rh.ROOT), *args], capture_output=True, text=True, encoding="utf-8")
+    return out.stdout if out.returncode == 0 else ""
+
+
+FINDINGS = (FOUND_OTHER, PROBLEM, OUT_OF_DATE, NO_FILE)
+
+
+def still_current(rows: list[dict], now: dict[str, dict], touched: dict[str, list[str]]) -> list[dict]:
+    """For each finding, whether the Hub still says what it said when the audit ran.
+    now: the Hub's catalog rows today, by CCN. touched: CCN -> upstream commits or website edits that name it."""
+    out = []
+    for r in rows:
+        if not (r["agrees"] == "no" or r["audit"] in FINDINGS):
+            continue
+        c = now.get(r["ccn"])
+        was = (r["hub_status"], r["hub_file"], r["hub_website"])
+        if c is None:
+            state = "no longer on the Hub"
+        else:
+            is_ = (c.get("txt_check", ""), c.get("mrf_url", ""), c.get("hpt_txt_domain", ""))
+            if is_ == was:
+                state = "still current" if not touched.get(r["ccn"]) else "touched upstream, same result: check"
+            elif r["audit"] != CONFIRMED and r.get("file_checked") and same_file(is_[1], r["file_checked"]) \
+                    and r["audit"] in (FOUND_OTHER,):
+                state = "fixed upstream: the Hub now lists the file the audit found"
+            elif compare(is_[0], r["audit"]) == "yes" and r["agrees"] == "no":
+                state = "fixed upstream: the Hub's status now matches the audit"
+            else:
+                state = "changed upstream: audit again"
+            r = dict(r, now_status=is_[0], now_file=is_[1], now_website=is_[2])
+        out.append(dict(r, result=state, upstream="; ".join(touched.get(r["ccn"], []))[:300]))
+    return out
+
+
+def upstream_touches(ref: str) -> tuple[dict[str, dict], dict[str, list[str]]]:
+    """The Hub's catalog at `ref`, and which CCNs upstream commits since our fork touched by hand."""
+    now = {}
+    for c in csv.DictReader(io.StringIO(git_show(ref, "data/catalog.csv"))):
+        now.setdefault(c["ccn"], c)
+    base = git_lines("merge-base", "HEAD", ref).strip()
+    touched: dict[str, list[str]] = {}
+    if base:
+        for line in git_lines("log", "--format=%h %s", f"{base}..{ref}").splitlines():
+            for ccn in re.findall(r"\b(\d{2}[0-9A-Z]\d{3})\b", line):
+                touched.setdefault(ccn, []).append(line)
+        for path in ("data/registry/domains.csv", "data/registry/system_domains.csv"):
+            diff = git_lines("diff", "-U0", f"{base}..{ref}", "--", path)
+            for line in diff.splitlines():
+                m = re.match(r"^[+-](\d{2}[0-9A-Z]\d{3}),", line)
+                if m:
+                    touched.setdefault(m.group(1), []).append(f"website on record edited in {path.split('/')[-1]}")
+    return now, touched
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--ccn", nargs="*", help="only these CCNs")
@@ -279,8 +345,33 @@ def main(argv=None):
     ap.add_argument("--per", type=int, default=10, help="hospitals per finding for --spot-check")
     ap.add_argument("--seed", type=int, default=1, help="a different number gives a different sample")
     ap.add_argument("--spot-score", metavar="ANSWERS_CSV", help="score the answers exported from spot-check.html")
+    ap.add_argument("--still-current", metavar="REF", nargs="?", const="origin/main",
+                    help="after 'git fetch origin': which findings the Hub at REF (default origin/main) still has")
     a = ap.parse_args(argv)
     path = audit_path()
+    if a.still_current:
+        if not path.exists():
+            print(f"No audit yet ({path}).")
+            return
+        with path.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        now, touched = upstream_touches(a.still_current)
+        res = still_current(rows, now, touched)
+        cols = ["result", "ccn", "name", "state", "audit", "agrees", "hub_status", "now_status", "hub_file",
+                "now_file", "file_checked", "detail", "upstream"]
+        out = path.with_name("still-current.csv")
+        with out.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(res)
+        c = Counter(r["result"] for r in res)
+        print(f"{len(res)} findings compared with the Hub at {a.still_current}:")
+        for k, n in c.most_common():
+            print(f"  {n:5}  {k}")
+        for r in [r for r in res if r["result"] != "still current"][:30]:
+            print(f"  {r['ccn']} {r['name'][:40]:40} {r['result']}" + (f"  [{r['upstream'][:80]}]" if r["upstream"] else ""))
+        print(f"-> {out}")
+        return
     if a.spot_score:
         text = spot_check.score(Path(a.spot_score).expanduser())
         path.with_name("spot-check-score.md").write_text(text, encoding="utf-8")
