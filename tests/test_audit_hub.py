@@ -118,3 +118,30 @@ def test_redo_with_a_limit_keeps_the_other_results(monkeypatch, tmp_path):
     ah.main(["--workers", "1"])
     ah.main(["--redo", "--limit", "1", "--workers", "1"])
     assert ah.done_ccns(tmp_path / "audit.csv") == {"000001", "000002", "000003"}
+
+
+def test_an_old_file_is_out_of_date_and_the_same_old_file_is_not_a_different_one(monkeypatch):
+    # Atmore: the Hub's file is from 2025-04-01 and the website links that same file.
+    old = dict(GOOD, age=616, last_updated_on="2025-04-01")
+    _fake(monkeypatch, old, {"price_file": HOSP["mrf_url"].replace("https://", "http://www."),
+                             "machine_readable": "yes: CMS CSV template (tall)", "file_names_hospital": "yes",
+                             "file_age_days": "616", "auto_verdict": "current website confirmed", "blocked": ""})
+    row = ah.audit_one(None, dict(HOSP, txt_check="pass"), [], set())
+    assert row["audit"] == ah.OUT_OF_DATE and row["agrees"] == "yes" and "no newer file" in row["detail"]
+
+
+def test_a_newer_file_on_the_website_is_found(monkeypatch):
+    old = dict(GOOD, age=744, last_updated_on="11/24/2024")
+    _fake(monkeypatch, old, {"price_file": "https://x/2026.csv", "machine_readable": "yes: CMS CSV template (tall)",
+                             "file_names_hospital": "yes", "file_age_days": "40", "blocked": ""})
+    assert ah.audit_one(None, dict(HOSP, txt_check="pass"), [], set())["audit"] == ah.FOUND_OTHER
+
+
+def test_kinds_group_alike_problems():
+    assert ah.kind("readable, but names another hospital: BAPTIST; the website review found x") == \
+        "readable, but names another hospital"
+    assert ah.kind("readable, but last updated 616 days ago (2025-04-01)") == "readable, but last updated over a year ago"
+    assert ah.kind("couldn't check: TLS certificate error (apps.para-hcfs.com)") == "couldn't check: TLS certificate error"
+    assert ah.kind("the Hub lists no price file; website refused the crawler: x.org 403") == \
+        "no file on the Hub, website refused the crawler"
+    assert ah.kind("no: CSV, too short to read; name does not follow") == "no: CSV, too short to read"
