@@ -1,0 +1,304 @@
+"""Audit every hospital on the Hub, the approved ones too, and say where the audit and the Hub disagree.
+
+For each hospital:
+
+1. If the Hub lists a price file, read its first 64 KB (never the whole file) and check it the way
+   review_hospitals.py does: CMS template or not, which hospital and address it names, how old it is,
+   and whether the EIN in its name is this hospital's.
+2. If the Hub lists no file, or the file it lists has a problem (another hospital's, not the CMS
+   template, out of date, gone), run the full website review to look for this hospital's own file.
+   With --deep, run the full review for every hospital.
+3. Compare with the Hub's own status (txt_check) and write one row to data/review/audit.csv.
+
+The run can be stopped with Ctrl+C at any time: every finished hospital is already saved, and the next
+run picks up where this one stopped (--redo checks everything again).
+
+    python scripts/audit_hub.py --limit 20          # try it on 20 hospitals first
+    python scripts/audit_hub.py                     # every hospital not exempt (several hours; resumable)
+    python scripts/audit_hub.py --state GA --deep   # one state, full website review for each
+    python scripts/audit_hub.py --summary           # counts and disagreements so far, no crawling
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import sys
+import threading
+import time
+from collections import Counter
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import review_hospitals as rh  # noqa: E402
+
+AUDIT_COLS = ["ccn", "name", "city", "state", "facility_type", "hub_status", "hub_reason", "hub_website",
+              "hub_file", "hub_file_updated", "audit", "agrees", "detail", "file_checked", "file_verdict",
+              "file_hospital_name", "file_address", "file_last_updated_on", "file_ein", "website_found",
+              "website_verdict", "price_page", "checked_at"]
+
+# Audit outcomes, best first.
+CONFIRMED = "confirmed"                    # a readable CMS file that names this hospital
+FOUND_OTHER = "found a different file"     # the Hub's file had a problem; the review found a good one
+PROBLEM = "file has a problem"             # readable or not, it is not a good file for this hospital
+NO_FILE = "no file found"
+BLOCKED = "couldn't check"                 # refused, unreachable, or a zip we could not look inside
+EXEMPT = "exempt"
+
+
+def audit_path() -> Path:
+    return rh.REVIEW_DIR / "audit.csv"
+
+
+def all_hospitals(ccns=None, state: str = "", include_exempt: bool = False) -> list[dict]:
+    seen, out = set(), []
+    with rh.CATALOG.open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["ccn"] in seen:
+                continue
+            seen.add(r["ccn"])
+            if ccns and r["ccn"] not in ccns:
+                continue
+            if state and r["state"].upper() != state.upper():
+                continue
+            if not ccns and not include_exempt and r["hpt_exempt"] == "True":
+                continue
+            out.append(r)
+    return out
+
+
+def file_problem(f: dict) -> str:
+    """'' when the file is a readable CMS file naming this hospital and up to date, else the problem in words."""
+    v = rh.file_verdict(f)
+    if v.startswith("couldn't check"):
+        return v
+    if not f.get("ok"):
+        return v
+    if f.get("names_hospital") == "no":
+        return v
+    if f.get("names_hospital") != "yes":
+        return "readable, but the file does not clearly name this hospital: " + (f.get("hospital_name") or "no name")[:80]
+    if f.get("age") is not None and f["age"] > rh.STALE_DAYS:
+        return f"readable, but last updated {f['age']} days ago ({f.get('last_updated_on')})"
+    if any(n.startswith("EIN ") for n in f.get("notes", [])):
+        return "readable, but " + next(n for n in f["notes"] if n.startswith("EIN "))
+    return ""
+
+
+def compare(hub_status: str, audit: str) -> str:
+    """'yes' when the audit agrees with the Hub's status, 'no' when it does not, '' when it can't say."""
+    if audit in (BLOCKED, EXEMPT):
+        return ""
+    good = audit in (CONFIRMED, FOUND_OTHER)
+    if hub_status == "pass":
+        return "yes" if audit == CONFIRMED else "no"
+    if hub_status in ("fail", "unknown", "blocked"):
+        return "no" if good else "yes"
+    return ""
+
+
+def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False) -> dict:
+    hub_file = h.get("mrf_url", "")
+    row = {"ccn": h["ccn"], "name": h["name"], "city": h["city"], "state": h["state"],
+           "facility_type": h.get("facility_type", ""), "hub_status": h.get("txt_check", ""),
+           "hub_reason": h.get("txt_check_reason", ""), "hub_website": h.get("hpt_txt_domain", ""),
+           "hub_file": hub_file, "hub_file_updated": h.get("mrf_last_updated_on", "")}
+    if h.get("hpt_exempt") == "True":
+        row.update(audit=EXEMPT, detail=h.get("exempt_note", ""))
+        return finish(row)
+    f, problem = {}, "the Hub lists no price file"
+    if hub_file:
+        f = rh.check_file(pol, hub_file, h, eins)
+        problem = file_problem(f)
+        row.update(file_checked=hub_file, file_verdict=rh.file_verdict(f), file_hospital_name=f.get("hospital_name", ""),
+                   file_address=f.get("address", ""), file_last_updated_on=f.get("last_updated_on", ""),
+                   file_ein=f.get("ein", ""))
+        if not problem and not deep:
+            row.update(audit=CONFIRMED, detail="the Hub's file is readable and names this hospital")
+            return finish(row)
+        if f.get("blocked") and not deep:
+            row.update(audit=BLOCKED, detail=problem)
+            return finish(row)
+    r = rh.review(pol, h, leads, eins)
+    row.update(website_found=r.get("best_website", ""), website_verdict=r.get("auto_verdict", ""),
+               price_page=r.get("price_page", ""))
+    found_ok = r.get("machine_readable", "").startswith("yes") and r.get("file_names_hospital") == "yes"
+    if hub_file and not problem:
+        row.update(audit=CONFIRMED, detail="the Hub's file is readable and names this hospital"
+                   + (f"; the website review found {r['price_file']}" if r.get("price_file") not in ("", hub_file) else ""))
+    elif found_ok:
+        row.update(audit=FOUND_OTHER, detail=f"{problem}; the website review found {r['price_file']}",
+                   file_checked=r["price_file"], file_verdict=r["machine_readable"],
+                   file_hospital_name=r.get("file_hospital_name", ""), file_address=r.get("file_address", ""),
+                   file_last_updated_on=r.get("file_last_updated_on", ""), file_ein=r.get("file_ein", ""))
+    elif r.get("blocked") and not r.get("price_file"):
+        row.update(audit=BLOCKED, detail=f"{problem}; website refused the crawler: {r['blocked']}"[:300])
+    elif hub_file or r.get("price_file"):
+        extra = f"; the website review found {r['price_file']} ({r['machine_readable']})" \
+            if r.get("price_file") and r["price_file"] != hub_file else ""
+        row.update(audit=PROBLEM, detail=(problem + extra)[:300])
+    else:
+        row.update(audit=NO_FILE, detail=f"{problem}; the website review found none ({r.get('auto_verdict', '')})")
+    return finish(row)
+
+
+def finish(row: dict) -> dict:
+    row["agrees"] = compare(row["hub_status"], row["audit"])
+    row["checked_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    return row
+
+
+def done_ccns(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    with path.open(newline="", encoding="utf-8") as f:
+        return {r["ccn"] for r in csv.DictReader(f)}
+
+
+class Saver:
+    """Appends each finished hospital at once, so a stopped run keeps everything it finished."""
+
+    def __init__(self, path: Path, redo_ccns: set[str]):
+        self.path, self.lock = path, threading.Lock()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        keep = []
+        if path.exists():
+            with path.open(newline="", encoding="utf-8") as f:
+                keep = [r for r in csv.DictReader(f) if r["ccn"] not in redo_ccns]
+        with path.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=AUDIT_COLS, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(keep)
+
+    def add(self, row: dict) -> None:
+        with self.lock, self.path.open("a", newline="", encoding="utf-8") as f:
+            csv.DictWriter(f, fieldnames=AUDIT_COLS, extrasaction="ignore").writerow(row)
+
+
+def summary(path: Path) -> str:
+    if not path.exists():
+        return f"No audit yet ({path})."
+    with path.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    lines = [f"# Hub audit: {len(rows)} hospitals checked", "",
+             "Rows: the Hub's status. Columns: what the audit found.", ""]
+    outcomes = [CONFIRMED, FOUND_OTHER, PROBLEM, NO_FILE, BLOCKED, EXEMPT]
+    statuses = sorted({r["hub_status"] or "(none)" for r in rows})
+    grid = Counter((r["hub_status"] or "(none)", r["audit"]) for r in rows)
+    lines.append("| Hub status | " + " | ".join(outcomes) + " | total |")
+    lines.append("| --- |" + " ---: |" * (len(outcomes) + 1))
+    for s in statuses:
+        cells = [grid[(s, o)] for o in outcomes]
+        lines.append(f"| {s} | " + " | ".join(str(c) for c in cells) + f" | {sum(cells)} |")
+    agree = Counter(r["agrees"] for r in rows)
+    lines += ["", f"Agrees with the Hub: {agree['yes']}. Disagrees: {agree['no']}. Can't say: {agree['']}.", ""]
+    problems = Counter(r["detail"].split(":")[0].split(";")[0] for r in rows if r["audit"] == PROBLEM)
+    if problems:
+        lines += ["## Kinds of file problems", ""] + [f"- {n} × {k}" for k, n in problems.most_common(15)]
+    lines += ["", "## Hub says pass, audit disagrees (first 25)", ""]
+    for r in [r for r in rows if r["hub_status"] == "pass" and r["agrees"] == "no"][:25]:
+        lines.append(f"- {r['ccn']} {r['name']} ({r['state']}): {r['audit']}: {r['detail'][:160]}")
+    lines += ["", "## Hub says not passing, audit found a good file (first 25)", ""]
+    for r in [r for r in rows if r["hub_status"] != "pass" and r["agrees"] == "no"][:25]:
+        lines.append(f"- {r['ccn']} {r['name']} ({r['state']}): Hub {r['hub_status']}; {r['detail'][:160]}")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--ccn", nargs="*", help="only these CCNs")
+    ap.add_argument("--state", default="", help="only one state, e.g. GA")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--deep", action="store_true", help="run the full website review for every hospital")
+    ap.add_argument("--include-exempt", action="store_true", help="also list federal and tribal hospitals")
+    ap.add_argument("--redo", action="store_true", help="check again hospitals already in audit.csv")
+    ap.add_argument("--verbose", action="store_true", help="print every step")
+    ap.add_argument("--summary", action="store_true", help="only print and save the summary of audit.csv")
+    a = ap.parse_args(argv)
+    path = audit_path()
+    if a.summary:
+        text = summary(path)
+        path.with_name("audit-summary.md").write_text(text, encoding="utf-8")
+        print(text)
+        return
+    hs = all_hospitals(set(a.ccn) if a.ccn else None, a.state, a.include_exempt)
+    done = done_ccns(path)
+    if a.redo:
+        redo = {h["ccn"] for h in hs}
+    else:
+        redo = set()
+        before = len(hs)
+        hs = [h for h in hs if h["ccn"] not in done]
+        if before - len(hs):
+            print(f"  {before - len(hs)} already audited (in {path.name}); --redo to check them again")
+    if a.limit:
+        hs = hs[:a.limit]
+    if not hs:
+        print("Nothing left to audit.")
+        print(summary(path))
+        return
+    leads, eins = rh.load_leads(), rh.load_eins()
+    saver = Saver(path, redo)
+    pol = rh.Polite()
+    pol.verbose = a.verbose
+    started: dict[str, float] = {}
+    t0 = time.monotonic()
+
+    def run_one(h):
+        if rh.STOP.is_set():
+            raise rh.Stopped()
+        started[h["ccn"]] = time.monotonic()
+        return audit_one(pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set()), a.deep)
+
+    print(f"Auditing {len(hs)} hospitals, {a.workers} at a time. Saved as each finishes, to {path}. "
+          f"Ctrl+C stops; run again to go on.", flush=True)
+    rh.listen_for_stop("the audit")
+    ex = ThreadPoolExecutor(max_workers=a.workers)
+    futs = {ex.submit(run_one, h): h for h in hs}
+    tally: Counter = Counter()
+    try:
+        pending, i = set(futs), 0
+        while pending:
+            fin, pending = wait(pending, timeout=30, return_when=FIRST_COMPLETED)
+            if not fin:
+                now = time.monotonic()
+                on = [f"{futs[f]['ccn']} {futs[f]['name'][:30]} ({(now - started[futs[f]['ccn']]) / 60:.1f} min)"
+                      for f in pending if futs[f]["ccn"] in started and not f.done()]
+                if on:
+                    print("           still working on: " + "; ".join(on[:a.workers]), flush=True)
+                continue
+            for fu in fin:
+                i += 1
+                h = futs[fu]
+                try:
+                    row = fu.result()
+                except rh.Stopped:
+                    continue
+                except Exception as e:  # noqa: BLE001  (one bad website must not stop the run)
+                    print(f"  [{i}/{len(hs)}] {h['ccn']} {h['name'][:40]}: {type(e).__name__}: {e}",
+                          file=sys.stderr, flush=True)
+                    continue
+                saver.add(row)
+                tally[row["audit"]] += 1
+                mark = {"yes": "agrees", "no": "DIFFERS", "": "?"}[row["agrees"]]
+                print(f"  [{i}/{len(hs)}] {h['ccn']} {h['name'][:38]:38} Hub {row['hub_status'] or '-':8} "
+                      f"audit: {row['audit']:22} {mark}", flush=True)
+                if i % 25 == 0 and not rh.STOP.is_set():
+                    per = (time.monotonic() - t0) / i
+                    print(f"           {i} done; about {per * (len(hs) - i) / 3600:.1f} h left at this pace; "
+                          + ", ".join(f"{k}: {n}" for k, n in tally.most_common()), flush=True)
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
+    if rh.STOP.is_set():
+        print("Stopped. Everything finished is saved; run the same command again to go on.", flush=True)
+    text = summary(path)
+    path.with_name("audit-summary.md").write_text(text, encoding="utf-8")
+    print(text)
+    print(f"audit -> {path}\nsummary -> {path.with_name('audit-summary.md')}")
+
+
+if __name__ == "__main__":
+    main()
