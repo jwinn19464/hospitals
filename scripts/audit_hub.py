@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import re
 import sys
 import threading
 import time
@@ -69,11 +70,24 @@ def all_hospitals(ccns=None, state: str = "", include_exempt: bool = False) -> l
     return out
 
 
+def plain(msg: str) -> str:
+    """Python's long connection errors in a few words, with the host."""
+    host = re.search(r"host='([^']+)'", msg)
+    at = f" ({host.group(1)})" if host else ""
+    for pat, words in ((r"SSLError|CERTIFICATE|certificate", "TLS certificate error"),
+                       (r"Timeout|timed out", "timed out"),
+                       (r"NameResolution|getaddrinfo|Name or service", "website address does not resolve"),
+                       (r"ConnectionError|Connection refused|Max retries", "connection failed")):
+        if re.search(pat, msg):
+            return f"couldn't check: {words}{at}"
+    return msg[:160]
+
+
 def file_problem(f: dict) -> str:
     """'' when the file is a readable CMS file naming this hospital and up to date, else the problem in words."""
     v = rh.file_verdict(f)
     if v.startswith("couldn't check"):
-        return v
+        return plain(v)
     if not f.get("ok"):
         return v
     if f.get("names_hospital") == "no":
@@ -118,7 +132,7 @@ def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False
         if not problem and not deep:
             row.update(audit=CONFIRMED, detail="the Hub's file is readable and names this hospital")
             return finish(row)
-        if f.get("blocked") and not deep:
+        if problem.startswith("couldn't check") and not deep:   # refused or unreachable: no verdict
             row.update(audit=BLOCKED, detail=problem)
             return finish(row)
     r = rh.review(pol, h, leads, eins)
@@ -135,6 +149,9 @@ def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False
                    file_last_updated_on=r.get("file_last_updated_on", ""), file_ein=r.get("file_ein", ""))
     elif r.get("blocked") and not r.get("price_file"):
         row.update(audit=BLOCKED, detail=f"{problem}; website refused the crawler: {r['blocked']}"[:300])
+    elif problem.startswith("couldn't check"):
+        extra = f"; the website review found {r['price_file']} ({r['machine_readable']})" if r.get("price_file") else ""
+        row.update(audit=BLOCKED, detail=(problem + extra)[:300])
     elif hub_file or r.get("price_file"):
         extra = f"; the website review found {r['price_file']} ({r['machine_readable']})" \
             if r.get("price_file") and r["price_file"] != hub_file else ""
@@ -194,9 +211,13 @@ def summary(path: Path) -> str:
         lines.append(f"| {s} | " + " | ".join(str(c) for c in cells) + f" | {sum(cells)} |")
     agree = Counter(r["agrees"] for r in rows)
     lines += ["", f"Agrees with the Hub: {agree['yes']}. Disagrees: {agree['no']}. Can't say: {agree['']}.", ""]
-    problems = Counter(r["detail"].split(":")[0].split(";")[0] for r in rows if r["audit"] == PROBLEM)
-    if problems:
-        lines += ["## Kinds of file problems", ""] + [f"- {n} × {k}" for k, n in problems.most_common(15)]
+    def kind(d):    # the problem without hospital names or links, so alike problems count together
+        d = d.split(";")[0]
+        return re.split(r": (?=[A-Z0-9])| \(", d)[0][:90]
+    for title, which in (("Kinds of file problems", PROBLEM), ("Why some couldn't be checked", BLOCKED)):
+        c = Counter(kind(r["detail"]) for r in rows if r["audit"] == which)
+        if c:
+            lines += ["", f"## {title}", ""] + [f"- {n} × {k}" for k, n in c.most_common(15)]
     lines += ["", "## Hub says pass, audit disagrees (first 25)", ""]
     for r in [r for r in rows if r["hub_status"] == "pass" and r["agrees"] == "no"][:25]:
         lines.append(f"- {r['ccn']} {r['name']} ({r['state']}): {r['audit']}: {r['detail'][:160]}")
@@ -226,16 +247,14 @@ def main(argv=None):
         return
     hs = all_hospitals(set(a.ccn) if a.ccn else None, a.state, a.include_exempt)
     done = done_ccns(path)
-    if a.redo:
-        redo = {h["ccn"] for h in hs}
-    else:
-        redo = set()
+    if not a.redo:
         before = len(hs)
         hs = [h for h in hs if h["ccn"] not in done]
         if before - len(hs):
             print(f"  {before - len(hs)} already audited (in {path.name}); --redo to check them again")
     if a.limit:
         hs = hs[:a.limit]
+    redo = {h["ccn"] for h in hs} if a.redo else set()    # only the ones this run checks again
     if not hs:
         print("Nothing left to audit.")
         print(summary(path))

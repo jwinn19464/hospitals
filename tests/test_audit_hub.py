@@ -92,3 +92,29 @@ def test_a_stopped_run_keeps_what_finished_and_resumes(monkeypatch, tmp_path):
     assert ah.done_ccns(tmp_path / "audit.csv") == {"000001", "000002", "000003"}
     text = (tmp_path / "audit-summary.md").read_text()
     assert "3 hospitals checked" in text and "Agrees with the Hub: 3" in text
+
+
+def test_an_unreachable_hub_file_is_couldnt_check_not_a_problem(monkeypatch):
+    # Alaska: apps.para-hcfs.com fails TLS verification from Python; that says nothing about the file.
+    err = {"url": "u", "status": "", "kind": "", "ok": False, "notes": [
+        "SSLError: HTTPSConnectionPool(host='apps.para-hcfs.com', port=443): Max retries exceeded with url: /PTT"]}
+    calls = _fake(monkeypatch, err)
+    row = ah.audit_one(None, dict(HOSP, txt_check="pass"), [], set())
+    assert row["audit"] == ah.BLOCKED and row["agrees"] == "" and calls == []
+    assert row["detail"] == "couldn't check: TLS certificate error (apps.para-hcfs.com)"
+
+
+def test_redo_with_a_limit_keeps_the_other_results(monkeypatch, tmp_path):
+    cat = tmp_path / "catalog.csv"
+    with cat.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(HOSP) + ["address"], extrasaction="ignore")
+        w.writeheader()
+        for c in ("000001", "000002", "000003"):
+            w.writerow(dict(HOSP, ccn=c, txt_check="pass"))
+    for k, v in (("CATALOG", cat), ("REVIEW_DIR", tmp_path), ("load_leads", lambda: {}), ("load_eins", lambda: {}),
+                 ("listen_for_stop", lambda *a, **k: None)):
+        monkeypatch.setattr(rh, k, v)
+    _fake(monkeypatch, GOOD)
+    ah.main(["--workers", "1"])
+    ah.main(["--redo", "--limit", "1", "--workers", "1"])
+    assert ah.done_ccns(tmp_path / "audit.csv") == {"000001", "000002", "000003"}
