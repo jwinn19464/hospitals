@@ -203,6 +203,23 @@ Decisions from all of these go to `data/review/assisted-decisions.csv` or the re
 hospitals already decided by hand. Assisted and watch modes need `pip install playwright` and
 `python -m playwright install chromium` (or `--chrome` to use your installed Chrome).
 
+### Auditing every hospital
+
+`scripts/audit_hub.py` checks every hospital on the Hub, the passing ones too, and lists where it
+disagrees with the Hub. For each hospital it reads the first 64 KB of the price file the Hub lists
+(CMS template? names this hospital? up to date? this hospital's EIN?). Only when there is no file, or
+the file has a problem, does it run the full website review to look for the hospital's own file.
+
+```bash
+python scripts/audit_hub.py --limit 20     # try 20 first
+python scripts/audit_hub.py                # all non-exempt hospitals; several hours, saved as it goes
+python scripts/audit_hub.py --summary      # Hub status vs audit result, and the disagreements
+```
+
+Results go to `data/review/audit.csv` and `data/review/audit-summary.md`. Ctrl+C stops at any time;
+running the same command again picks up where it stopped (`--redo` starts over). `--state GA` limits
+it to one state, and `--deep` runs the full website review for every hospital.
+
 ### Domain registry validation
 
 Run the following command to check the domain registry

@@ -1,0 +1,94 @@
+"""The Hub audit on made-up file checks and reviews (no websites)."""
+
+import csv
+
+from scripts import audit_hub as ah
+rh = ah.rh
+
+HOSP = {"ccn": "391308", "name": "Lecom Health Corry Memorial Hospital", "city": "Corry", "state": "PA",
+        "zip": "16407", "facility_type": "Acute Care Hospitals", "txt_check": "unknown", "txt_check_reason": "",
+        "hpt_txt_domain": "lecomhealth.com", "hpt_exempt": "False", "exempt_note": "", "mrf_last_updated_on": "",
+        "mrf_url": "https://millcreek.example/251002937_millcreek-community-hospital_standardcharges.csv"}
+
+GOOD = {"url": "u", "status": 200, "kind": "csv", "ok": True, "template": "CMS CSV template (tall)",
+        "names_hospital": "yes", "hospital_name": "Corry Memorial Hospital", "age": 30, "notes": []}
+OTHER = dict(GOOD, names_hospital="no", hospital_name="Millcreek Medical Center")
+
+
+def _fake(monkeypatch, check, review=None):
+    calls = []
+    monkeypatch.setattr(rh, "check_file", lambda pol, url, h, eins: check)
+
+    def fake_review(pol, h, leads, eins, key=""):
+        calls.append(h["ccn"])
+        return review or {}
+    monkeypatch.setattr(rh, "review", fake_review)
+    return calls
+
+
+def test_a_good_hub_file_is_confirmed_without_crawling(monkeypatch):
+    calls = _fake(monkeypatch, GOOD)
+    row = ah.audit_one(None, dict(HOSP, txt_check="pass"), [], set())
+    assert row["audit"] == ah.CONFIRMED and row["agrees"] == "yes" and calls == []
+
+
+def test_another_hospitals_file_sends_it_to_the_website_review(monkeypatch):
+    # Corry: the Hub lists Millcreek's file; the review finds only an old chargemaster.
+    calls = _fake(monkeypatch, OTHER, {"price_file": "https://lecomhealth.com/CHARGEMASTER2022_0209.csv",
+                                       "machine_readable": "no: not a CMS template", "file_names_hospital": "",
+                                       "auto_verdict": "current website confirmed", "blocked": ""})
+    row = ah.audit_one(None, dict(HOSP, txt_check="pass"), [], set())
+    assert calls == ["391308"]
+    assert row["audit"] == ah.PROBLEM and row["agrees"] == "no"
+    assert "Millcreek" in row["detail"] and "CHARGEMASTER2022" in row["detail"]
+
+
+def test_a_good_file_found_by_the_review_disagrees_with_a_failing_hub(monkeypatch):
+    _fake(monkeypatch, OTHER, {"price_file": "https://x/own.csv", "machine_readable": "yes: CMS CSV template (tall)",
+                               "file_names_hospital": "yes", "auto_verdict": "better website found", "blocked": ""})
+    row = ah.audit_one(None, dict(HOSP, txt_check="fail"), [], set())
+    assert row["audit"] == ah.FOUND_OTHER and row["agrees"] == "no" and row["file_checked"] == "https://x/own.csv"
+
+
+def test_stale_unclear_and_refused_files_are_problems_or_unknown(monkeypatch):
+    assert "days ago" in ah.file_problem(dict(GOOD, age=900, last_updated_on="2024-01-01"))
+    assert "does not clearly name" in ah.file_problem(dict(GOOD, names_hospital=""))
+    refused = {"url": "u", "status": 403, "kind": "", "ok": False, "blocked": True, "notes": ["refused (HTTP 403)"]}
+    calls = _fake(monkeypatch, refused)
+    row = ah.audit_one(None, dict(HOSP, txt_check="pass"), [], set())
+    assert row["audit"] == ah.BLOCKED and row["agrees"] == "" and calls == []
+
+
+def test_no_hub_file_and_nothing_found(monkeypatch):
+    _fake(monkeypatch, GOOD, {"price_file": "", "machine_readable": "not checked", "auto_verdict": "needs a person",
+                              "blocked": ""})
+    row = ah.audit_one(None, dict(HOSP, mrf_url="", txt_check="unknown"), [], set())
+    assert row["audit"] == ah.NO_FILE and row["agrees"] == "yes"
+
+
+def test_exempt_hospitals_are_not_crawled(monkeypatch):
+    calls = _fake(monkeypatch, GOOD)
+    row = ah.audit_one(None, dict(HOSP, hpt_exempt="True", exempt_note="exempt: federal (VA)"), [], set())
+    assert row["audit"] == ah.EXEMPT and calls == []
+
+
+def test_a_stopped_run_keeps_what_finished_and_resumes(monkeypatch, tmp_path):
+    cat = tmp_path / "catalog.csv"
+    cols = list(HOSP) + ["address", "pos_name"]
+    with cat.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        for c in ("000001", "000002", "000003"):
+            w.writerow(dict(HOSP, ccn=c, txt_check="pass"))
+    monkeypatch.setattr(rh, "CATALOG", cat)
+    monkeypatch.setattr(rh, "REVIEW_DIR", tmp_path)
+    monkeypatch.setattr(rh, "load_leads", lambda: {})
+    monkeypatch.setattr(rh, "load_eins", lambda: {})
+    monkeypatch.setattr(rh, "listen_for_stop", lambda *a, **k: None)
+    _fake(monkeypatch, GOOD)
+    ah.main(["--limit", "2", "--workers", "1"])
+    assert ah.done_ccns(tmp_path / "audit.csv") == {"000001", "000002"}
+    ah.main(["--workers", "1"])
+    assert ah.done_ccns(tmp_path / "audit.csv") == {"000001", "000002", "000003"}
+    text = (tmp_path / "audit-summary.md").read_text()
+    assert "3 hospitals checked" in text and "Agrees with the Hub: 3" in text
