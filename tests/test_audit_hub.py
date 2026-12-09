@@ -221,3 +221,34 @@ def test_json_on_a_server_that_ignores_ranges_is_couldnt_check():
     charges = '{"standard_charge_information": [' + ",".join('{"description": "x"}' for _ in range(8000)) + "],"
     f = rh.check_file(NoRanges((charges + '"hospital_name": "X"}').encode()), "https://x/f.json", H, set())
     assert rh.file_verdict(f).startswith("couldn't check: the end of the JSON file")
+
+
+def test_spot_check_samples_each_finding_once_and_scores_answers(tmp_path):
+    sc = ah.spot_check
+    rows = []
+    for i in range(30):
+        rows.append(dict(HOSP, ccn=f"1{i:05}", hub_status="fail", audit="found a different file", agrees="no",
+                         detail="the Hub lists no price file; the website review found x", file_checked="https://x/f.csv",
+                         price_page="", website_found="", hub_website="h.org"))
+    for i in range(5):
+        rows.append(dict(rows[0], ccn=f"2{i:05}", hub_status="pass", audit="confirmed", agrees="yes", detail="ok"))
+    items = sc.sample(rows, per=10, seed=3)
+    assert [it["bucket"] for it in items].count("not-pass-but-found") == 10
+    assert [it["bucket"] for it in items].count("confirmed") == 5
+    assert len({it["ccn"] for it in items}) == len(items)          # one finding per hospital
+    audit = tmp_path / "audit.csv"
+    with audit.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    page, lst, items = sc.run(audit, 10, 3)
+    text = page.read_text(encoding="utf-8")
+    assert "Audit spot check" in text and items[0]["ccn"] in text and "</script>" in text
+    ans = tmp_path / "answers.csv"
+    ans.write_text("bucket,ccn,name,state,audit,answer,note\n"
+                   "not-pass-but-found,100001,A,AL,found a different file,right,\n"
+                   "not-pass-but-found,100002,B,AL,found a different file,wrong,another hospital's file\n"
+                   "confirmed,200001,C,AL,confirmed,right,\n")
+    out = sc.score(ans)
+    assert "| Hub doesn't pass, audit found a readable file | 1 of 2 | 1 | 0 | 0 |" in out
+    assert "another hospital's file" in out
