@@ -34,6 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import review_hospitals as rh  # noqa: E402
+import spot_check  # noqa: E402
 
 AUDIT_COLS = ["ccn", "name", "city", "state", "facility_type", "hub_status", "hub_reason", "hub_website",
               "hub_file", "hub_file_updated", "audit", "agrees", "detail", "file_checked", "file_verdict",
@@ -272,8 +273,27 @@ def main(argv=None):
     ap.add_argument("--redo", action="store_true", help="check again hospitals already in audit.csv")
     ap.add_argument("--verbose", action="store_true", help="print every step")
     ap.add_argument("--summary", action="store_true", help="only print and save the summary of audit.csv")
+    ap.add_argument("--spot-check", action="store_true",
+                    help="pick a random sample of each finding for a person to check (spot-check.html)")
+    ap.add_argument("--per", type=int, default=10, help="hospitals per finding for --spot-check")
+    ap.add_argument("--seed", type=int, default=1, help="a different number gives a different sample")
+    ap.add_argument("--spot-score", metavar="ANSWERS_CSV", help="score the answers exported from spot-check.html")
     a = ap.parse_args(argv)
     path = audit_path()
+    if a.spot_score:
+        text = spot_check.score(Path(a.spot_score).expanduser())
+        path.with_name("spot-check-score.md").write_text(text, encoding="utf-8")
+        print(text)
+        return
+    if a.spot_check:
+        if not path.exists():
+            print(f"No audit yet ({path}).")
+            return
+        page, lst, items = spot_check.run(path, a.per, a.seed)
+        print(f"{len(items)} hospitals to check -> {page}\n(the same list as a table: {lst})\n"
+              f"Open the page in your browser; when done, Export answers, then\n"
+              f"  python scripts/audit_hub.py --spot-score <the exported spot-check-answers.csv>")
+        return
     if a.summary:
         text = summary(path)
         path.with_name("audit-summary.md").write_text(text, encoding="utf-8")

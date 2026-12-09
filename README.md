@@ -220,6 +220,11 @@ Results go to `data/review/audit.csv` and `data/review/audit-summary.md`. Ctrl+C
 running the same command again picks up where it stopped (`--redo` starts over). `--state GA` limits
 it to one state, and `--deep` runs the full website review for every hospital.
 
+Before reporting a finding, spot-check it: `python scripts/audit_hub.py --spot-check` picks 10 random
+hospitals from each finding (and 10 confirmed ones as a control) into `data/review/spot-check.html`.
+Open it in your own browser, mark each "Audit is right / wrong / can't tell", export the answers, and
+`python scripts/audit_hub.py --spot-score <answers.csv>` gives each finding a "right X of N" rate.
+
 ### Domain registry validation
 
 Run the following command to check the domain registry
