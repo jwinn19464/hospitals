@@ -544,3 +544,67 @@ def test_a_stopped_request_raises_before_it_is_sent():
             pol._wait("example.org")
     finally:
         rh.STOP.clear()
+
+
+# ---- cases from batch 2 (2026-12-08)
+
+def test_a_counseling_centre_in_the_same_town_is_not_the_hospital():
+    links = [rh.Link(("https://lecomhealth.com/location/corry-counseling-of-lecom-health/", "Corry Counseling of LECOM Health")),
+             rh.Link(("https://lecomhealth.com/location/corry-memorial-hospital/", "Corry Memorial Hospital"))]
+    h = dict(name="Lecom Health Corry Memorial Hospital", city="Corry")
+    assert rh.hospital_page(links, h, "lecomhealth.com").endswith("/corry-memorial-hospital/")
+    assert rh.hospital_page(links[:1], h, "lecomhealth.com") == ""
+    # a word that is in the hospital's own name is fine
+    rehab = [rh.Link(("https://ssm-rehab.com/richmond-heights", "SSM Health Rehabilitation Hospital - Richmond Heights"))]
+    assert rh.hospital_page(rehab, dict(name="Ssm Health Rehabilitation Hospital", city="Richmond Heights"), "ssm-rehab.com")
+
+
+def test_articles_and_pdfs_are_not_price_pages():
+    links = [("https://www.centaurihs.com/cms-provides-new-price-transparency-guidance/", "CMS provides new price transparency guidance"),
+             ("https://www.example.org/news/2026/01/price-transparency-update", "Price transparency update"),
+             ("https://www.example.org/files/report.pdf", "View PDF: price transparency report"),
+             ("https://www.example.org/patients/price-transparency", "Price Transparency")]
+    assert rh.price_links(links, "example.org") == ["https://www.example.org/patients/price-transparency"]
+
+
+def test_a_site_with_no_sign_of_the_hospital_is_not_hunted(pol, monkeypatch):
+    # centaurihs.com (a vendor's site) was listed for two hospitals and hunted through blog pages.
+    pages = {"/": "<a href='/resources/'>Resources</a><a href='/contact/'>Talk to an expert</a><a href='/about'>About us</a>"}
+    _site(monkeypatch, "anyorder.org", {k: f"<html><body>{v}</body></html>" for k, v in pages.items()})
+    site = rh.read_site(pol, H_REAGAN, "anyorder.org")
+    assert site["files"] == [] and site["found_by"] == ""
+    assert not any(u.endswith(("/resources/", "/contact/", "/about")) for u in pol.sess.seen)
+
+
+def test_a_price_page_listing_this_hospitals_file_is_evidence(pol, monkeypatch):
+    # northernlighthealth.org: no address on the home page, no cms-hpt.txt, but its price page lists
+    # a file for Northern Light Acadia Hospital; it was ignored.
+    f = "https://www.anyorder.org/files/010211501_Northern-Light-Acadia-Hospital_standardcharges.csv"
+    _site(monkeypatch, "anyorder.org", {
+        "/": "<html><body><h1>Northern Light Health</h1><a href='/resources/price-transparency'>Price Transparency</a></body></html>",
+        "/resources/price-transparency": "<html><body>"
+            "<p>Northern Light Eastern Maine Medical Center</p><a href='/files/1_EMMC_standardcharges.csv'>Download</a>"
+            f"<p>Northern Light Acadia Hospital</p><a href='{f}'>Download</a></body></html>"})
+    monkeypatch.setitem(SITES, f, (200, "text/csv", CMS_CSV.format(name="Northern Light Acadia Hospital", date="2026-10-01",
+                                                                     addr="268 Stillwater Ave, Bangor, ME 04401")))
+    h = dict(H_REAGAN, ccn="204006", name="Northern Light Acadia Hospital", address="268 Stillwater Avenue",
+             city="Bangor", state="ME", zip="04401", hpt_txt_domain="portalapprev.com")
+    r = rh.review(pol, h, ["anyorder.org"], set())
+    assert r["best_website"] == "anyorder.org"
+    assert r["price_file"] == f and r["machine_readable"].startswith("yes") and r["file_names_hospital"] == "yes"
+
+
+def test_cms_hpt_txt_gets_one_try_per_address():
+    calls = []
+
+    class Slow:
+        headers = {}
+
+        def get(self, url, **k):
+            calls.append((url, k.get("timeout")))
+            raise rh.http.requests.exceptions.ReadTimeout("read timed out")
+    pol = rh.Polite(Slow(), pause=0)
+    got = pol.fetch_hpt("iuhealth.org")
+    assert got["entries"] == [] and "timed out" in got["domain"]["access_issue"]
+    assert [u for u, _ in calls] == ["https://www.iuhealth.org/cms-hpt.txt", "https://iuhealth.org/cms-hpt.txt"]
+    assert all(t <= 20 for _, t in calls)

@@ -200,7 +200,7 @@ class WatchPolite(rh.Polite):
         self._render()
         if got:
             return got
-        got = self._bg(rh.discover.fetch_domain, self.sess, domain)
+        got = self._bg(rh.Polite.fetch_hpt, self, domain)
         if not got["entries"] and not got["domain"]["access_issue"]:
             got["domain"]["access_issue"] = "; ".join(tried)
         return got
