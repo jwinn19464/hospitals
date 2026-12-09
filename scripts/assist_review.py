@@ -224,6 +224,17 @@ class Assist:
                           "via_where": c["where"] if c else "", "by": "machine" if self.running else "you",
                           "search_words": ""})
 
+    def confirm_file(self, link: dict | None):
+        """On Save: a file the machine had found (from cms-hpt.txt) and the person confirmed without
+        clicking still ends the path, with the matching link on the page if there is one."""
+        if not self.file or any(x["kind"] == "file" for x in self.path):
+            return
+        self.path.append({"url": self.file, "host": (up.urlparse(self.file).hostname or "").lower().removeprefix("www."),
+                          "title": "", "kind": "file",
+                          "via_text": (link or {}).get("text") or "found through cms-hpt.txt",
+                          "via_where": (link or {}).get("where", ""), "by": "you (confirmed, not clicked)",
+                          "search_words": ""})
+
     def undo_step(self):
         if self.path:
             self.path.pop()
@@ -439,6 +450,16 @@ PANEL_JS = r"""
 """
 
 
+FIND_LINK_JS = r"""f => {
+  const norm = u => (u || '').split('#')[0].replace(/\/$/, '').toLowerCase();
+  const a = [...document.querySelectorAll('a[href]')].find(a => norm(a.href) === norm(f));
+  if (!a) return null;
+  const where = a.closest('footer, [class*="footer" i]') ? 'footer' : a.closest('header, [class*="header" i]') ? 'header'
+    : a.closest('nav, [role="navigation"], [class*="menu" i], [class*="nav" i]') ? 'menu' : 'page';
+  return {text: (a.innerText || a.getAttribute('aria-label') || a.title || '').trim().slice(0, 80), where};
+}"""
+
+
 def step_label(x: dict) -> str:
     """One line for a path step, e.g. 'Price Transparency (footer) → nwmrmc.org/price.html'."""
     if x["kind"] == "search engine":
@@ -630,6 +651,11 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     assist.check()
                 elif action in ("save", "unsure"):
                     d = json.loads(arg) if arg and arg.startswith("{") else {}
+                    try:   # the link to the file on this page, if any (the person may have only hovered it)
+                        link = cur.evaluate(FIND_LINK_JS, assist.file) if assist.file else None
+                    except Exception:  # noqa: BLE001
+                        link = None
+                    assist.confirm_file(link)
                     assist.save(assist.decision(d.get("file_check", "none"), d.get("note", ""), unsure=action == "unsure"))
                     assist.next()
                     moved = True
