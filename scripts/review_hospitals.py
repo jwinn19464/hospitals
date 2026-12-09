@@ -68,6 +68,7 @@ PAGE = REVIEW_DIR / "review.html"
 SAMPLES = REVIEW_DIR / "samples"
 
 SAMPLE_BYTES = 65_536      # bytes read from the start of each price file
+LONG_LINE_BYTES = 1_048_576  # read up to this much when a CSV's first lines are longer than SAMPLE_BYTES
 PAGE_BYTES = 1_500_000     # most of a web page we read
 MAX_PAGES = 3              # price-transparency pages followed per website
 MAX_FILES = 3              # price files checked per hospital
@@ -550,7 +551,7 @@ def template(kind: str, body: bytes) -> dict:
         return out
     if kind != "csv":
         return out
-    rows = [r for r in csv.reader(io.StringIO(text)) if any(c.strip() for c in r)][:4]
+    rows = [r for r in csv.reader(io.StringIO(text, newline="")) if any(c.strip() for c in r)][:4]
     if len(rows) < 2:
         out["template"] = "CSV, too short to read"
         return out
@@ -623,6 +624,24 @@ def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
             notes.append("gzip: could not read its start")
     unchecked = kind in ("zip", "gzip")      # could not see inside
     tpl = template(kind, body)
+    if kind == "csv" and tpl["template"] == "CSV, too short to read" and len(body) >= SAMPLE_BYTES and not member:
+        # A wide CSV's header lines can be longer than 64 KB: read a little more of the start (never the whole file).
+        pol.show(f"The first lines are longer than 64 KB; reading up to 1 MB of {url}")
+        st2, _h2, more = pol.range(url, f"bytes=0-{LONG_LINE_BYTES - 1}", LONG_LINE_BYTES)
+        if st2 in (200, 206) and len(more) > len(body):
+            body, tpl = more, template(kind, more)
+        if tpl["template"] == "CSV, too short to read":
+            unchecked = True
+            notes.append("the first lines are longer than 1 MB; open the file to check it")
+    if kind == "json" and tpl["template"] != "CMS JSON template" and len(body) >= SAMPLE_BYTES and not member:
+        # CMS does not fix the order of the JSON keys: the hospital's details can come after the charges.
+        pol.show(f"Reading the last 64 KB of {url}")
+        st3, _h3, tail = pol.range(url, f"bytes=-{SAMPLE_BYTES}", SAMPLE_BYTES)
+        if st3 == 206 and tail:
+            both = template(kind, body + b"\n" + tail)
+            if both["template"] == "CMS JSON template":
+                tpl = both
+                notes.append("the hospital's details are at the end of the JSON file")
     e, _npi = ein.from_parts(url, fname)
     if not e and member:
         e, _npi = ein.from_parts("https://x/" + member)
@@ -666,7 +685,8 @@ def file_verdict(f: dict) -> str:
     if f.get("blocked") or f.get("status") in ("", None):
         return "couldn't check: " + (f["notes"][0] if f.get("notes") else "no answer")
     if f.get("unchecked"):
-        return "couldn't check: " + next((n for n in f["notes"] if n.startswith(("zip", "gzip"))), "could not read inside")
+        return "couldn't check: " + next((n for n in f["notes"] if n.startswith(("zip", "gzip", "the first lines"))),
+                                         "could not read inside")
     if f.get("ok") and f.get("names_hospital") == "no":
         return "readable, but names another hospital: " + f.get("hospital_name", "")[:100]
     if f.get("ok"):
