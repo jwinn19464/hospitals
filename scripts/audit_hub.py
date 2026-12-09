@@ -271,6 +271,7 @@ def main(argv=None):
     ap.add_argument("--deep", action="store_true", help="run the full website review for every hospital")
     ap.add_argument("--include-exempt", action="store_true", help="also list federal and tribal hospitals")
     ap.add_argument("--redo", action="store_true", help="check again hospitals already in audit.csv")
+    ap.add_argument("--outcome", default="", help='with --redo: only hospitals with this audit result, e.g. "out of date"')
     ap.add_argument("--verbose", action="store_true", help="print every step")
     ap.add_argument("--summary", action="store_true", help="only print and save the summary of audit.csv")
     ap.add_argument("--spot-check", action="store_true",
@@ -299,7 +300,19 @@ def main(argv=None):
         path.with_name("audit-summary.md").write_text(text, encoding="utf-8")
         print(text)
         return
-    hs = all_hospitals(set(a.ccn) if a.ccn else None, a.state, a.include_exempt)
+    ccns = set(a.ccn) if a.ccn else None
+    if a.outcome:
+        if not path.exists():
+            print(f"No audit yet ({path}).")
+            return
+        with path.open(newline="", encoding="utf-8") as f:
+            picked = {r["ccn"] for r in csv.DictReader(f) if r["audit"] == a.outcome}
+        ccns = picked & ccns if ccns else picked
+        print(f"  {len(ccns)} hospitals whose audit result is '{a.outcome}'")
+        if not ccns:
+            return
+        a.redo = True
+    hs = all_hospitals(ccns, a.state, a.include_exempt)
     done = done_ccns(path)
     if not a.redo:
         before = len(hs)

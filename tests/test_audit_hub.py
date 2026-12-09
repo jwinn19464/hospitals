@@ -252,3 +252,26 @@ def test_spot_check_samples_each_finding_once_and_scores_answers(tmp_path):
     out = sc.score(ans)
     assert "| Hub doesn't pass, audit found a readable file | 1 of 2 | 1 | 0 | 0 |" in out
     assert "another hospital's file" in out
+
+
+def test_redo_only_one_outcome(monkeypatch, tmp_path):
+    cat = tmp_path / "catalog.csv"
+    with cat.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(HOSP) + ["address"], extrasaction="ignore")
+        w.writeheader()
+        for c in ("000001", "000002"):
+            w.writerow(dict(HOSP, ccn=c, txt_check="pass"))
+    for k, v in (("CATALOG", cat), ("REVIEW_DIR", tmp_path), ("load_leads", lambda: {}), ("load_eins", lambda: {}),
+                 ("listen_for_stop", lambda *a, **k: None)):
+        monkeypatch.setattr(rh, k, v)
+    _fake(monkeypatch, dict(GOOD, age=500, last_updated_on="2025-08-01"),
+          {"price_file": "", "machine_readable": "not checked", "auto_verdict": "", "blocked": ""})
+    ah.main(["--workers", "1", "--ccn", "000001"])
+    _fake(monkeypatch, GOOD)
+    ah.main(["--workers", "1", "--ccn", "000002"])
+    calls = _fake(monkeypatch, GOOD)
+    monkeypatch.setattr(rh, "check_file", lambda pol, url, h, eins: (calls.append(h["ccn"]), GOOD)[1])
+    ah.main(["--workers", "1", "--outcome", "out of date"])
+    assert calls == ["000001"]
+    rows = {r["ccn"]: r["audit"] for r in csv.DictReader((tmp_path / "audit.csv").open())}
+    assert rows == {"000001": ah.CONFIRMED, "000002": ah.CONFIRMED}
