@@ -83,7 +83,10 @@ FILE_LINK = re.compile(r"\.(csv|json|zip|xlsx?|txt)(\?|#|$)|standard[_-]?charges
                        r"fileType=(csv|json)|/download", re.I)
 FILE_TEXT = re.compile(r"machine[\s-]*readable|standard\s*charges?(\s*file)?|charges?\s*listing|charge\s*master|"
                        r"chargemaster|download", re.I)
-ESTIMATOR = re.compile(r"estimat", re.I)
+ESTIMATOR = re.compile(r"estimat|shoppable", re.I)
+# CMS's second requirement: a consumer-friendly list of shoppable services (or an estimator tool).
+# Banner Lassen links both 'hospital price transparency' and 'shoppable services price transparency'.
+SHOPPABLE = re.compile(r"shoppable|estimat|out[\s_-]*of[\s_-]*pocket", re.I)
 CLAIM = re.compile(r"machine[\s-]*readable", re.I)
 NOT_FILE = re.compile(r"\.(pdf|docx?|png|jpe?g|gif|svg|mp4)(\?|#|$)|^mailto:|^tel:|^javascript:", re.I)
 
@@ -315,7 +318,8 @@ def price_links(links, domain: str, offsite: bool = True) -> list[str]:
                 continue
         if PRICE_LINK.search(text) or PRICE_LINK.search(up.unquote(up.urlparse(url).path + "?" + up.urlparse(url).query)):
             rank = (0 if re.search(r"transparen|standard charge|chargemaster", text, re.I) else 1) + \
-                (0 if same_site(url, domain) else 0.5)
+                (0 if same_site(url, domain) else 0.5) + \
+                (3 if SHOPPABLE.search(text + " " + url) else 0)   # the consumer list or estimator, not the file
             out.append((rank, url.split("#")[0]))
     return list(dict.fromkeys(u for _, u in sorted(out, key=lambda x: x[0])))
 
