@@ -177,10 +177,25 @@ class Polite:
         if self.verbose:
             print(f"    {getattr(_current, 'ccn', '')} {msg[:150]}", flush=True)
 
-    def fetch_hpt(self, domain: str) -> dict:
-        """cms-hpt.txt for a website, as discover.fetch_domain returns it. The watch window reads it
-        from the window instead (scripts/watch_browser.py)."""
-        return discover.fetch_domain(self.sess, domain)
+    def fetch_hpt(self, domain: str, timeout: float = 20) -> dict:
+        """cms-hpt.txt for a website, in the shape discover.fetch_domain returns. One try per address:
+        the Hub's own crawl retries slow sites for 90 s, which held a review run for minutes on a site
+        that never answers scripts (iuhealth.org). The watch window reads it in the window instead."""
+        from hpthub import hpttxt
+        issues = []
+        for host in ("www." + domain.removeprefix("www."), domain.removeprefix("www.")):
+            url = f"https://{host}/cms-hpt.txt"
+            self._wait(host)
+            f = http.fetch_text(self.sess, url, max_bytes=5_000_000, timeout=timeout)
+            issue = discover.access_issue(f.status, f.error, f.body)
+            if not issue:
+                parsed = hpttxt.parse(http.decode_text(f.body))
+                entries = [dict(domain=domain, **e.as_dict()) for e in parsed.entries] if parsed.ok else []
+                return {"domain": {"domain": domain, "url": url, "final_url": f.final_url, "http_status": f.status,
+                                   "access_issue": "", "source": "live"}, "entries": entries}
+            issues.append(issue)
+        best = next((i for i in issues if i.startswith(("refused", "rate-limited", "TLS", "timed out"))), issues[-1])
+        return {"domain": {"domain": domain, "access_issue": best, "source": ""}, "entries": []}
 
     def allowed(self, url: str) -> bool:
         p = up.urlparse(url)
@@ -310,6 +325,9 @@ LEAD_WORDS = [
 NOT_A_LEAD = re.compile(r"career|job|news|event|blog|donat|foundation|volunteer|log[\s_-]*in|sign[\s_-]*in|portal|"
                         r"mychart|find[\s_-]*a[\s_-]*(doctor|provider)|physician[\s_-]*directory|privacy|accessib|"
                         r"sitemap|gallery|video|facebook|twitter|linkedin|instagram|youtube|\.(jpg|png|gif|mp4)$", re.I)
+NOT_A_PRICE_PAGE = re.compile(r"/(blog|blogs|news|newsroom|article|articles|press|press-releases|insights|stories|story|"
+                              r"podcasts?|webinars?|events?|case-stud(y|ies))/|guidance|announce|webinar|whitepaper|"
+                              r"view pdf|\.pdf(\?|$)|/\d{4}/\d{2}/", re.I)
 HUNT_PAGES = 8      # most pages opened per site while hunting
 HUNT_DEPTH = 3      # most clicks from the first page
 
@@ -333,7 +351,7 @@ def hunt_price_pages(pol, links, domain: str, start: str = "") -> tuple[list[str
         nonlocal n
         for u, t in lks:
             u = u.split("#")[0]
-            if u in seen or not same_site(u, domain) or FILE_LINK.search(u):
+            if u in seen or not same_site(u, domain) or FILE_LINK.search(u) or NOT_A_PRICE_PAGE.search(u + " " + t):
                 continue
             sc = lead_score(u, t)
             if sc:
@@ -367,7 +385,7 @@ def price_links(links, domain: str, offsite: bool = True) -> list[str]:
     its parent system's site (freemanhealthnw.com -> freemanhealth.com)."""
     out = []
     for url, text in links:
-        if FILE_LINK.search(url) or url.lower().endswith(".pdf"):
+        if FILE_LINK.search(url) or url.lower().endswith(".pdf") or NOT_A_PRICE_PAGE.search(up.unquote(url) + " " + text):
             continue
         if not same_site(url, domain):
             host = (up.urlparse(url).hostname or "").lower().removeprefix("www.")
@@ -399,6 +417,20 @@ def file_links(links) -> list[tuple[str, str]]:
             ln.context = getattr(link, "context", "")
             out.append(ln)
     return list(dict.fromkeys(out))
+
+
+def files_name_hospital(found, h: dict) -> bool:
+    """Does a file link, or the row text next to it, name this hospital or its town?"""
+    city = (h.get("city") or "").lower()
+    for ln in found:
+        url, text = ln
+        fname = up.unquote(up.urlparse(url).path.rsplit("/", 1)[-1]).replace("-", " ").replace("_", " ")
+        parts = [getattr(ln, "context", "")[-120:], text, re.sub(r"^\d+\s*|standardcharges.*$", "", fname, flags=re.I)]
+        around = " ".join(parts).lower()
+        if (city and len(city) > 3 and city in around) or \
+                any(p and name_score(h["name"], h.get("city", ""), p) >= 0.8 for p in parts):
+            return True
+    return False
 
 
 def rank_files(found, h: dict) -> list[str]:
@@ -743,10 +775,20 @@ def site_search_urls(body: bytes, base: str, words=("price transparency", "price
     return []
 
 
+NOT_THE_HOSPITAL = re.compile(r"counsel|clinic|pharmac|urgent|imaging|laborator|\blab\b|physician|practice|primary care|"
+                              r"family medicine|therapy|dental|wellness|fitness|foundation|career|volunteer|auxiliary|"
+                              r"home health|hospice|nursing home|senior living|pediatrics|express care|walk[- ]in", re.I)
+
+
 def hospital_page(links, h: dict, domain: str) -> str:
-    """On a health system's site, its link for this hospital (e.g. a Hospitals menu item)."""
+    """On a health system's site, its link for this hospital (e.g. a Hospitals menu item). A clinic,
+    counseling centre, pharmacy... in the same town is not the hospital ('Corry Counseling of LECOM
+    Health' scored 0.91 for LECOM Health Corry Memorial Hospital, the town being Corry)."""
     best, best_sc = "", 0.0
+    own = h["name"].lower()
     for u, t in links:
+        if any(m.group(0).lower() not in own for m in NOT_THE_HOSPITAL.finditer(t)):
+            continue
         if same_site(u, domain) and 3 <= len(t) <= 120:
             sc = name_score(h["name"], h.get("city", ""), t)
             if sc > best_sc:
@@ -759,7 +801,7 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
     (the site the person handed over) instead of https://www.<domain>/."""
     site = {"domain": domain, "lists": "", "score": 0.0, "mrf": "", "issue": "", "shows": "",
             "price_page": "", "claims": False, "estimator": "", "files": [], "shared": False, "hospital_page": "",
-            "entry_files": [],
+            "entry_files": [], "file_match": False,
             "found_by": ""}
     pol.show(f"Reading cms-hpt.txt on {domain}")
     got = pol.fetch_hpt(domain)  # cms-hpt.txt: required to be open, so no robots.txt check
@@ -803,12 +845,17 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
     pages = price_links(links, domain)[:MAX_PAGES]
     if pages:
         site["found_by"] = "link on the page"
-    if not pages:   # as a person does: follow whatever looks most like the way to prices, in any order
+    # Search deeper only on a site with some sign it is this hospital's: centaurihs.com, a vendor's
+    # site wrongly listed for two hospitals, was hunted through blog pages, a PDF and 'Talk to an expert'.
+    evidence = site["score"] >= 0.6 or bool(site["shows"]) or bool(site["hospital_page"])
+    if not pages and not evidence:
+        pol.show(f"No price link on {domain}, and nothing shows it is this hospital's site; not searching it further")
+    if not pages and evidence:   # as a person does: follow whatever looks most like the way to prices, in any order
         pages, trail = hunt_price_pages(pol, links, domain, start=home.final_url)
         if pages:
             site["found_by"] = "followed " + " > ".join(trail) if trail else "billing or patients section"
             pol.show(f"Found a price link via {' > '.join(trail)}: {pages[0]}")
-    if not pages:   # last resort, as a person does: the site's own search box
+    if not pages and evidence:   # last resort, as a person does: the site's own search box
         for su in site_search_urls(home.body, home.final_url)[:2]:
             pol.show(f"No price link found; using the site's search: {su}")
             f = pol.page(su)
@@ -844,6 +891,9 @@ def read_site(pol: Polite, h: dict, domain: str, home_url: str = "") -> dict:
         if found:
             break
     site["files"] = rank_files(found, h)   # this hospital's first, e.g. among a system's 8 'Download' rows
+    site["file_match"] = files_name_hospital(found, h)
+    if site["file_match"] and not evidence:
+        pol.show("The price page lists a file for this hospital")
     site["estimator"] = est[0] if est else ""
     return site
 
@@ -864,11 +914,12 @@ def review(pol: Polite, h: dict, leads: list[str], eins: set[str], search_key: s
         return bool(s["shows"]) and "hospital's name" not in s["shows"]
 
     def strength(s):
-        return (s["score"] >= 0.8) * 3 + by_address(s) * 2 + bool(s["shows"]) + (s["score"] >= 0.6) + s["score"]
+        return (s["score"] >= 0.8) * 3 + by_address(s) * 2 + bool(s["shows"]) + (s["score"] >= 0.6) + s["score"] + \
+            s.get("file_match", False) * 2
 
     # Only a website with some evidence can be "best": its cms-hpt.txt names the hospital, or its home
     # page shows the address or name. A site we could not read is never picked for lack of a rival.
-    best = max((s for s in sites if s["score"] >= 0.6 or s["shows"]), key=strength, default=None)
+    best = max((s for s in sites if s["score"] >= 0.6 or s["shows"] or s.get("file_match")), key=strength, default=None)
     cur = by.get(now, {})
     files = []
     # Check the best website's files; with no best, the current website's, so a reviewer can see
@@ -1118,8 +1169,24 @@ def main(argv=None):
     listen_for_stop()
     ex = ThreadPoolExecutor(max_workers=a.workers)
     futs = {ex.submit(run_one, h): h for h in hs}
+    from concurrent.futures import FIRST_COMPLETED, wait
+
+    def finished():
+        pending, i = set(futs), 0
+        while pending:
+            done, pending = wait(pending, timeout=30, return_when=FIRST_COMPLETED)
+            if not done:      # nothing finished for 30 s: say what it is still on
+                now = time.monotonic()
+                on = [f"{futs[f]['ccn']} {futs[f]['name'][:30]} ({(now - started[futs[f]['ccn']]) / 60:.1f} min)"
+                      for f in pending if futs[f]["ccn"] in started]
+                if on:
+                    print("           still working on: " + "; ".join(on), flush=True)
+                continue
+            for f in done:
+                i += 1
+                yield i, f
     try:
-        for i, fu in enumerate(as_completed(futs), 1):
+        for i, fu in finished():
             h = futs[fu]
             took = time.monotonic() - started.get(h["ccn"], t0)
             try:
@@ -1133,8 +1200,9 @@ def main(argv=None):
                 print(f"  [{i}/{len(hs)}] {h['ccn']} {h['name'][:40]}: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
             left = len(hs) - i
             if left and i >= 2 and not STOP.is_set():
-                per = (time.monotonic() - t0) / i
-                print(f"           about {per * left / 60:.0f} min left", flush=True)
+                est = (time.monotonic() - t0) / i * left / 60
+                if est >= 1:
+                    print(f"           about {est:.0f} min left, if the rest go like these", flush=True)
     finally:
         ex.shutdown(wait=False, cancel_futures=True)
     if STOP.is_set():
