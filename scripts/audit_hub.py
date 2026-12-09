@@ -43,6 +43,7 @@ AUDIT_COLS = ["ccn", "name", "city", "state", "facility_type", "hub_status", "hu
 # Audit outcomes, best first.
 CONFIRMED = "confirmed"                    # a readable CMS file that names this hospital
 FOUND_OTHER = "found a different file"     # the Hub's file had a problem; the review found a good one
+OUT_OF_DATE = "out of date"                # readable, names this hospital, but last updated over a year ago
 PROBLEM = "file has a problem"             # readable or not, it is not a good file for this hospital
 NO_FILE = "no file found"
 BLOCKED = "couldn't check"                 # refused, unreachable, or a zip we could not look inside
@@ -105,9 +106,9 @@ def compare(hub_status: str, audit: str) -> str:
     """'yes' when the audit agrees with the Hub's status, 'no' when it does not, '' when it can't say."""
     if audit in (BLOCKED, EXEMPT):
         return ""
-    good = audit in (CONFIRMED, FOUND_OTHER)
+    good = audit in (CONFIRMED, FOUND_OTHER, OUT_OF_DATE)   # a readable file for this hospital exists
     if hub_status == "pass":
-        return "yes" if audit == CONFIRMED else "no"
+        return "yes" if good else "no"
     if hub_status in ("fail", "unknown", "blocked"):
         return "no" if good else "yes"
     return ""
@@ -138,7 +139,11 @@ def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False
     r = rh.review(pol, h, leads, eins)
     row.update(website_found=r.get("best_website", ""), website_verdict=r.get("auto_verdict", ""),
                price_page=r.get("price_page", ""))
-    found_ok = r.get("machine_readable", "").startswith("yes") and r.get("file_names_hospital") == "yes"
+    age = r.get("file_age_days")
+    fresh = age in ("", None) or int(age) <= rh.STALE_DAYS
+    same = same_file(r.get("price_file", ""), hub_file)
+    found_ok = (r.get("machine_readable", "").startswith("yes") and r.get("file_names_hospital") == "yes"
+                and fresh and not same)
     if hub_file and not problem:
         row.update(audit=CONFIRMED, detail="the Hub's file is readable and names this hospital"
                    + (f"; the website review found {r['price_file']}" if r.get("price_file") not in ("", hub_file) else ""))
@@ -147,6 +152,9 @@ def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False
                    file_checked=r["price_file"], file_verdict=r["machine_readable"],
                    file_hospital_name=r.get("file_hospital_name", ""), file_address=r.get("file_address", ""),
                    file_last_updated_on=r.get("file_last_updated_on", ""), file_ein=r.get("file_ein", ""))
+    elif hub_file and problem.startswith("readable, but last updated"):
+        row.update(audit=OUT_OF_DATE, detail=problem + ("; the website review found no newer file" if not
+                   r.get("price_file") or same else f"; the website review found {r['price_file']} ({r['machine_readable']})"))
     elif r.get("blocked") and not r.get("price_file"):
         row.update(audit=BLOCKED, detail=f"{problem}; website refused the crawler: {r['blocked']}"[:300])
     elif problem.startswith("couldn't check"):
@@ -159,6 +167,26 @@ def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False
     else:
         row.update(audit=NO_FILE, detail=f"{problem}; the website review found none ({r.get('auto_verdict', '')})")
     return finish(row)
+
+
+def same_file(a: str, b: str) -> bool:
+    norm = lambda u: re.sub(r"^https?://(www\.)?", "", u or "").rstrip("/").lower()  # noqa: E731
+    return bool(a) and norm(a) == norm(b)
+
+
+def kind(detail: str) -> str:
+    """A problem in general words, without names, dates or links, so alike problems count together."""
+    segs = [x.strip() for x in detail.split(";") if x.strip()]
+    if not segs:
+        return ""
+    head = segs[0]
+    if head.startswith("the Hub lists no price file"):
+        head = "no file on the Hub, " + (segs[1] if len(segs) > 1 else "")
+    head = re.sub(r" \(.*", "", head)
+    head = re.sub(r"(names another hospital|refused the crawler|review found|clearly name this hospital"
+                  r"|differs from the EIN|found none)\b.*", r"\1", head)
+    head = re.sub(r"last updated \d+ days ago.*", "last updated over a year ago", head)
+    return head[:90]
 
 
 def finish(row: dict) -> dict:
@@ -201,7 +229,7 @@ def summary(path: Path) -> str:
         rows = list(csv.DictReader(f))
     lines = [f"# Hub audit: {len(rows)} hospitals checked", "",
              "Rows: the Hub's status. Columns: what the audit found.", ""]
-    outcomes = [CONFIRMED, FOUND_OTHER, PROBLEM, NO_FILE, BLOCKED, EXEMPT]
+    outcomes = [CONFIRMED, OUT_OF_DATE, FOUND_OTHER, PROBLEM, NO_FILE, BLOCKED, EXEMPT]
     statuses = sorted({r["hub_status"] or "(none)" for r in rows})
     grid = Counter((r["hub_status"] or "(none)", r["audit"]) for r in rows)
     lines.append("| Hub status | " + " | ".join(outcomes) + " | total |")
@@ -211,19 +239,25 @@ def summary(path: Path) -> str:
         lines.append(f"| {s} | " + " | ".join(str(c) for c in cells) + f" | {sum(cells)} |")
     agree = Counter(r["agrees"] for r in rows)
     lines += ["", f"Agrees with the Hub: {agree['yes']}. Disagrees: {agree['no']}. Can't say: {agree['']}.", ""]
-    def kind(d):    # the problem without hospital names or links, so alike problems count together
-        d = d.split(";")[0]
-        return re.split(r": (?=[A-Z0-9])| \(", d)[0][:90]
     for title, which in (("Kinds of file problems", PROBLEM), ("Why some couldn't be checked", BLOCKED)):
         c = Counter(kind(r["detail"]) for r in rows if r["audit"] == which)
         if c:
             lines += ["", f"## {title}", ""] + [f"- {n} × {k}" for k, n in c.most_common(15)]
-    lines += ["", "## Hub says pass, audit disagrees (first 25)", ""]
-    for r in [r for r in rows if r["hub_status"] == "pass" and r["agrees"] == "no"][:25]:
-        lines.append(f"- {r['ccn']} {r['name']} ({r['state']}): {r['audit']}: {r['detail'][:160]}")
-    lines += ["", "## Hub says not passing, audit found a good file (first 25)", ""]
-    for r in [r for r in rows if r["hub_status"] != "pass" and r["agrees"] == "no"][:25]:
-        lines.append(f"- {r['ccn']} {r['name']} ({r['state']}): Hub {r['hub_status']}; {r['detail'][:160]}")
+    sections = [
+        ("Hub passes, but no good file for this hospital", lambda r: r["hub_status"] == "pass" and r["agrees"] == "no"),
+        ("Hub doesn't pass, but the audit found a readable file for this hospital",
+         lambda r: r["hub_status"] != "pass" and r["agrees"] == "no"),
+        ("Hub's file link should change (another hospital's, a web page, ...): a good file found elsewhere",
+         lambda r: r["audit"] == FOUND_OTHER),
+        ("Out of date (last updated over a year ago)", lambda r: r["audit"] == OUT_OF_DATE),
+    ]
+    for title, test in sections:
+        hit = [r for r in rows if test(r)]
+        lines += ["", f"## {title}: {len(hit)}", ""]
+        lines += [f"- {r['ccn']} {r['name']} ({r['state']}), Hub {r['hub_status'] or '-'}: {r['detail'][:170]}"
+                  for r in hit[:25]]
+        if len(hit) > 25:
+            lines.append(f"- ... and {len(hit) - 25} more in audit.csv")
     return "\n".join(lines) + "\n"
 
 
