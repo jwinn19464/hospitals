@@ -211,3 +211,13 @@ def test_the_end_of_a_json_file_is_asked_for_by_its_size():
                 '"version": "3.0.0"}').encode())
     rh.check_file(pol, "https://x/f.json", H, set())
     assert pol.asked[-1] != f"bytes=-{rh.SAMPLE_BYTES}" and pol.asked[-1].endswith(f"-{len(pol.data) - 1}")
+
+
+def test_json_on_a_server_that_ignores_ranges_is_couldnt_check():
+    class NoRanges(_Pol):
+        def range(self, url, rng, cap):
+            self.asked.append(rng)
+            return 200, {"Content-Type": "application/json"}, self.data[:cap]
+    charges = '{"standard_charge_information": [' + ",".join('{"description": "x"}' for _ in range(8000)) + "],"
+    f = rh.check_file(NoRanges((charges + '"hospital_name": "X"}').encode()), "https://x/f.json", H, set())
+    assert rh.file_verdict(f).startswith("couldn't check: the end of the JSON file")
