@@ -384,3 +384,11 @@ def test_hand_checks_collects_the_three_stages_with_their_notes():
     first = next(r for r in rows if r["ccn"] == "250042")
     assert first["path"] == "Price Transparency" and first["audit_result"] == "found a different file"
     assert next(r for r in rows if r["ccn"] == "010126")["note"] == "newer file on price page"
+
+
+def test_hand_check_notes_keep_only_the_reviewers_words():
+    from scripts import hand_checks as hc
+    assert hc.split_note("shared health-system website") == ("", "yes", "")
+    assert hc.split_note("shared health-system website; Price Transparency in footer") == ("Price Transparency in footer", "yes", "")
+    assert hc.split_note("Machine says couldn't check: refused (HTTP 403) Â· open it in a browser") == \
+        ("", "", "couldn't check: refused (HTTP 403) · open it in a browser")
