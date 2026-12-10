@@ -43,11 +43,13 @@ def apply(decisions: list[dict], domains_path: Path = DOMAINS, checks_path: Path
           dry_run: bool = False) -> tuple[list[str], list[str]]:
     """(changes made, problems skipped)."""
     changes, problems = [], []
-    raw = domains_path.read_bytes()
-    nl = b"\r\n" if b"\r\n" in raw else b"\n"
-    lines = raw.decode("utf-8").split(nl.decode())
-    if lines and lines[-1] == "":
-        lines.pop()
+    raw = domains_path.read_bytes().decode("utf-8")
+    # The registry mixes Windows (CRLF) and Unix (LF) line endings: keep each line's own ending, and
+    # give new rows the ending most lines use.
+    nl = "\r\n" if raw.count("\r\n") * 2 > raw.count("\n") else "\n"
+    parts = raw.splitlines(keepends=True)
+    lines = [p.rstrip("\r\n") for p in parts]
+    ends = [p[len(t):] or nl for p, t in zip(parts, lines)]
     index = {ln.split(",", 1)[0]: i for i, ln in enumerate(lines) if i}
     for d in decisions:
         ccn = (d.get("ccn") or "").strip().zfill(6)
@@ -70,9 +72,10 @@ def apply(decisions: list[dict], domains_path: Path = DOMAINS, checks_path: Path
         else:
             index[ccn] = len(lines)
             lines.append(new)
+            ends.append(nl)
             changes.append(f"{ccn}: added {dom}")
     if not dry_run:
-        domains_path.write_bytes(nl.join(s.encode("utf-8") for s in lines) + nl)
+        domains_path.write_bytes("".join(t + e for t, e in zip(lines, ends)).encode("utf-8"))
         old = {}
         if checks_path.exists():
             with checks_path.open(newline="", encoding="utf-8") as f:

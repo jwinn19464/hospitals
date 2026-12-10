@@ -409,3 +409,18 @@ def test_each_hospital_is_timed_with_its_requests_per_site(monkeypatch):
     text = ah.timing([dict(row), dict(row, seconds="12.0")], 1.0)
     assert "spaced at least 1 s apart" in text and "longest 12.0 s" in text
     assert "No timing yet" in ah.timing([{"seconds": ""}], 1.0)
+
+
+def test_apply_review_keeps_mixed_line_endings_and_adds_no_blank_line(tmp_path):
+    # The upstream registry is mostly CRLF, with newer rows (e.g. #71's) in LF at the end.
+    from scripts import apply_review as ar
+    dom = tmp_path / "domains.csv"
+    dom.write_bytes(b"ccn,domains,source,note\r\n033049,bannerhealth.com banner-rehabhospitals.com,llm,x\r\n"
+                    b"010001,a.org,llm,y\r\n161364,jchc.org,manual,\"z\"\n251326,myforrest.org,manual,\"w\"\n")
+    ar.apply([dict(ccn="033049", website_decision="suggested", website="banner-rehabhospitals.com", notes="n",
+                   reviewed_on="2026-12-09"),
+              dict(ccn="450389", website_decision="suggested", website="uthealtheasttexas.com", notes="m",
+                   reviewed_on="2026-12-09")], domains_path=dom, checks_path=tmp_path / "c.csv")
+    assert dom.read_bytes() == (b"ccn,domains,source,note\r\n033049,banner-rehabhospitals.com,manual,n (checked 2026-12-09)\r\n"
+                                b"010001,a.org,llm,y\r\n161364,jchc.org,manual,\"z\"\n251326,myforrest.org,manual,\"w\"\n"
+                                b"450389,uthealtheasttexas.com,manual,m (checked 2026-12-09)\r\n")
