@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import review_hospitals as rh  # noqa: E402
 
-COLS = ["stage", "state", "ccn", "name", "what_was_checked", "result", "note", "website", "price_page",
+COLS = ["stage", "state", "ccn", "name", "what_was_checked", "result", "note", "shared_system_site", "machine_said", "website", "price_page",
         "price_file", "path", "reviewer", "checked_on", "audit_result", "audit_detail", "see_on_site"]
 SITE = "https://moqri-lab.org/hospitals/?q="
 WEBSITE_WORDS = {"current": "kept the Hub's website", "suggested": "confirmed the proposed website",
@@ -52,6 +52,27 @@ def trail(raw: str) -> str:
     return " > ".join((s.get("text") or s.get("kind") or "").strip()[:40] for s in steps if s)
 
 
+SHARED = "shared health-system website"
+
+
+def split_note(note: str) -> tuple[str, str, str]:
+    """(the reviewer's own words, 'yes' if marked as a shared system site, what the machine said).
+    The review window adds 'shared health-system website' itself, and a note copied from the panel can
+    carry its 'Machine says ...' line; neither is the reviewer's own note."""
+    note = (note or "").replace("\u00c2\u00b7", "\u00b7")      # a middle dot read with the wrong encoding
+    shared, said, mine = "", [], []
+    for part in [p.strip() for p in note.replace("\n", ";").split(";")]:
+        if not part:
+            continue
+        if part.lower() == SHARED:
+            shared = "yes"
+        elif part.lower().startswith("machine says"):
+            said.append(part[len("machine says"):].strip(" :"))
+        else:
+            mine.append(part)
+    return "; ".join(mine), shared, "; ".join(said)
+
+
 def collect(assisted: list[dict], checks: list[dict], spot: list[dict], sites: list[dict], audit: dict[str, dict],
             spot_date: str = "", sites_date: str = "") -> list[dict]:
     out = []
@@ -59,6 +80,9 @@ def collect(assisted: list[dict], checks: list[dict], spot: list[dict], sites: l
     def add(stage, ccn, name, **kw):
         ccn = (ccn or "").strip().zfill(6)
         a = audit.get(ccn, {})
+        kw["note"], shared, said = split_note(kw.get("note", ""))
+        kw["shared_system_site"] = shared
+        kw["machine_said"] = "; ".join(x for x in (said, kw.pop("machine_said", "")) if x)
         out.append(dict({k: "" for k in COLS}, stage=stage, ccn=ccn, name=name or a.get("name", ""),
                         state=a.get("state", ""), audit_result=a.get("audit", ""), audit_detail=a.get("detail", ""),
                         see_on_site=SITE + ccn, **kw))
@@ -71,6 +95,7 @@ def collect(assisted: list[dict], checks: list[dict], spot: list[dict], sites: l
                    f"file: {d.get('file_check') or '-'}",
             note=d.get("notes", ""), website=d.get("website", ""), price_page=d.get("price_page", ""),
             price_file=d.get("price_file", ""), path=trail(d.get("path", "")), reviewer=d.get("reviewer", ""),
+            machine_said=d.get("machine_said", ""),
             checked_on=d.get("reviewed_on", ""))
     site_ccns = {s["ccn"].zfill(6) for s in sites}
     for d in checks:   # decisions made elsewhere (the review page, a typed hand-off), not already listed
@@ -107,7 +132,7 @@ def main(argv=None):
     rows = collect(read(review / "assisted-decisions.csv"), read(review / "manual_checks.csv"), read(spot), read(sites),
                    audit, when(spot), when(sites))
     out = review / "hand-checks.csv"
-    with out.open("w", newline="", encoding="utf-8") as f:
+    with out.open("w", newline="", encoding="utf-8-sig") as f:    # the mark lets Excel read it as UTF-8
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()
         w.writerows(rows)
