@@ -392,3 +392,20 @@ def test_hand_check_notes_keep_only_the_reviewers_words():
     assert hc.split_note("shared health-system website; Price Transparency in footer") == ("Price Transparency in footer", "yes", "")
     assert hc.split_note("Machine says couldn't check: refused (HTTP 403) Â· open it in a browser") == \
         ("", "", "couldn't check: refused (HTTP 403) · open it in a browser")
+
+
+def test_each_hospital_is_timed_with_its_requests_per_site(monkeypatch):
+    pol = rh.Polite(pause=0)
+
+    def fake_check(p, url, h, eins):
+        for host in ("a.org", "a.org", "b.org"):
+            p._wait(host)
+        return GOOD
+    monkeypatch.setattr(rh, "check_file", fake_check)
+    row = ah.audit_one(pol, dict(HOSP, txt_check="pass"), [], set())
+    assert row["audit"] == ah.CONFIRMED
+    assert row["requests"] == 3 and row["sites_contacted"] == 2 and row["most_requests_one_site"] == 2
+    assert float(row["seconds"]) >= 0 and row["file_seconds"] != ""
+    text = ah.timing([dict(row), dict(row, seconds="12.0")], 1.0)
+    assert "spaced at least 1 s apart" in text and "longest 12.0 s" in text
+    assert "No timing yet" in ah.timing([{"seconds": ""}], 1.0)

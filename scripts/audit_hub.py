@@ -41,7 +41,8 @@ import website_check  # noqa: E402
 AUDIT_COLS = ["ccn", "name", "city", "state", "facility_type", "hub_status", "hub_reason", "hub_website",
               "hub_file", "hub_file_updated", "audit", "agrees", "detail", "file_checked", "file_verdict",
               "file_hospital_name", "file_address", "file_last_updated_on", "file_ein", "website_found",
-              "website_verdict", "price_page", "checked_at"]
+              "website_verdict", "price_page", "seconds", "file_seconds", "requests", "sites_contacted",
+              "most_requests_one_site", "seconds_waiting", "checked_at"]
 
 # Audit outcomes, best first.
 CONFIRMED = "confirmed"                    # a readable CMS file that names this hospital
@@ -118,6 +119,20 @@ def compare(hub_status: str, audit: str) -> str:
 
 
 def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False) -> dict:
+    """The audit of one hospital, timed: how long it took, how many requests went to how many sites."""
+    stats = {"requests": 0, "by_host": {}, "waited": 0.0, "file": None}
+    rh._current.stats, t0 = stats, time.monotonic()
+    try:
+        row = _audit_one(pol, h, leads, eins, deep, stats)
+    finally:
+        rh._current.stats = None
+    row.update(seconds=f"{time.monotonic() - t0:.1f}", requests=stats["requests"], sites_contacted=len(stats["by_host"]),
+               most_requests_one_site=max(stats["by_host"].values(), default=0), seconds_waiting=f"{stats['waited']:.1f}",
+               file_seconds="" if stats["file"] is None else f"{stats['file']:.1f}")
+    return row
+
+
+def _audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool, stats: dict) -> dict:
     hub_file = h.get("mrf_url", "")
     row = {"ccn": h["ccn"], "name": h["name"], "city": h["city"], "state": h["state"],
            "facility_type": h.get("facility_type", ""), "hub_status": h.get("txt_check", ""),
@@ -128,7 +143,9 @@ def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False
         return finish(row)
     f, problem = {}, "the Hub lists no price file"
     if hub_file:
+        t1 = time.monotonic()
         f = rh.check_file(pol, hub_file, h, eins)
+        stats["file"] = time.monotonic() - t1
         problem = file_problem(f)
         row.update(file_checked=hub_file, file_verdict=rh.file_verdict(f), file_hospital_name=f.get("hospital_name", ""),
                    file_address=f.get("address", ""), file_last_updated_on=f.get("last_updated_on", ""),
@@ -378,6 +395,25 @@ def live_report(found: list[dict], ref: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def timing(rows: list[dict], pause: float) -> str:
+    """How fast the audit went, from the timed rows (runs before timing was added have none)."""
+    t = [r for r in rows if r.get("seconds")]
+    if not t:
+        return "No timing yet: rows audited before timing was added have none (re-run with --redo to time them)."
+    secs = sorted(float(r["seconds"]) for r in t)
+    req = [int(r["requests"]) for r in t]
+    most = max(int(r["most_requests_one_site"]) for r in t)
+    mid = secs[len(secs) // 2]
+    return "\n".join([
+        f"# Audit timing: {len(t)} hospitals timed", "",
+        f"- Requests to any one website were spaced at least {pause:g} s apart (one at a time per site, shared by all workers).",
+        f"- Time per hospital: median {mid:.1f} s, 90% under {secs[int(len(secs) * .9) - 1 if len(secs) > 1 else 0]:.1f} s, longest {secs[-1]:.1f} s.",
+        f"- Requests per hospital: median {sorted(req)[len(req) // 2]}, most {max(req)}; total {sum(req):,}.",
+        f"- Most requests to one website for one hospital: {most}.",
+        f"- Time spent waiting between requests (politeness): {sum(float(r['seconds_waiting']) for r in t) / 60:.0f} min in total.",
+    ]) + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--ccn", nargs="*", help="only these CCNs")
@@ -401,10 +437,17 @@ def main(argv=None):
                     help="with --website-check: only hospitals you marked 'Audit is right' in the spot check")
     ap.add_argument("--live", metavar="REF", nargs="?", const="upstream/prod",
                     help="after 'git fetch upstream': compare with what the live site shows (default upstream/prod)")
+    ap.add_argument("--timing", action="store_true", help="how fast the audit went (timed rows only), to audit-timing.md")
     ap.add_argument("--still-current", metavar="REF", nargs="?", const="origin/main",
                     help="after 'git fetch origin': which findings the Hub at REF (default origin/main) still has")
     a = ap.parse_args(argv)
     path = audit_path()
+    if a.timing:
+        with path.open(newline="", encoding="utf-8") as f:
+            text = timing(list(csv.DictReader(f)), rh.PAUSE)
+        path.with_name("audit-timing.md").write_text(text, encoding="utf-8")
+        print(text)
+        return
     if a.live:
         if not path.exists():
             print(f"No audit yet ({path}).")

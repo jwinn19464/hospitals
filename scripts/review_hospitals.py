@@ -168,6 +168,11 @@ class Polite:
         with self._lock:
             t = self._last.get(host, 0) + self.pause - time.monotonic()
             self._last[host] = time.monotonic() + max(t, 0)
+        st = getattr(_current, "stats", None)
+        if st is not None:      # timing for the audit: requests per site and time spent waiting politely
+            st["requests"] += 1
+            st["by_host"][host] = st["by_host"].get(host, 0) + 1
+            st["waited"] += max(t, 0)
         if t > 0:
             time.sleep(t)
 
