@@ -360,3 +360,27 @@ def test_live_compare_lists_where_the_site_and_the_audit_differ():
     assert found[0]["see_on_site"] == "https://moqri-lab.org/hospitals/?q=020017"
     text = ah.live_report(found, "upstream/prod")
     assert "| AK | 2 | 0 | 2 |" in text and "[Alaska Regional Hospital](https://moqri-lab.org/hospitals/?q=020017)" in text
+
+
+def test_hand_checks_collects_the_three_stages_with_their_notes():
+    from scripts import hand_checks as hc
+    audit = {"250042": dict(name="Northwest Mississippi", state="MS", audit="found a different file", detail="d")}
+    assisted = [dict(ccn="250042", name="Northwest Mississippi", website_decision="suggested", website="nwmrmc.org",
+                     file_check="yes", notes="footer link", reviewer="j", reviewed_on="2026-12-05",
+                     path='[{"kind": "footer", "text": "Price Transparency"}]')]
+    checks = [dict(ccn="250042", name="x", website_decision="suggested", website="nwmrmc.org", notes="", reviewer="j",
+                   reviewed_on="2026-12-05"),
+              dict(ccn="451301", name="Reagan", website_decision="other", website="r.com", notes="menu", reviewer="j",
+                   reviewed_on="2026-12-05")]
+    spot = [dict(bucket="out-of-date", ccn="10126", name="Troy", answer="wrong", note="newer file on price page")]
+    sites = [dict(ccn="033049", name="Banner", website_decision="suggested", website="banner-rehabhospitals.com",
+                  notes="its cms-hpt.txt lists it", reviewer="j", reviewed_on="2026-12-09")]
+    rows = hc.collect(assisted, checks, spot, sites, audit, spot_date="2026-12-09")
+    got = [(r["stage"], r["ccn"], r["result"]) for r in rows]
+    assert ("1 review window", "250042", "website: confirmed the proposed website; file: yes") in got
+    assert ("1 review window", "451301", "website: confirmed another website; file: -") in got
+    assert ("2 spot check", "010126", "audit wrong") in got and ("3 website check", "033049", "confirmed the proposed website") in got
+    assert len(rows) == 4
+    first = next(r for r in rows if r["ccn"] == "250042")
+    assert first["path"] == "Price Transparency" and first["audit_result"] == "found a different file"
+    assert next(r for r in rows if r["ccn"] == "010126")["note"] == "newer file on price page"
