@@ -230,7 +230,7 @@ ccn,domains,source,note
 040784,ouachitamedcenter.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 043034,southeastrehab.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 044025,unity-health.org,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
-033049,bannerhealth.com banner-rehabhospitals.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
+033049,banner-rehabhospitals.com,manual,"its cms-hpt.txt (which redirects to Select Medical's) lists Banner Rehabilitation Hospital - Tucson, and the price file names it at 355 North Wilmot Road, Tucson, AZ 85711; bannerhealth.com, listed first before, refuses automated requests (HTTP 403) (checked 2026-12-09)"
 033042,bannerhealth.com banner-rehabhospitals.com selectmedical.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 033046,clearskyhealth.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
 033040,dignityhealth.org commonspirit.org dignityhealthevrehabchandler.com,llm,"LLM website list, matched by name and state (2026-11-14); verified by next crawl"
@@ -886,3 +886,4 @@ ccn,domains,source,note
 250085,myforrest.org,manual,"Marion General Hospital (Columbia, MS) was matched to marionhealth.com (the Indiana hospital of the same name); myforrest.org's cms-hpt.txt lists it under Forrest Health"
 161364,jchc.org,manual,"its cms-hpt.txt lists Jefferson County Health Center; home page gives 2000 South Main Street, Fairfield, Iowa 52556; jeffersoncountyhealthcenter.org/cms-hpt.txt redirects to the jchc.org home page, see #52 (checked 2026-12-08)"
 251326,myforrest.org,manual,"Jefferson Davis Community Hospital (Prentiss, MS) is listed in myforrest.org's cms-hpt.txt under Forrest Health; the Jefferson Health website was removed, see #52 (checked 2026-12-08)"
+450389,uthealtheasttexas.com,manual,"its cms-hpt.txt lists UTHealth East Texas Athens, and the price file names UT Health Athens Hospital at 2000 S. Palestine St., Athens, TX 75751; uthet.com does not load and uthealthathens.com/cms-hpt.txt redirects to a web page (checked 2026-12-09)"
