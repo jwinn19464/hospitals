@@ -819,7 +819,7 @@ def hand_off(pairs, reviewer: str = "", website: str = "", url: str = "", out: P
 
 
 SHEET_COLS = ["ccn", "name", "state", "hub_website", "why", "see_on_site",
-              "website", "file_url", "downloaded_file", "links_clicked", "note"]
+              "website", "file_url", "downloaded_file", "links_clicked", "note", "prefilled"]
 FILL_IN = ["website", "file_url", "downloaded_file", "links_clicked", "note"]
 SHEET_TAG = "from the manual sheet"
 
@@ -839,18 +839,25 @@ def read_sheet_rows(path: Path) -> list[dict]:
     return [r for r in rows if r["ccn"].strip("0")]
 
 
-def write_sheet(manual_csv: Path, sheet: Path) -> tuple[int, int]:
-    """manual-sheet.csv: the manual list with empty columns to fill in. Rows already filled in are kept."""
-    with Path(manual_csv).open(newline="", encoding="utf-8-sig") as f:
-        todo = list(csv.DictReader(f))
+def write_sheet(manual_csv: Path | None, sheet: Path, extra: list[dict] = ()) -> tuple[int, int]:
+    """manual-sheet.csv: the manual list with empty columns to fill in, plus any extra rows (already
+    holding a file link, marked prefilled). Rows already in the sheet are kept as they are."""
+    todo = []
+    if manual_csv and Path(manual_csv).exists():
+        with Path(manual_csv).open(newline="", encoding="utf-8-sig") as f:
+            todo = [{k: r.get(k, "") for k in SHEET_COLS} | {k: "" for k in FILL_IN} for r in csv.DictReader(f)]
+    todo += list(extra)
     kept = {r["ccn"]: r for r in read_sheet_rows(sheet)} if Path(sheet).exists() else {}
-    rows, added = [], 0
+    rows, added, seen = [], 0, set()
     for r in todo:
         c = r["ccn"].zfill(6)
+        if c in seen:
+            continue
+        seen.add(c)
         if c in kept:
             rows.append(kept.pop(c))
         else:
-            rows.append({k: r.get(k, "") for k in SHEET_COLS} | {k: "" for k in FILL_IN} | {"ccn": c})
+            rows.append(dict(r, ccn=c))
             added += 1
     rows += kept.values()                         # filled in before, no longer on the list: keep them
     with Path(sheet).open("w", newline="", encoding="utf-8-sig") as f:
@@ -858,6 +865,23 @@ def write_sheet(manual_csv: Path, sheet: Path) -> tuple[int, int]:
         w.writeheader()
         w.writerows(rows)
     return len(rows), added
+
+
+def rows_on_host(audit_csv: Path, host: str) -> list[dict]:
+    """Unsettled hospitals whose price file is on this host, with the file link filled in: for a
+    vendor the crawler can't read (apps.para-hcfs.com's certificate) but a browser can."""
+    with Path(audit_csv).open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    out = []
+    for r in rows:
+        url = r.get("file_checked", "")
+        if r.get("audit") in ("confirmed", "out of date") or domain_of(url) != host.lower().removeprefix("www."):
+            continue
+        out.append({"ccn": r["ccn"], "name": r["name"], "state": r["state"], "hub_website": r.get("hub_website", ""),
+                    "why": r.get("detail", "")[:200], "see_on_site": "https://moqri-lab.org/hospitals/?q=" + r["ccn"],
+                    "website": r.get("website_found") or r.get("hub_website", ""), "file_url": url,
+                    "downloaded_file": "", "links_clicked": "", "note": "", "prefilled": "yes"})
+    return sorted(out, key=lambda x: (x["state"], x["name"]))
 
 
 def find_download(name: str, folder: Path) -> Path | None:
@@ -874,15 +898,48 @@ def find_download(name: str, folder: Path) -> Path | None:
     return max(hits, key=lambda x: x.stat().st_mtime) if hits else None
 
 
+PRICE_FILE = re.compile(r"\.(csv|json|txt)$", re.I)
+
+
+class Downloads:
+    """The files in the downloads folder, so a file whose name the link doesn't give (a link like
+    Reports.aspx?dbName=...) can be matched to its hospital by the name inside it."""
+
+    def __init__(self, folder: Path):
+        self.folder, self._text, self.claimed = Path(folder).expanduser(), None, set()
+
+    def text(self) -> dict[Path, str]:
+        if self._text is None:
+            self._text = {}
+            for p in self.folder.rglob("*") if self.folder.exists() else []:
+                if p.is_file() and PRICE_FILE.search(p.name):
+                    try:
+                        with p.open("rb") as f:
+                            self._text[p] = http.decode_text(f.read(65536)).lower()
+                    except OSError:
+                        pass
+        return self._text
+
+    def by_content(self, hospital_name: str) -> Path | None:
+        from find_websites import name_shown
+        hits = [p for p, t in self.text().items() if p not in self.claimed and "hospital_name" in t
+                and name_shown(t, hospital_name)]          # only CMS-template files, which carry hospital_name
+        return max(hits, key=lambda x: x.stat().st_mtime) if len(hits) == 1 else None
+
+
 def from_sheet(sheet: Path, downloads: Path, reviewer: str = "", out: Path = OUT, redo: bool = False) -> dict:
     """Save a decision for every filled-in row of the sheet. A row with a file is checked like --file;
-    a row with only a note (no file found, site blocked) is saved as having no file."""
+    a row with only a note (no file found, site blocked) is saved as having no file. A prefilled row
+    whose file isn't downloaded yet is left for next time without a fuss."""
     done = {}
     if out.exists() and not redo:
         with out.open(newline="", encoding="utf-8") as f:
             done = {r["ccn"]: r for r in csv.DictReader(f) if SHEET_TAG in r.get("notes", "")}
-    got = {"saved": [], "already": [], "missing": [], "empty": 0}
+    got = {"saved": [], "already": [], "missing": [], "empty": 0, "waiting": 0}
+    dl = Downloads(downloads)
     for r in read_sheet_rows(sheet):
+        prefilled = (r.get("prefilled") or "").strip().lower() == "yes"
+        touched = any(r[k] for k in ("downloaded_file", "links_clicked", "note"))
         if not any(r[k] for k in FILL_IN):
             got["empty"] += 1
             continue
@@ -894,10 +951,19 @@ def from_sheet(sheet: Path, downloads: Path, reviewer: str = "", out: Path = OUT
         note = "; ".join(x for x in (r["note"], SHEET_TAG) if x)
         if r["downloaded_file"] or r["file_url"]:
             path = find_download(name, downloads)
+            if path and not r["downloaded_file"] and not PRICE_FILE.search(path.name) and not path.suffix == ".zip":
+                path = None                       # 'Reports.aspx' is the link, not the file
+            if not path and not r["downloaded_file"]:
+                path = dl.by_content(r.get("name", ""))
             if not path:
+                if prefilled and not touched:
+                    got["waiting"] += 1
+                    continue
                 got["missing"].append((c, name))
-                print(f"  {c} {r.get('name', '')[:40]:40} can't find '{name}' in {downloads}; skipped")
+                print(f"  {c} {r.get('name', '')[:40]:40} can't find '{name}' in {downloads}; "
+                      "put the file's name in downloaded_file", file=sys.stderr)
                 continue
+            dl.claimed.add(path)
             got["saved"] += hand_off([(c, path)], reviewer, r["website"], r["file_url"], out=out,
                                      path_text=r["links_clicked"], note=note)
         else:
@@ -924,6 +990,8 @@ def main(argv=None):
                     help="make (or top up) manual-sheet.csv from that run's next-manual.csv, to fill in as you go")
     ap.add_argument("--from-sheet", metavar="CSV", help="save a decision for every filled-in row of a manual sheet")
     ap.add_argument("--downloads", default="~/Downloads", help="with --from-sheet: where your browser saves files")
+    ap.add_argument("--host", default="", help="with --manual-sheet: also add every unsettled hospital whose price file "
+                    "is on this host, with its file link filled in (e.g. apps.para-hcfs.com)")
     ap.add_argument("--ccn", nargs="*", help="these CCNs (from the queue, or the catalog if not in it)")
     ap.add_argument("--from-audit", metavar="RUN", default="",
                     help="the hospitals an audit run sent on to the semi-automatic stage ('main' or a --run name)")
@@ -948,11 +1016,14 @@ def main(argv=None):
     if a.manual_sheet:
         import audit_hub as ah
         folder = rh.REVIEW_DIR if a.manual_sheet == "main" else ah.run_dir(a.manual_sheet)
-        if not (folder / "next-manual.csv").exists():
+        if not (folder / "next-manual.csv").exists() and not a.host:
             print(f"No {folder / 'next-manual.csv'} yet. Run: python scripts/audit_hub.py --run {a.manual_sheet} --stage-lists")
             return
         sheet = folder / "manual-sheet.csv"
-        n, added = write_sheet(folder / "next-manual.csv", sheet)
+        extra = rows_on_host(folder / "audit.csv", a.host) if a.host else []
+        if a.host:
+            print(f"{len(extra)} unsettled hospitals with their price file on {a.host}")
+        n, added = write_sheet(folder / "next-manual.csv", sheet, extra)
         print(f"{sheet}: {n} hospitals ({added} new). Fill in the columns website to note, save as CSV, then:\n"
               f"  python scripts/assist_review.py --from-sheet \"{sheet}\" --reviewer {a.reviewer or '<you>'}")
         return
@@ -960,7 +1031,7 @@ def main(argv=None):
         downloads = Path(a.downloads).expanduser()
         got = from_sheet(Path(a.from_sheet), downloads, a.reviewer, redo=a.redo)
         print(f"{len(got['saved'])} saved, {len(got['already'])} already saved before (--redo to redo), "
-              f"{len(got['missing'])} files not found in {downloads}, {got['empty']} rows not filled in yet.")
+              f"{len(got['missing'])} files not found in {downloads}, {got['empty'] + got['waiting']} rows not done yet.")
         return
     if a.hand_off or a.file:
         pairs = files_to_hand_off(Path(a.hand_off)) if a.hand_off else [(a.ccn[0], Path(a.file))] if a.ccn else []

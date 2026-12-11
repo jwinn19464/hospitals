@@ -586,3 +586,33 @@ def test_manual_sheet_reports_a_file_it_cannot_find(tmp_path, monkeypatch):
                      "451301,X,TX,,,,x.org,https://x.org/a%20b_standardcharges.json,,,\n")
     got = ar.from_sheet(sheet, tmp_path, "t", out=tmp_path / "o.csv")
     assert got["missing"] == [("451301", "a b_standardcharges.json")] and not got["saved"]
+
+
+def test_a_vendor_the_crawler_cant_read_goes_on_the_sheet_with_its_links(tmp_path, monkeypatch):
+    # Live (2026-12-11): apps.para-hcfs.com's certificate stops the crawler, but the reviewer's
+    # browser downloads each file from its link. The sheet arrives with the links filled in; the
+    # files save under names the link doesn't give, so they are matched by the name inside them.
+    monkeypatch.setattr(ar, "hospitals_to_review", lambda ccns, **k: [dict(
+        ccn=ccns[0], name={"020024": "Central Peninsula General Hospital"}.get(ccns[0], "Reagan Memorial Hospital"),
+        address="1300 N Main Avenue", city="Big Lake", state="TX", zip="76932", website_now="cpgh.org")])
+    monkeypatch.setattr(ar.rh, "load_eins", lambda: {})
+    link = "https://apps.para-hcfs.com/PTT/FinalLinks/Reports.aspx?dbName=dbCPGHSOLDOTNAAK&type=CDMWithoutLabel"
+    audit = tmp_path / "audit.csv"
+    audit.write_text("ccn,name,state,audit,detail,hub_website,file_checked,website_found\n"
+                     f"020024,Central Peninsula General Hospital,AK,couldn't check,TLS,cpgh.org,{link},\n"
+                     f"020025,Other,AK,couldn't check,TLS,o.org,{link.replace('CPGH', 'X')},\n"
+                     "010001,Fine,AL,confirmed,,f.org,https://apps.para-hcfs.com/x,\n"
+                     "010002,Elsewhere,AL,couldn't check,,e.org,https://e.org/f.csv,\n")
+    extra = ar.rows_on_host(audit, "apps.para-hcfs.com")
+    assert [r["ccn"] for r in extra] == ["020024", "020025"] and extra[0]["file_url"] == link
+    sheet = tmp_path / "manual-sheet.csv"
+    assert ar.write_sheet(None, sheet, extra) == (2, 2)
+    dl = tmp_path / "Downloads"
+    dl.mkdir()
+    (dl / "920077523_Central Peninsula General Hospital,Inc_standardcharges.csv").write_text(
+        CSV.replace("Reagan Hospital District", "Central Peninsula General Hospital"))
+    (dl / "unrelated.csv").write_text("a,b\n1,2\n")
+    got = ar.from_sheet(sheet, dl, "tester", out=tmp_path / "d.csv")
+    assert [r["ccn"] for r in got["saved"]] == ["020024"]
+    assert got["saved"][0]["price_file"] == link and got["saved"][0]["website_decision"] == "current"
+    assert got["waiting"] == 1 and not got["missing"]          # 020025 not downloaded yet: no fuss
