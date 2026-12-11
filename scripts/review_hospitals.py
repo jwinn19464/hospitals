@@ -50,6 +50,8 @@ import threading
 import time
 import urllib.parse as up
 import urllib.robotparser
+
+import requests
 import zlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from html.parser import HTMLParser
@@ -155,9 +157,15 @@ def listen_for_stop(what: str = "the crawler"):
     print(f"  (to stop: press Ctrl+C once; it saves what is done. Twice quits at once. Process {os.getpid()})", flush=True)
 
 
+MAX_REQUEST_SECONDS = 45   # no single request may take longer, however slowly the server keeps sending
+DEAD_AFTER = 2             # a site that times out or drops the connection this many times is skipped for the run
+
+
 class Polite:
     """One session for the run; requests to the same host are spaced PAUSE seconds apart,
-    and robots.txt is read once per host."""
+    and robots.txt is read once per host. No request runs longer than MAX_REQUEST_SECONDS, and a
+    site that stops answering is skipped for the rest of the run (a site that never answers held
+    three Loma Linda hospitals for an hour each, and sthealth.com cost each of its hospitals ~4 min)."""
 
     def __init__(self, sess=None, pause: float = PAUSE):
         self.sess = sess or http.session(retries=1)
@@ -165,6 +173,49 @@ class Polite:
         self._last: dict[str, float] = {}
         self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
         self._lock = threading.Lock()
+        self._dead: dict[str, int] = {}
+
+    def _gone(self, host: str) -> str:
+        n = self._dead.get(host, 0)
+        return f"skipped: {host} did not answer {n} times earlier in this run" if n >= DEAD_AFTER else ""
+
+    def _failed(self, host: str, error: str) -> None:
+        if any(w in error for w in ("Timeout", "timed out", "ConnectionError", "too slow", "Max retries")):
+            with self._lock:
+                self._dead[host] = self._dead.get(host, 0) + 1
+
+    def _get(self, url: str, max_bytes: int, timeout: float, verify=True) -> http.Fetched:
+        """Like hpthub.http.fetch_head, with an overall time limit per request and dead sites skipped."""
+        host = up.urlparse(url).netloc.lower()
+        gone = self._gone(host)
+        if gone:
+            return http.Fetched(url, url, None, "", None, "", b"", False, error=gone)
+        t0 = time.monotonic()
+        try:
+            with self.sess.get(url, stream=True, timeout=timeout, allow_redirects=True, verify=verify) as r:
+                chunks, n, truncated = [], 0, False
+                for chunk in r.iter_content(chunk_size=65536):
+                    chunks.append(chunk)
+                    n += len(chunk)
+                    if n >= max_bytes:
+                        truncated = True
+                        break
+                    if time.monotonic() - t0 > MAX_REQUEST_SECONDS:
+                        raise requests.Timeout(f"too slow: stopped after {MAX_REQUEST_SECONDS} s")
+                cl = r.headers.get("Content-Length")
+                return http.Fetched(url=url, final_url=r.url, status=r.status_code,
+                                    content_type=r.headers.get("Content-Type", ""),
+                                    content_length=int(cl) if cl and cl.isdigit() else None,
+                                    last_modified=r.headers.get("Last-Modified", ""), body=b"".join(chunks)[:max_bytes],
+                                    truncated=truncated)
+        except requests.RequestException as e:
+            err = type(e).__name__ + ": " + str(e)[:200]
+            if "SSL" in err and "CERTIFICATE_VERIFY_FAILED" in err and verify is True:
+                bundle = http.aia_bundle(up.urlparse(url).hostname or "")
+                if bundle:
+                    return self._get(url, max_bytes, timeout, verify=bundle)
+            self._failed(host, err)
+            return http.Fetched(url, url, None, "", None, "", b"", False, error=err)
 
     def _wait(self, host: str):
         if STOP.is_set():
@@ -201,7 +252,7 @@ class Polite:
         for host in ("www." + domain.removeprefix("www."), domain.removeprefix("www.")):
             url = f"https://{host}/cms-hpt.txt"
             self._wait(host)
-            f = http.fetch_text(self.sess, url, max_bytes=5_000_000, timeout=timeout)
+            f = self._get(url, max_bytes=5_000_000, timeout=timeout)
             issue = discover.access_issue(f.status, f.error, f.body)
             if not issue:
                 parsed = hpttxt.parse(http.decode_text(f.body))
@@ -217,7 +268,7 @@ class Polite:
         host = p.netloc.lower()
         if host not in self._robots:
             self._wait(host)
-            f = http.fetch_text(self.sess, f"{p.scheme}://{host}/robots.txt", max_bytes=200_000, timeout=20)
+            f = self._get(f"{p.scheme}://{host}/robots.txt", max_bytes=200_000, timeout=20)
             rp = None
             if f.status == 200 and f.body and b"<html" not in f.body[:500].lower():
                 rp = urllib.robotparser.RobotFileParser()
@@ -230,24 +281,32 @@ class Polite:
         if robots and not self.allowed(url):
             return None
         self._wait(up.urlparse(url).netloc.lower())
-        return http.fetch_text(self.sess, url, max_bytes=PAGE_BYTES, timeout=30)
+        return self._get(url, max_bytes=PAGE_BYTES, timeout=30)
 
     def first_bytes(self, url: str, n: int = SAMPLE_BYTES) -> tuple[int | None, dict, bytes]:
         """(status, headers, at most n bytes) from the start of url."""
         return self.range(url, f"bytes=0-{n - 1}", n)
 
     def range(self, url: str, rng: str, cap: int) -> tuple[int | None, dict, bytes]:
-        self._wait(up.urlparse(url).netloc.lower())
-        buf = b""
+        host = up.urlparse(url).netloc.lower()
+        gone = self._gone(host)
+        if gone:
+            return None, {"error": gone}, b""
+        self._wait(host)
+        buf, t0 = b"", time.monotonic()
         try:
             with self.sess.get(url, allow_redirects=True, timeout=30, stream=True, headers={"Range": rng}) as g:
                 for chunk in g.iter_content(chunk_size=16384):
                     buf += chunk
                     if len(buf) >= cap:
                         break
+                    if time.monotonic() - t0 > MAX_REQUEST_SECONDS:
+                        raise requests.Timeout(f"too slow: stopped after {MAX_REQUEST_SECONDS} s")
                 return g.status_code, dict(g.headers), buf[:cap]
         except Exception as e:  # noqa: BLE001
-            return None, {"error": f"{type(e).__name__}: {str(e)[:150]}"}, b""
+            err = f"{type(e).__name__}: {str(e)[:150]}"
+            self._failed(host, err)
+            return None, {"error": err}, b""
 
 
 # ---------------------------------------------------------------- web pages

@@ -603,3 +603,47 @@ def test_a_named_run_keeps_its_own_files_and_runs_compare(monkeypatch, tmp_path)
     monkeypatch.setattr(cr.ah.rh, "REVIEW_DIR", tmp_path)
     rows = cr.compare(cr.read(tmp_path / "audit.csv"), cr.read(tmp_path / "runs" / "w16" / "audit.csv"), "main", "w16")
     assert [r["result_changed"] for r in rows] == ["no", "no"] and "seconds_w16" in rows[0]
+
+
+class _DripSession:
+    """A server that keeps sending a few bytes forever (each chunk in time, so no read timeout fires)."""
+
+    def __init__(self, fail=False):
+        self.fail, self.calls = fail, 0
+
+    def get(self, url, **kw):
+        self.calls += 1
+        if self.fail:
+            import requests
+            raise requests.ConnectTimeout("timed out")
+        sess = self
+
+        class R:
+            status_code, url, headers = 200, "u", {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def iter_content(self, chunk_size):
+                import time as t
+                while True:
+                    t.sleep(0.05)
+                    yield b"x"
+        return R()
+
+
+def test_a_server_that_drips_forever_is_cut_off_and_a_dead_site_is_skipped(monkeypatch):
+    monkeypatch.setattr(rh, "MAX_REQUEST_SECONDS", 0.3)
+    pol = rh.Polite(sess=_DripSession(), pause=0)
+    st, hdr, body = pol.range("https://slow.org/f.csv", "bytes=0-99", 100)
+    assert st is None and "too slow" in hdr["error"]
+    f = pol.page("https://slow.org/", robots=False)
+    assert f.status is None and "too slow" in f.error
+    assert "skipped" in pol.range("https://slow.org/f.csv", "bytes=0-99", 100)[1]["error"]   # dead after 2
+    dead = rh.Polite(sess=_DripSession(fail=True), pause=0)
+    for _ in range(4):
+        dead.page("https://gone.org/", robots=False)
+    assert dead.sess.calls == 2
