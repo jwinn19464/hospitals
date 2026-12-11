@@ -470,11 +470,12 @@ def test_outlier_rerun_goes_to_its_own_file_and_is_compared(monkeypatch, tmp_pat
 
     def fake_main(argv):
         p = m.audit_path()
-        assert p == tmp_path / "rerun" / "audit.csv" and argv == ["--ccn", "000001"]
+        assert p == tmp_path / "runs" / "after-cap" / "audit.csv" and argv == ["--ccn", "000001"]
         p.write_text("ccn,name,seconds,requests,audit\n000001,A,12.0,4,confirmed\n")
     monkeypatch.setattr(m, "main", fake_main)
     slow = [dict(ccn="000001", name="A", state="AL", seconds="300.0", requests="40", audit="couldn't check")]
-    new_path = ast.rerun(slow)
+    monkeypatch.setattr(m.rh, "REVIEW_DIR", tmp_path)
+    new_path = ast.rerun(slow, "after-cap")
     assert m.audit_path() == real and real.read_text() == "ccn,name\n000001,Kept\n"
     out = tmp_path / "cmp.csv"
     assert ast.compare(slow, new_path, out) == 1
@@ -647,3 +648,22 @@ def test_a_server_that_drips_forever_is_cut_off_and_a_dead_site_is_skipped(monke
     for _ in range(4):
         dead.page("https://gone.org/", robots=False)
     assert dead.sess.calls == 2
+
+
+def test_each_slow_hospital_says_where_its_time_went(monkeypatch):
+    monkeypatch.setattr(rh, "MAX_REQUEST_SECONDS", 0.3)
+    pol = rh.Polite(sess=_DripSession(), pause=0)
+    monkeypatch.setattr(ah, "time_note", ah.time_note)
+
+    def check(p, url, h, eins):
+        p.range("https://lomalinda.example/f.csv", "bytes=0-99", 100)
+        return GOOD
+    monkeypatch.setattr(rh, "check_file", check)
+    row = ah.audit_one(pol, dict(HOSP, txt_check="pass"), [], set())
+    assert row["cut_off"] == 1 and row["slowest_request_site"] == "lomalinda.example"
+    assert float(row["slowest_request_seconds"]) >= 0.3
+    stats = {"requests": 10, "by_host": {"a": 10}, "waited": 1.0, "cut_off": 1, "slowest": 45, "slowest_site": "x.org"}
+    assert "kept sending very slowly" in ah.time_note(stats, 60)
+    assert "didn't answer" in ah.time_note({**stats, "cut_off": 0, "timeout": 3}, 60)
+    assert "busy site" in ah.time_note({"requests": 5, "by_host": {"a": 5}, "waited": 40.0, "slowest": 2}, 60)
+    assert ah.time_note(stats, 5) == ""

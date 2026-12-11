@@ -42,7 +42,8 @@ AUDIT_COLS = ["ccn", "npi", "name", "city", "state", "facility_type", "hub_statu
               "hub_file", "hub_file_updated", "audit", "agrees", "detail", "file_checked", "file_verdict",
               "file_hospital_name", "file_address", "file_last_updated_on", "file_ein", "file_npis", "website_found",
               "website_verdict", "price_page", "seconds", "file_seconds", "requests", "sites_contacted",
-              "most_requests_one_site", "seconds_waiting", "checked_at"]
+              "most_requests_one_site", "seconds_waiting", "slowest_request_seconds", "slowest_request_site",
+              "timeouts", "cut_off", "skipped_dead_site", "time_note", "checked_at"]
 
 # Audit outcomes, best first.
 CONFIRMED = "confirmed"                    # a readable CMS file that names this hospital
@@ -151,10 +152,33 @@ def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False
     finally:
         rh._current.stats = None
         rh._current.deadline = None
-    row.update(seconds=f"{time.monotonic() - t0:.1f}", requests=stats["requests"], sites_contacted=len(stats["by_host"]),
+    total = time.monotonic() - t0
+    row.update(seconds=f"{total:.1f}", requests=stats["requests"], sites_contacted=len(stats["by_host"]),
                most_requests_one_site=max(stats["by_host"].values(), default=0), seconds_waiting=f"{stats['waited']:.1f}",
-               file_seconds="" if stats["file"] is None else f"{stats['file']:.1f}")
+               file_seconds="" if stats["file"] is None else f"{stats['file']:.1f}",
+               slowest_request_seconds=f"{stats.get('slowest', 0):.1f}", slowest_request_site=stats.get("slowest_site", ""),
+               timeouts=stats.get("timeout", 0), cut_off=stats.get("cut_off", 0),
+               skipped_dead_site=stats.get("skipped", 0), time_note=time_note(stats, total))
     return row
+
+
+def time_note(stats: dict, total: float) -> str:
+    """Where a slow hospital's time went, in words. Blank for a quick one (under 10 s)."""
+    if total < 10:
+        return ""
+    slow, site = stats.get("slowest", 0), stats.get("slowest_site", "")
+    if stats.get("cut_off"):
+        return (f"{site} kept sending very slowly: {stats['cut_off']} request(s) cut off at "
+                f"{rh.MAX_REQUEST_SECONDS:g} s")
+    if stats.get("timeout"):
+        return f"a site didn't answer: {stats['timeout']} request(s) waited for a timeout (slowest {slow:.0f} s, {site})"
+    if stats.get("skipped"):
+        return f"{stats['skipped']} request(s) skipped: the site had stopped answering earlier in the run"
+    if slow > total / 2:
+        return f"one slow request took most of the time ({slow:.0f} s of {total:.0f} s, {site})"
+    if stats["waited"] > total / 2:
+        return f"mostly waiting its turn for a busy site shared with other hospitals ({stats['waited']:.0f} s)"
+    return f"many requests ({stats['requests']}) across {len(stats['by_host'])} site(s)"
 
 
 def _audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool, stats: dict) -> dict:

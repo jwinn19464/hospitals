@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audit_hub as ah  # noqa: E402
 import audit_stats as ast  # noqa: E402
 
-MEASURES = ["audit", "agrees", "seconds", "requests", "sites_contacted", "most_requests_one_site", "seconds_waiting",
+MEASURES = ["audit", "agrees", "seconds", "time_note", "slowest_request_seconds", "timeouts", "cut_off", "requests", "sites_contacted", "most_requests_one_site", "seconds_waiting",
             "detail", "file_checked", "checked_at"]
 
 
