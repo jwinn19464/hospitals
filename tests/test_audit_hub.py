@@ -424,3 +424,9 @@ def test_apply_review_keeps_mixed_line_endings_and_adds_no_blank_line(tmp_path):
     assert dom.read_bytes() == (b"ccn,domains,source,note\r\n033049,banner-rehabhospitals.com,manual,n (checked 2026-12-09)\r\n"
                                 b"010001,a.org,llm,y\r\n161364,jchc.org,manual,\"z\"\n251326,myforrest.org,manual,\"w\"\n"
                                 b"450389,uthealtheasttexas.com,manual,m (checked 2026-12-09)\r\n")
+
+
+def test_possibly_exempt_hospitals_are_left_out_like_on_the_site():
+    assert ah.is_exempt({"hpt_exempt": "False", "exempt_note": "possibly exempt: state psychiatric hospital"})
+    assert ah.is_exempt({"hpt_exempt": "True", "exempt_note": "exempt: federal (VA)"})
+    assert not ah.is_exempt({"hpt_exempt": "False", "exempt_note": ""})
