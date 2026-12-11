@@ -459,3 +459,24 @@ def test_audit_stats_keeps_the_file_format_in_its_category():
     assert ast.kind_of_text("file_verdict", "yes: CMS CSV template (tall)") == "yes: CMS CSV template (tall)"
     assert ast.kind_of_text("file_verdict", "readable, but names another hospital: Freeman West") == \
         "readable, but names another hospital"
+
+
+def test_outlier_rerun_goes_to_its_own_file_and_is_compared(monkeypatch, tmp_path):
+    from scripts import audit_stats as ast
+    m = ast.ah        # the audit module audit_stats itself uses
+    real = tmp_path / "audit.csv"
+    real.write_text("ccn,name\n000001,Kept\n")
+    monkeypatch.setattr(m, "audit_path", lambda: real)
+
+    def fake_main(argv):
+        p = m.audit_path()
+        assert p == tmp_path / "rerun" / "audit.csv" and argv == ["--ccn", "000001"]
+        p.write_text("ccn,name,seconds,requests,audit\n000001,A,12.0,4,confirmed\n")
+    monkeypatch.setattr(m, "main", fake_main)
+    slow = [dict(ccn="000001", name="A", state="AL", seconds="300.0", requests="40", audit="couldn't check")]
+    new_path = ast.rerun(slow)
+    assert m.audit_path() == real and real.read_text() == "ccn,name\n000001,Kept\n"
+    out = tmp_path / "cmp.csv"
+    assert ast.compare(slow, new_path, out) == 1
+    row = next(csv.DictReader(out.open(encoding="utf-8-sig")))
+    assert (row["old_seconds"], row["new_seconds"], row["seconds_change"], row["result_changed"]) == ("300.0", "12.0", "-288.0", "yes")
