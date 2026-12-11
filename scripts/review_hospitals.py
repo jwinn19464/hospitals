@@ -544,9 +544,12 @@ def kind_of(body: bytes, ctype: str = "") -> str:
 
 def template(kind: str, body: bytes) -> dict:
     """What the first bytes say about the file: CMS template or not, and the hospital it names."""
-    out = {"template": "", "hospital_name": "", "location_name": "", "address": "", "last_updated_on": ""}
+    out = {"template": "", "hospital_name": "", "location_name": "", "address": "", "last_updated_on": "", "npis": ""}
     text = http.decode_text(body.removeprefix(b"\xef\xbb\xbf"))
     if kind == "json":
+        m = re.search(r'"type_2_npi"\s*:\s*(\[[^\]]{0,3000}\]|"[^"]{0,300}"|\d{10})', text)
+        if m:
+            out["npis"] = " ".join(dict.fromkeys(re.findall(r"\b\d{10}\b", m.group(1))))
         for k in ("hospital_name", "last_updated_on", "location_name", "hospital_address"):
             m = re.search(rf'"{k}"\s*:\s*(\[\s*)?"([^"]{{1,300}})"', text)
             if m:
@@ -565,7 +568,8 @@ def template(kind: str, body: bytes) -> dict:
     vals = rows[1]
     get = lambda k: next((vals[i].strip() for i, h in enumerate(head) if h == k and i < len(vals)), "")  # noqa: E731
     out.update(hospital_name=get("hospital_name"), location_name=get("location_name"),
-               address=get("hospital_address"), last_updated_on=get("last_updated_on"))
+               address=get("hospital_address"), last_updated_on=get("last_updated_on"),
+               npis=" ".join(dict.fromkeys(re.findall(r"\b\d{10}\b", get("type_2_npi")))))
     cols = [c.strip().lower() for c in rows[2]] if len(rows) > 2 else []
     cms_head = {"hospital_name", "last_updated_on", "version"} <= set(head)
     cms_cols = "description" in cols and any(c.startswith("standard_charge") for c in cols)
@@ -692,7 +696,8 @@ def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
     return {"url": url, "status": st, "kind": kind, "ok": readable, "unchecked": unchecked, "template": tpl["template"],
             "filename": fname, "member": member, "ein": e, "hospital_name": named.strip(),
             "address": tpl["address"], "names_hospital": names_hospital, "score": sc,
-            "last_updated_on": tpl["last_updated_on"], "age": age, "notes": [n for n in notes if n],
+            "last_updated_on": tpl["last_updated_on"], "age": age, "npis": tpl.get("npis", ""),
+            "notes": [n for n in notes if n],
             "body": body}
 
 

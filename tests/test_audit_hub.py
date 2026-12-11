@@ -480,3 +480,35 @@ def test_outlier_rerun_goes_to_its_own_file_and_is_compared(monkeypatch, tmp_pat
     assert ast.compare(slow, new_path, out) == 1
     row = next(csv.DictReader(out.open(encoding="utf-8-sig")))
     assert (row["old_seconds"], row["new_seconds"], row["seconds_change"], row["result_changed"]) == ("300.0", "12.0", "-288.0", "yes")
+
+
+def test_price_files_give_their_type_2_npis():
+    csv_body = ("hospital_name,last_updated_on,version,hospital_address,license_number|TX,type_2_npi,attestation\n"
+                "Driscoll Children's Hospital,2026-03-31,3.0.0,3533 S Alameda St,000488,1548286172|1234567893,TRUE\n"
+                "description,code|1,standard_charge|gross\nx,1,10\n").encode()
+    assert rh.template("csv", csv_body)["npis"] == "1548286172 1234567893"
+    js = b'{"hospital_name":"Medical City Frisco","last_updated_on":"2026-09-01","version":"3.0.0","type_2_npi":["1013974331"]}'
+    assert rh.template("json", js)["npis"] == "1013974331"
+
+
+def test_npi_check_judges_registry_records():
+    from scripts import npi_check as nc
+    h = dict(ccn="250042", name="Northwest Mississippi Regional Medical Center", city="Clarksdale", state="MS", zip="38614")
+    rec = {"enumeration_type": "NPI-2", "basic": {"organization_name": "NORTHWEST MISSISSIPPI REGIONAL MEDICAL CENTER",
+                                                  "status": "A"},
+           "addresses": [{"address_purpose": "LOCATION", "address_1": "1970 HOSPITAL DR", "city": "CLARKSDALE",
+                          "state": "MS", "postal_code": "386147202"}],
+           "taxonomies": [{"desc": "General Acute Care Hospital", "primary": True}]}
+    assert nc.judge(h, "1234567893", rec)["verdict"] == "matches"
+    other = dict(rec, addresses=[dict(rec["addresses"][0], state="AR", postal_code="72601")])
+    assert nc.judge(h, "1", other)["verdict"] == "registered in another state"
+    assert nc.judge(h, "1", dict(rec, enumeration_type="NPI-1"))["verdict"].startswith("an individual's")
+    assert nc.judge(h, "1", {})["verdict"] == "not in the registry"
+    assert nc.judge(h, "1", None)["verdict"].startswith("couldn't check")
+    cache, calls = {}, []
+    fetch = lambda url: (calls.append(url), '{"result_count":1,"results":[{"number":1}]}')[1]  # noqa: E731
+    assert nc.lookup("1234567893", cache, fetch) == {"number": 1}
+    nc.lookup("1234567893", cache, fetch)
+    assert len(calls) == 1 and calls[0].endswith("number=1234567893")
+    assert nc.npis_of({"npi": "111 222", "file_npis": "222 333"}) == [
+        ("111", "Hub"), ("222", "Hub and price file"), ("333", "price file")]
