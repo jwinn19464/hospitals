@@ -161,6 +161,17 @@ MAX_REQUEST_SECONDS = 45   # no single request may take longer, however slowly t
 DEAD_AFTER = 2             # a site that times out or drops the connection this many times is skipped for the run
 
 
+def note(kind: str, host: str, seconds: float) -> None:
+    """Tell the audit's timing what happened to one request: done, timeout, cut_off or skipped."""
+    st = getattr(_current, "stats", None)
+    if st is None:
+        return
+    if seconds > st.get("slowest", 0):
+        st["slowest"], st["slowest_site"] = seconds, host
+    if kind != "done":
+        st[kind] = st.get(kind, 0) + 1
+
+
 class Polite:
     """One session for the run; requests to the same host are spaced PAUSE seconds apart,
     and robots.txt is read once per host. No request runs longer than MAX_REQUEST_SECONDS, and a
@@ -177,7 +188,10 @@ class Polite:
 
     def _gone(self, host: str) -> str:
         n = self._dead.get(host, 0)
-        return f"skipped: {host} did not answer {n} times earlier in this run" if n >= DEAD_AFTER else ""
+        if n >= DEAD_AFTER:
+            note("skipped", host, 0)
+            return f"skipped: {host} did not answer {n} times earlier in this run"
+        return ""
 
     def _failed(self, host: str, error: str) -> None:
         if any(w in error for w in ("Timeout", "timed out", "ConnectionError", "too slow", "Max retries")):
@@ -203,6 +217,7 @@ class Polite:
                     if time.monotonic() - t0 > MAX_REQUEST_SECONDS:
                         raise requests.Timeout(f"too slow: stopped after {MAX_REQUEST_SECONDS} s")
                 cl = r.headers.get("Content-Length")
+                note("done", host, time.monotonic() - t0)
                 return http.Fetched(url=url, final_url=r.url, status=r.status_code,
                                     content_type=r.headers.get("Content-Type", ""),
                                     content_length=int(cl) if cl and cl.isdigit() else None,
@@ -215,6 +230,8 @@ class Polite:
                 if bundle:
                     return self._get(url, max_bytes, timeout, verify=bundle)
             self._failed(host, err)
+            note("cut_off" if "too slow" in err else ("timeout" if "imeout" in err or "timed out" in err else "done"),
+                 host, time.monotonic() - t0)
             return http.Fetched(url, url, None, "", None, "", b"", False, error=err)
 
     def _wait(self, host: str):
@@ -302,10 +319,13 @@ class Polite:
                         break
                     if time.monotonic() - t0 > MAX_REQUEST_SECONDS:
                         raise requests.Timeout(f"too slow: stopped after {MAX_REQUEST_SECONDS} s")
+                note("done", host, time.monotonic() - t0)
                 return g.status_code, dict(g.headers), buf[:cap]
         except Exception as e:  # noqa: BLE001
             err = f"{type(e).__name__}: {str(e)[:150]}"
             self._failed(host, err)
+            note("cut_off" if "too slow" in err else ("timeout" if "imeout" in err or "timed out" in err else "done"),
+                 host, time.monotonic() - t0)
             return None, {"error": err}, b""
 
 
