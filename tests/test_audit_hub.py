@@ -430,3 +430,28 @@ def test_possibly_exempt_hospitals_are_left_out_like_on_the_site():
     assert ah.is_exempt({"hpt_exempt": "False", "exempt_note": "possibly exempt: state psychiatric hospital"})
     assert ah.is_exempt({"hpt_exempt": "True", "exempt_note": "exempt: federal (VA)"})
     assert not ah.is_exempt({"hpt_exempt": "False", "exempt_note": ""})
+
+
+def test_audit_stats_groups_times_by_kind_and_finds_outliers():
+    from scripts import audit_stats as ast
+    rows = [dict(seconds=str(s), hub_status="pass", hub_reason="", audit="confirmed", agrees="yes",
+                 detail="the Hub's file is readable and names this hospital", file_verdict="yes: CMS CSV template (tall)",
+                 website_verdict="", requests=str(r), sites_contacted="1", most_requests_one_site="2")
+            for s, r in ((3, 2), (4, 2), (5, 3), (6, 3), (5, 2), (400, 60))]
+    rows[5].update(hub_reason="alaskaregional.com blocks automated requests (HTTP 429)", audit="couldn't check")
+    t = ast.timed(rows + [dict(seconds="")])
+    assert len(t) == 6
+    cats = ast.by_category(t)
+    c = {(x["column"], x["category"]): x for x in cats}
+    assert c[("audit", "confirmed")]["hospitals"] == 5 and c[("audit", "confirmed")]["mean_seconds"] == 4.6
+    assert ("hub_reason", "<site> blocks automated requests (HTTP 429)") in c
+    assert ("requests", "51+") in c and ("requests", "2") in c
+    cut, slow = ast.outliers(t)
+    assert [r["_s"] for r in slow] == [400.0]
+
+
+def test_audit_stats_keeps_the_file_format_in_its_category():
+    from scripts import audit_stats as ast
+    assert ast.kind_of_text("file_verdict", "yes: CMS CSV template (tall)") == "yes: CMS CSV template (tall)"
+    assert ast.kind_of_text("file_verdict", "readable, but names another hospital: Freeman West") == \
+        "readable, but names another hospital"
