@@ -444,6 +444,10 @@ def test_audit_stats_groups_times_by_kind_and_finds_outliers():
     cats = ast.by_category(t)
     c = {(x["column"], x["category"]): x for x in cats}
     assert c[("audit", "confirmed")]["hospitals"] == 5 and c[("audit", "confirmed")]["mean_seconds"] == 4.6
+    conf = c[("audit", "confirmed")]
+    assert (conf["min_seconds"], conf["q1_seconds"], conf["median_seconds"], conf["q3_seconds"], conf["max_seconds"]) == \
+        (3.0, 4.0, 5.0, 5.0, 6.0)
+    assert ast.five([7.0]) == (7.0, 7.0, 7.0, 7.0, 7.0)
     assert ("hub_reason", "<site> blocks automated requests (HTTP 429)") in c
     assert ("requests", "51+") in c and ("requests", "2") in c
     cut, slow = ast.outliers(t)
