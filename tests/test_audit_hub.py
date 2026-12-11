@@ -563,3 +563,17 @@ def test_npi_merge_summarises_npis_and_flags_differing_names():
     assert [r["name_differs"] for r in rows] == ["no", "yes"]
     text = nm.report(rows * 3)
     assert "Audit result by NPI verdict" in text and "names differ" in text
+
+
+def test_npi_merge_adds_the_other_reasons():
+    from scripts import npi_merge as nm
+    assert nm.site("https://resources.selectmedical.com/f.csv") == "selectmedical.com"
+    audit = [dict(ccn=c, name="H", city="X", audit="confirmed", seconds="3", website_found="", hub_website=w,
+                  file_checked=f, hub_file="", file_hospital_name=n)
+             for c, w, f, n in (("1", "encompasshealth.com", "https://encompasshealth.com/a.csv", "A"),
+                                ("2", "encompasshealth.com", "https://pt.panaceainc.com/b", "B | C | D"),
+                                ("3", "own.org", "https://own.org/c.csv", "H"))]
+    rows = nm.merge(audit, {}, {"1": {"system": "Encompass"}, "2": {"system": "Encompass"}, "3": {"system": ""}})
+    got = [(r["shared_website"], r["hospitals_on_website"], r["file_on_other_site"], r["file_lists_several"]) for r in rows]
+    assert got == [("yes", 2, "no", "no"), ("yes", 2, "yes", "yes"), ("no", 1, "no", "no")]
+    assert rows[0]["system"] == "Encompass"
