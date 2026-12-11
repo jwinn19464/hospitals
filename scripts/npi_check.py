@@ -151,6 +151,9 @@ def main(argv=None):
         f = rh.http.fetch_text(pol.sess, url, max_bytes=500_000, timeout=30)
         return rh.http.decode_text(f.body) if f.status == 200 and f.body else None
 
+    import datetime as dt
+    started = dt.datetime.now(dt.timezone.utc)
+    stopped = False
     out_rows, done = [], 0
     try:
         for r in rows:
@@ -167,6 +170,7 @@ def main(argv=None):
                 out_rows.append({"ccn": r["ccn"], "name": r["name"], "city": r.get("city", ""), "state": r["state"],
                                  "verdict": "no NPI on the Hub or in the price file"})
     except KeyboardInterrupt:
+        stopped = True
         print("Stopped; what was looked up is kept. Run again to go on.")
     finally:
         save_cache(cache)
@@ -176,6 +180,7 @@ def main(argv=None):
         w.writeheader()
         w.writerows(out_rows)
     print(f"\n{len(out_rows)} rows -> {out}")
+    rh.log_run("npi check", "", started, len(rows), not stopped, results=f"{done} looked up, {len(todo) - done} left")
     for k, v in Counter(x["verdict"].split(":")[0] if x["verdict"].startswith("couldn't") else x["verdict"]
                         for x in out_rows).most_common():
         print(f"  {v:6}  {k}")

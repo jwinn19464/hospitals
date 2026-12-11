@@ -1170,6 +1170,40 @@ def unsure_hospitals(ccns=None, reason: str = "") -> list[dict]:
     return out
 
 
+RUN_LOG_COLS = ["tool", "run", "started", "finished", "wall_seconds", "wall_time", "hospitals", "finished_ok",
+                "workers", "time_limit", "settings", "results", "sum_hospital_seconds", "speedup"]
+
+
+def fmt_duration(sec: float) -> str:
+    h, rem = divmod(int(round(sec)), 3600)
+    m, s_ = divmod(rem, 60)
+    return f"{h}:{m:02d}:{s_:02d}"
+
+
+def log_run(tool: str, run: str, started: "dt.datetime", hospitals: int, finished_ok: bool, **extra) -> Path:
+    """One line per run of a tool in data/review/run-log.csv: when it started and finished, the whole
+    run's wall-clock time, and its settings, so runs can be compared (8 against 32 workers, say)."""
+    import datetime as _dt
+    end = _dt.datetime.now(_dt.timezone.utc)
+    wall = (end - started).total_seconds()
+    summed = extra.pop("sum_hospital_seconds", "")
+    row = {"tool": tool, "run": run or "main", "started": started.isoformat(timespec="seconds"),
+           "finished": end.isoformat(timespec="seconds"), "wall_seconds": f"{wall:.0f}", "wall_time": fmt_duration(wall),
+           "hospitals": hospitals, "finished_ok": "yes" if finished_ok else "stopped",
+           "sum_hospital_seconds": f"{summed:.0f}" if summed != "" else "",
+           "speedup": f"{summed / wall:.1f}" if summed != "" and wall > 0 else "", **extra}
+    path = REVIEW_DIR / "run-log.csv"
+    new = not path.exists()
+    REVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    with path.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=RUN_LOG_COLS, extrasaction="ignore")
+        if new:
+            w.writeheader()
+        w.writerow(row)
+    print(f"Run time: {fmt_duration(wall)} for {hospitals} hospitals -> {path}", flush=True)
+    return path
+
+
 def reviewed_by_hand() -> set[str]:
     """CCNs with a decision from the review page or the assisted browser."""
     out = set()
