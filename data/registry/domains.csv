@@ -889,3 +889,5 @@ ccn,domains,source,note
 110100,jeffersonhosp.com,manual,"Jefferson Hospital (Louisville, GA) was matched to ahn.org's Jefferson Hospital (PA) via the broad jefferson system rule; its own cms-hpt.txt lists it"
 110124,wmhweb.com,manual,"Wayne Memorial Hospital (Jesup, GA) had an unrelated wmh.org entry alongside its own wmhweb.com; dropped the wrong one"
 250085,myforrest.org,manual,"Marion General Hospital (Columbia, MS) was matched to marionhealth.com (the Indiana hospital of the same name); myforrest.org's cms-hpt.txt lists it under Forrest Health"
+
+250042,nwmrmc.org,manual,"hospital website, confirmed by hand by a reviewer on 2026-12-08: Price Transparency in footer and Contact menu → price.html → ""Hospital Charges Listing (machine readable format)"". File EIN 64-6001574; Hub has Delta Regional's EIN 64-0586958."

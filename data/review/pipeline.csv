@@ -1,0 +1,11 @@
+batch,ccn,name,state,problem,tier1,tier1_detail,tier1_file,picked_on
+b2,140289,Anderson Hospital,IL,blocks crawlers,missed,blocked: check in a browser (andersonhospital.org: refused automated access (HTTP 403)); file: not checked: no price file found,,2026-12-08
+b2,151312,Indiana University Health White Memorial Hospital,IN,other,missed,blocked: check in a browser (iuhealth.org: timed out); file: not checked: no price file found,,2026-12-08
+b2,172005,Select Specialty Hospital Of Ks City,KS,blocks crawlers,found,yes: CMS CSV template (wide),https://resources.selectmedical.com/pricing-transparency/critical-illness-recovery/43-1732618_Select_Specialty_Hospital-Kansas_City_standardcharges.csv,2026-12-08
+b2,180043,Adventhealthmanchester,KY,blocks crawlers,found,yes: CMS JSON template,https://hospitalpricedisclosure.com/Download.aspx?pxi=es37dT7*__*ta95crXbYUSJaQ*-*,2026-12-08
+b2,204006,Northern Light Acadia Hospital,ME,TLS error,missed,blocked: check in a browser (portalapprev.com: TLS certificate error; northernlighthealth.org: no cms-hpt.txt); file: not checked: no price file found,,2026-12-08
+b2,241367,Welia Health,MN,other,found,yes: CMS CSV template (wide),https://www.weliahealth.org/wp-content/uploads/welia-charges.csv,2026-12-08
+b2,263031,Ssm Health Rehabilitation Hospital,MO,uncertain match,found,yes: CMS CSV template (wide),https://resources.selectmedical.com/pricing-transparency/inpatient-rehabilitation/26-3694972_SSM_Select_Rehab_Richmond_Heights_standardcharges.csv,2026-12-08
+b2,340010,Unc Health Care Wayne,NC,blocks crawlers,missed,blocked: check in a browser (unchealthcare.org: refused automated access (HTTP 403); wayneunc.org: refused au); file: not checked: no price file found,,2026-12-08
+b2,391308,Lecom Health Corry Memorial Hospital,PA,uncertain match,missed,"current website confirmed (corryhospital.com: no cms-hpt.txt (HTTP 404)); file: readable, but names another hospital: Millcreek Medical Center",https://millcreekcommunityhospital.pg.quadax.revenuemasters.com/cdm-files/251002937_millcreek-community-hospital_standardcharges.csv,2026-12-08
+b2,524026,Waukesha County Mental Health Ctr,WI,no website known,missed,needs a person; file: not checked: no price file found,,2026-12-08
