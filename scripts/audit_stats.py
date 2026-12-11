@@ -1,6 +1,6 @@
 """How long the audit took, by kind of hospital and result; charts; and the slowest hospitals to re-run.
 
-    python scripts/audit_stats.py                    # average time per category -> data/review/time-by-category.csv/.md
+    python scripts/audit_stats.py                    # five-number summary of time per category -> data/review/time-by-category.csv/.md
     python scripts/audit_stats.py --plots            # also charts -> data/review/plots/*.png (needs matplotlib)
     python scripts/audit_stats.py --outliers         # list the unusually slow ones -> data/review/outliers.csv
     python scripts/audit_stats.py --rerun-outliers   # audit those again (timed), then list them again
@@ -83,9 +83,21 @@ def by_category(rows: list[dict]) -> list[dict]:
             else sorted(groups, key=lambda k: -len(groups[k]))
         for k in order:
             v = groups[k]
-            out.append({"column": col, "category": k, "hospitals": len(v), "mean_seconds": round(st.mean(v), 1),
-                        "median_seconds": round(st.median(v), 1), "max_seconds": round(max(v), 1)})
+            mn, q1, med, q3, mx = five(v)
+            out.append({"column": col, "category": k, "hospitals": len(v), "min_seconds": mn, "q1_seconds": q1,
+                        "median_seconds": med, "q3_seconds": q3, "max_seconds": mx,
+                        "mean_seconds": round(st.mean(v), 1)})
     return out
+
+
+def five(v: list[float]) -> tuple[float, float, float, float, float]:
+    """The five-number summary: minimum, first quartile, median, third quartile, maximum (1 decimal)."""
+    s = sorted(v)
+    if len(s) == 1:
+        q1 = q3 = s[0]
+    else:
+        q1, _, q3 = st.quantiles(s, n=4, method="inclusive")
+    return tuple(round(x, 1) for x in (s[0], q1, st.median(s), q3, s[-1]))
 
 
 def outliers(rows: list[dict]) -> tuple[float, list[dict]]:
@@ -100,9 +112,10 @@ def outliers(rows: list[dict]) -> tuple[float, list[dict]]:
 def report(cats: list[dict], n: int, total: int) -> str:
     lines = [f"# Audit time by category", "", f"{n} of {total} hospitals have a time. Times are seconds per hospital.", ""]
     for col in COLUMNS:
-        lines += [f"## {col}", "", "| Category | Hospitals | Mean s | Median s | Max s |", "| --- | ---: | ---: | ---: | ---: |"]
-        lines += [f"| {c['category']} | {c['hospitals']} | {c['mean_seconds']} | {c['median_seconds']} | {c['max_seconds']} |"
-                  for c in cats if c["column"] == col]
+        lines += [f"## {col}", "", "| Category | Hospitals | Min | Q1 | Median | Q3 | Max | Mean |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        lines += [f"| {c['category']} | {c['hospitals']} | {c['min_seconds']} | {c['q1_seconds']} | {c['median_seconds']} | "
+                  f"{c['q3_seconds']} | {c['max_seconds']} | {c['mean_seconds']} |" for c in cats if c["column"] == col]
         lines.append("")
     return "\n".join(lines)
 
@@ -196,11 +209,13 @@ def main(argv=None):
         w.writerows(cats)
     path.with_name("time-by-category.md").write_text(report(cats, len(rows), len(allrows)), encoding="utf-8")
     s = [r["_s"] for r in rows]
-    print(f"{len(rows)} timed hospitals: mean {st.mean(s):.1f} s, median {st.median(s):.1f} s, longest {max(s):.0f} s")
+    mn, q1, med, q3, mx = five(s)
+    print(f"{len(rows)} timed hospitals, seconds: min {mn}, Q1 {q1}, median {med}, Q3 {q3}, max {mx} (mean {st.mean(s):.1f})")
     for col in ("hub_status", "audit"):
-        print(f"\n  by {col}:")
+        print(f"\n  by {col}:{'':33} n     min     Q1  median     Q3     max    mean")
         for c in (c for c in cats if c["column"] == col):
-            print(f"    {c['category'][:45]:45} {c['hospitals']:5}  mean {c['mean_seconds']:6.1f} s  median {c['median_seconds']:6.1f} s")
+            print(f"    {c['category'][:40]:40} {c['hospitals']:5} {c['min_seconds']:7} {c['q1_seconds']:6} {c['median_seconds']:7} "
+                  f"{c['q3_seconds']:6} {c['max_seconds']:7} {c['mean_seconds']:7}")
     print(f"\n-> {out}\n-> {path.with_name('time-by-category.md')} (every column)")
     cut, slow = outliers(rows)
     if a.outliers or a.rerun_outliers:
