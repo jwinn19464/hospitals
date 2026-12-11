@@ -538,3 +538,51 @@ def test_a_path_typed_for_a_site_that_blocks_the_review_window(tmp_path, monkeyp
     assert an["first link sat in"]["menu"] == 1
     assert an["whole trails"]["billing > price transparency > FILE"] == 1
     assert an["clicks to file"][3] == 1 and an["file hosted on"]["the hospital's own site"] == 1
+
+
+def test_manual_sheet_round_trip(tmp_path, monkeypatch):
+    # The fully manual stage: one sheet to fill in as you go, read back in one command,
+    # instead of one --file command per hospital.
+    monkeypatch.setattr(ar, "hospitals_to_review", lambda ccns, **k: [dict(
+        ccn=ccns[0], name="Reagan Memorial Hospital", address="1300 N Main Avenue", city="Big Lake",
+        state="TX", zip="76932", website_now="reaganhospital.org")])
+    monkeypatch.setattr(ar.rh, "load_eins", lambda: {})
+    manual = tmp_path / "next-manual.csv"
+    manual.write_text("ccn,name,state,audit,why,hub_website,see_on_site\n"
+                      "451301,Reagan Memorial Hospital,TX,couldn't check,blocked,reaganhospital.org,x\n"
+                      "033049,Banner Rehab,AZ,couldn't check,blocked,,x\n"
+                      "010001,Third,AL,no file,,,x\n", encoding="utf-8-sig")
+    sheet = tmp_path / "manual-sheet.csv"
+    assert ar.write_sheet(manual, sheet) == (3, 3)
+    rows = ar.read_sheet_rows(sheet)
+    assert [r["ccn"] for r in rows] == ["451301", "033049", "010001"]
+    # Filled in and saved by Excel: Windows encoding, leading zero lost
+    text = sheet.read_text(encoding="utf-8-sig").splitlines()
+    text[1] = ("451301,Reagan Memorial Hospital,TX,reaganhospital.org,blocked,x,reaganhospital.org,"
+               "https://reaganhospital.org/files/756003050_reagan_standardcharges.csv,,"
+               "Patients (menu) > Price Transparency (page) > Standard Charges,café menu")
+    text[2] = "33049,Banner Rehab,AZ,,blocked,x,banner-rehabhospitals.com,,,,no file on the site"
+    sheet.write_bytes(("\r\n".join(text) + "\r\n").encode("cp1252"))
+    dl = tmp_path / "Downloads"
+    dl.mkdir()
+    (dl / "756003050_reagan_standardcharges (1).csv").write_text(CSV)
+    out = tmp_path / "decisions.csv"
+    got = ar.from_sheet(sheet, dl, "tester", out=out)
+    by = {r["ccn"]: r for r in got["saved"]}
+    assert set(by) == {"451301", "033049"} and got["empty"] == 1 and not got["missing"]
+    assert by["451301"]["file_check"] == "readable" and by["451301"]["website_decision"] == "current"
+    assert "café menu" in by["451301"]["notes"] and ar.SHEET_TAG in by["451301"]["notes"]
+    assert by["033049"]["file_check"] == "none" and by["033049"]["website"] == "banner-rehabhospitals.com"
+    # Running it again skips what is saved; topping up the sheet keeps what was filled in
+    assert ar.from_sheet(sheet, dl, "tester", out=out)["already"] == ["451301", "033049"]
+    assert ar.write_sheet(manual, sheet) == (3, 0)
+    assert ar.read_sheet_rows(sheet)[1]["note"] == "no file on the site"
+
+
+def test_manual_sheet_reports_a_file_it_cannot_find(tmp_path, monkeypatch):
+    monkeypatch.setattr(ar, "hospitals_to_review", lambda ccns, **k: [dict(ccn=ccns[0], name="X", state="TX")])
+    sheet = tmp_path / "s.csv"
+    sheet.write_text("ccn,name,state,hub_website,why,see_on_site,website,file_url,downloaded_file,links_clicked,note\n"
+                     "451301,X,TX,,,,x.org,https://x.org/a%20b_standardcharges.json,,,\n")
+    got = ar.from_sheet(sheet, tmp_path, "t", out=tmp_path / "o.csv")
+    assert got["missing"] == [("451301", "a b_standardcharges.json")] and not got["saved"]
