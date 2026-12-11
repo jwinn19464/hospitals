@@ -115,6 +115,7 @@ def outliers(rows: list[dict]) -> tuple[float, list[dict]]:
 def rerun(slow: list[dict]) -> Path:
     """Audit the outliers again into data/review/rerun/audit.csv, leaving audit.csv as it was."""
     folder = ah.audit_path().parent / "rerun"
+    run_before = ah.RUN_DIR
     folder.mkdir(exist_ok=True)
     new_path = folder / "audit.csv"
     if new_path.exists():
@@ -126,6 +127,7 @@ def rerun(slow: list[dict]) -> Path:
         ah.main(["--ccn", *[r["ccn"] for r in slow]])
     finally:
         ah.audit_path = real
+        ah.RUN_DIR = run_before
     return new_path
 
 
@@ -239,7 +241,9 @@ def main(argv=None):
     ap.add_argument("--plots", action="store_true")
     ap.add_argument("--outliers", action="store_true")
     ap.add_argument("--rerun-outliers", action="store_true")
+    ap.add_argument("--run", metavar="NAME", default="", help="a separate run made with audit_hub.py --run NAME")
     a = ap.parse_args(argv)
+    ah.RUN_DIR = ah.run_dir(a.run) if a.run else None
     path = ah.audit_path()
     if not path.exists():
         print(f"No audit yet ({path}).")

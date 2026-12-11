@@ -55,8 +55,15 @@ DEFERRED = "deferred"                      # took longer than --time-limit; a pl
 EXEMPT = "exempt"
 
 
+RUN_DIR: Path | None = None    # set by --run NAME: a separate run in data/review/runs/NAME/
+
+
+def run_dir(name: str) -> Path:
+    return rh.REVIEW_DIR / "runs" / name
+
+
 def audit_path() -> Path:
-    return rh.REVIEW_DIR / "audit.csv"
+    return (RUN_DIR / "audit.csv") if RUN_DIR else rh.REVIEW_DIR / "audit.csv"
 
 
 def is_exempt(r: dict) -> bool:
@@ -468,7 +475,16 @@ def main(argv=None):
     ap.add_argument("--timing", action="store_true", help="how fast the audit went (timed rows only), to audit-timing.md")
     ap.add_argument("--still-current", metavar="REF", nargs="?", const="origin/main",
                     help="after 'git fetch origin': which findings the Hub at REF (default origin/main) still has")
+    ap.add_argument("--run", metavar="NAME", default="",
+                    help="keep this run apart, in data/review/runs/NAME/ (its own audit.csv, summary and so on); "
+                         "the other options then read that run")
     a = ap.parse_args(argv)
+    global RUN_DIR
+    RUN_DIR = None
+    if a.run:
+        RUN_DIR = run_dir(a.run)
+        RUN_DIR.mkdir(parents=True, exist_ok=True)
+        print(f"  Run '{a.run}': files in {RUN_DIR}")
     path = audit_path()
     if a.timing:
         with path.open(newline="", encoding="utf-8") as f:
