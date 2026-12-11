@@ -600,6 +600,15 @@ def main(argv=None):
     if a.timing:
         with path.open(newline="", encoding="utf-8") as f:
             text = timing(list(csv.DictReader(f)), rh.PAUSE)
+        log = rh.REVIEW_DIR / "run-log.csv"
+        if log.exists():
+            with log.open(newline="", encoding="utf-8") as f:
+                mine = [r for r in csv.DictReader(f) if r["tool"] == "audit" and r["run"] == (a.run or "main")]
+            if mine:
+                text += "\n## Whole runs\n\n| Started | Wall time | Hospitals | Workers | Finished | Sum of hospital times | Speed-up |\n" \
+                        "| --- | --- | ---: | ---: | --- | ---: | ---: |\n" + "\n".join(
+                            f"| {r['started']} | {r['wall_time']} | {r['hospitals']} | {r['workers']} | {r['finished_ok']} | "
+                            f"{rh.fmt_duration(float(r['sum_hospital_seconds'] or 0))} | {r['speedup']} |" for r in mine) + "\n"
         path.with_name("audit-timing.md").write_text(text, encoding="utf-8")
         print(text)
         return
@@ -721,6 +730,7 @@ def main(argv=None):
     print(f"Auditing {len(hs)} hospitals, {a.workers} at a time. Saved as each finishes, to {path}. "
           f"Ctrl+C stops; run again to go on.", flush=True)
     rh.listen_for_stop("the audit")
+    run_started = dt.datetime.now(dt.timezone.utc)
     ex = ThreadPoolExecutor(max_workers=a.workers)
     futs = {ex.submit(run_one, h): h for h in hs}
     tally: Counter = Counter()
@@ -761,6 +771,14 @@ def main(argv=None):
         ex.shutdown(wait=False, cancel_futures=True)
     if rh.STOP.is_set():
         print("Stopped. Everything finished is saved; run the same command again to go on.", flush=True)
+    done_rows = [r for r in rows_for_lists(path) if r["ccn"] in {h["ccn"] for h in hs} and r.get("seconds")]
+    rh.log_run("audit", a.run, run_started, sum(tally.values()), not rh.STOP.is_set(), workers=a.workers,
+               time_limit=a.time_limit, settings=" ".join(x for x in (("--deep" if a.deep else ""),
+                                                                      ("--redo" if a.redo else ""),
+                                                                      (f"--outcome {a.outcome}" if a.outcome else ""),
+                                                                      (f"--state {a.state}" if a.state else "")) if x),
+               results="; ".join(f"{k}: {n}" for k, n in tally.most_common()),
+               sum_hospital_seconds=sum(float(r["seconds"]) for r in done_rows))
     text = summary(path)
     path.with_name("audit-summary.md").write_text(text, encoding="utf-8")
     print(text)

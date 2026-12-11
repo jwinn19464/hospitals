@@ -594,6 +594,10 @@ def test_a_named_run_keeps_its_own_files_and_runs_compare(monkeypatch, tmp_path)
     _fake(monkeypatch, GOOD)
     ah.main(["--workers", "1"])
     ah.main(["--workers", "1", "--run", "w16"])
+    log = list(csv.DictReader((tmp_path / "run-log.csv").open(encoding="utf-8")))
+    assert [(r["tool"], r["run"], r["hospitals"], r["finished_ok"]) for r in log] == [
+        ("audit", "main", "2", "yes"), ("audit", "w16", "2", "yes")]
+    assert log[0]["wall_time"].count(":") == 2 and log[0]["workers"] == "1"
     assert (tmp_path / "audit.csv").exists() and (tmp_path / "runs" / "w16" / "audit.csv").exists()
     assert (tmp_path / "runs" / "w16" / "audit-summary.md").exists()
     assert ah.audit_path() == tmp_path / "runs" / "w16" / "audit.csv"

@@ -876,7 +876,12 @@ def main(argv=None):
     print(f"{len(hs)} hospitals. A browser window will open; use the panel in its corner. Decisions -> {OUT}")
     rh.listen_for_stop("the review window")
     assist = Assist(hs, a.reviewer, rh.load_eins(), start=a.start)
-    run(assist, chrome=a.chrome, step_delay=a.step_delay)
+    started = dt.datetime.now(dt.timezone.utc)
+    try:
+        run(assist, chrome=a.chrome, step_delay=a.step_delay)
+    finally:
+        rh.log_run("review window", a.from_audit, started, len(hs), not rh.STOP.is_set(),
+                   settings=f"--from-audit {a.from_audit}" if a.from_audit else "")
     print(f"Saved {sum(1 for _ in open(OUT, encoding='utf-8')) - 1 if OUT.exists() else 0} decisions in {OUT}.\n"
           f"Apply them:      python scripts/apply_review.py {OUT.relative_to(rh.ROOT)}\n"
           f"Hand off the rest: python scripts/review_hospitals.py --reason \"uncertain match\" --skip-reviewed")
