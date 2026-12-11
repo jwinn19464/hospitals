@@ -63,8 +63,11 @@ def category(col: str, r: dict) -> str:
 
 
 def timed(rows: list[dict]) -> list[dict]:
+    """Rows with a finished time. Deferred placeholders stopped at the time limit, so their time is not theirs."""
     out = []
     for r in rows:
+        if r.get("audit") == "deferred":
+            continue
         try:
             r["_s"] = float(r.get("seconds") or "")
         except ValueError:
@@ -254,6 +257,9 @@ def main(argv=None):
         w.writeheader()
         w.writerows(cats)
     path.with_name("time-by-category.md").write_text(report(cats, len(rows), len(allrows)), encoding="utf-8")
+    nd = sum(1 for r in allrows if r.get("audit") == "deferred")
+    if nd:
+        print(f"({nd} deferred hospitals are left out until they're finished with audit_hub.py --deferred)")
     s = [r["_s"] for r in rows]
     mn, q1, med, q3, mx = five(s)
     print(f"{len(rows)} timed hospitals, seconds: min {mn}, Q1 {q1}, median {med}, Q3 {q3}, max {mx} (mean {st.mean(s):.1f})")
