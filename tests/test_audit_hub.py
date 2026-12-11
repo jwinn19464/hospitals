@@ -667,3 +667,21 @@ def test_each_slow_hospital_says_where_its_time_went(monkeypatch):
     assert "didn't answer" in ah.time_note({**stats, "cut_off": 0, "timeout": 3}, 60)
     assert "busy site" in ah.time_note({"requests": 5, "by_host": {"a": 5}, "waited": 40.0, "slowest": 2}, 60)
     assert ah.time_note(stats, 5) == ""
+
+
+def test_unsettled_hospitals_are_flagged_for_the_window_then_for_a_person(monkeypatch, tmp_path):
+    import json
+    monkeypatch.setattr(rh, "REVIEW_DIR", tmp_path)
+    base = dict(name="H", state="AL", detail="d", hub_website="h.org", time_note="")
+    rows = [dict(base, ccn="000001", audit="confirmed"), dict(base, ccn="000002", audit="couldn't check"),
+            dict(base, ccn="000003", audit="no file found"), dict(base, ccn="000004", audit="file has a problem"),
+            dict(base, ccn="000005", audit="deferred"), dict(base, ccn="000006", audit="couldn't check"),
+            dict(base, ccn="000007", audit="couldn't check")]
+    assert [ah.next_stage(r) for r in rows] == ["", ah.SEMI, ah.SEMI, ah.SEMI, ah.AGAIN, ah.SEMI, ah.SEMI]
+    (tmp_path / "skips.jsonl").write_text(json.dumps({"ccn": "000006", "last_page": "https://x"}) + "\n")
+    (tmp_path / "assisted-decisions.csv").write_text("ccn,website_decision,file_check\n000007,unsure,\n000003,suggested,yes\n")
+    s, m = ah.stage_lists(rows, tmp_path)
+    semi = [r["ccn"] for r in csv.DictReader(s.open(encoding="utf-8-sig"))]
+    manual = {r["ccn"]: r["window"] for r in csv.DictReader(m.open(encoding="utf-8-sig"))}
+    assert semi == ["000002", "000004", "000005"]          # 000003 already done in the window
+    assert manual == {"000006": "skipped in the review window", "000007": "saved as unsure in the review window"}

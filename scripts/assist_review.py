@@ -821,6 +821,9 @@ def hand_off(pairs, reviewer: str = "", website: str = "", url: str = "", out: P
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--ccn", nargs="*", help="these CCNs (from the queue, or the catalog if not in it)")
+    ap.add_argument("--from-audit", metavar="RUN", default="",
+                    help="the hospitals an audit run sent on to the semi-automatic stage ('main' or a --run name)")
+    ap.add_argument("--state", default="", help="with --from-audit: only one state, e.g. GA")
     ap.add_argument("--all", action="store_true", help="every hospital in the queue not yet decided, not only unsure ones")
     ap.add_argument("--reviewer", default="", help="your GitHub name, saved with each decision")
     ap.add_argument("--chrome", action="store_true", help="use your installed Google Chrome")
@@ -846,6 +849,18 @@ def main(argv=None):
         rows = hand_off(pairs, a.reviewer, a.website, a.url, path_text=a.path, note=a.note)
         print(f"{len(rows)} decision(s) saved in {OUT}. Apply: python scripts/apply_review.py {OUT.relative_to(rh.ROOT)}")
         return
+    if a.from_audit:
+        import audit_hub as ah
+        path = rh.REVIEW_DIR / "audit.csv" if a.from_audit == "main" else ah.run_dir(a.from_audit) / "audit.csv"
+        with path.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        out_s, _ = ah.stage_lists(rows, path.parent)
+        with out_s.open(newline="", encoding="utf-8-sig") as f:
+            a.ccn = [r["ccn"] for r in csv.DictReader(f) if r["stage"] == ah.SEMI and
+                     (not a.state or r["state"] == a.state.upper())]
+        print(f"{len(a.ccn)} hospitals the audit sent on to this stage (list: {out_s})")
+        if not a.ccn:
+            return
     hs = hospitals_to_review(a.ccn, verdicts=("better website found", "needs a person", "blocked: check in a browser",
                                                 "current website confirmed") if a.all else
                              ("needs a person", "blocked: check in a browser"))

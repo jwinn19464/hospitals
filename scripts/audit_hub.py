@@ -43,7 +43,7 @@ AUDIT_COLS = ["ccn", "npi", "name", "city", "state", "facility_type", "hub_statu
               "file_hospital_name", "file_address", "file_last_updated_on", "file_ein", "file_npis", "website_found",
               "website_verdict", "price_page", "seconds", "file_seconds", "requests", "sites_contacted",
               "most_requests_one_site", "seconds_waiting", "slowest_request_seconds", "slowest_request_site",
-              "timeouts", "cut_off", "skipped_dead_site", "time_note", "checked_at"]
+              "timeouts", "cut_off", "skipped_dead_site", "time_note", "next_stage", "checked_at"]
 
 # Audit outcomes, best first.
 CONFIRMED = "confirmed"                    # a readable CMS file that names this hospital
@@ -258,7 +258,24 @@ def kind(detail: str) -> str:
     return head[:90]
 
 
+SEMI, MANUAL, AGAIN = "semi-automatic", "manual", "finish automatically (--deferred)"
+
+
+def next_stage(row: dict) -> str:
+    """What a hospital needs next. The automatic stage settles a hospital when it confirmed a file, found a
+    different good one, or found it out of date; everything else goes on to the semi-automatic stage
+    (a person opens the right website, the machine takes over in the window). Deferred ones are
+    first finished automatically. A file problem goes on too, so a person confirms it."""
+    a = row.get("audit", "")
+    if a == DEFERRED:
+        return AGAIN
+    if a in (BLOCKED, NO_FILE, PROBLEM):
+        return SEMI
+    return ""
+
+
 def finish(row: dict) -> dict:
+    row["next_stage"] = next_stage(row)
     row["agrees"] = compare(row["hub_status"], row["audit"])
     row["checked_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     return row
@@ -306,6 +323,9 @@ def summary(path: Path) -> str:
     for s in statuses:
         cells = [grid[(s, o)] for o in outcomes]
         lines.append(f"| {s} | " + " | ".join(str(c) for c in cells) + f" | {sum(cells)} |")
+    nxt = Counter(r.get("next_stage") or next_stage(r) for r in rows)
+    lines += ["", f"Next stage: {nxt[SEMI]} for the semi-automatic review window, {nxt[AGAIN]} to finish "
+                  f"automatically; {nxt['']} settled. Lists: python scripts/audit_hub.py --stage-lists"]
     deferred = sum(1 for r in rows if r["audit"] == DEFERRED)
     if deferred:
         lines += ["", f"{deferred} hospitals were left for later (deferred: over the time limit). "
@@ -467,6 +487,62 @@ def timing(rows: list[dict], pause: float) -> str:
     ]) + "\n"
 
 
+def window_results() -> tuple[dict[str, dict], dict[str, dict]]:
+    """Decisions made in the review window, and hospitals skipped there (it couldn't get them done)."""
+    dec, skip = {}, {}
+    p = rh.REVIEW_DIR / "assisted-decisions.csv"
+    if p.exists():
+        with p.open(newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                dec[r["ccn"].zfill(6)] = r
+    p = rh.REVIEW_DIR / "skips.jsonl"
+    if p.exists():
+        import json
+        for line in p.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            skip[str(r.get("ccn", "")).zfill(6)] = r
+    return dec, skip
+
+
+def rows_for_lists(path: Path) -> list[dict]:
+    with path.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def stage_lists(rows: list[dict], folder: Path) -> tuple[Path, Path]:
+    """next-semi-automatic.csv: what the automatic stage couldn't settle and the window hasn't seen yet.
+    next-manual.csv: what the window couldn't settle either (skipped there, or saved as unsure), for a
+    person to find in their own browser."""
+    dec, skip = window_results()
+    semi, manual = [], []
+    for r in rows:
+        stage = r.get("next_stage") or next_stage(r)
+        if stage not in (SEMI, AGAIN):
+            continue
+        c = r["ccn"]
+        d = dec.get(c)
+        unsure = d is not None and (d.get("website_decision") == "unsure" or d.get("file_check") in ("", "unsure"))
+        base = {"ccn": c, "name": r["name"], "state": r["state"], "audit": r["audit"], "why": r["detail"][:200],
+                "time_note": r.get("time_note", ""), "hub_website": r.get("hub_website", ""),
+                "see_on_site": "https://moqri-lab.org/hospitals/?q=" + c}
+        if c in skip or unsure:
+            why = "skipped in the review window" if c in skip else "saved as unsure in the review window"
+            manual.append(dict(base, window=why, last_page=(skip.get(c) or {}).get("last_page", "")))
+        elif d is None:
+            semi.append(dict(base, stage=stage))
+    out_s, out_m = folder / "next-semi-automatic.csv", folder / "next-manual.csv"
+    for path, rows_, extra in ((out_s, semi, ["stage"]), (out_m, manual, ["window", "last_page"])):
+        cols = ["ccn", "name", "state", "audit", "why", "time_note", "hub_website", *extra, "see_on_site"]
+        with path.open("w", newline="", encoding="utf-8-sig") as f:
+            w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(sorted(rows_, key=lambda x: (x["state"], x["name"])))
+    return out_s, out_m
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--ccn", nargs="*", help="only these CCNs")
@@ -499,6 +575,8 @@ def main(argv=None):
     ap.add_argument("--timing", action="store_true", help="how fast the audit went (timed rows only), to audit-timing.md")
     ap.add_argument("--still-current", metavar="REF", nargs="?", const="origin/main",
                     help="after 'git fetch origin': which findings the Hub at REF (default origin/main) still has")
+    ap.add_argument("--stage-lists", action="store_true",
+                    help="write next-semi-automatic.csv and next-manual.csv: who still needs the window or a person")
     ap.add_argument("--run", metavar="NAME", default="",
                     help="keep this run apart, in data/review/runs/NAME/ (its own audit.csv, summary and so on); "
                          "the other options then read that run")
@@ -510,6 +588,15 @@ def main(argv=None):
         RUN_DIR.mkdir(parents=True, exist_ok=True)
         print(f"  Run '{a.run}': files in {RUN_DIR}")
     path = audit_path()
+    if a.stage_lists:
+        with path.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        out_s, out_m = stage_lists(rows, path.parent)
+        n_s = sum(1 for _ in out_s.open(encoding="utf-8-sig")) - 1
+        n_m = sum(1 for _ in out_m.open(encoding="utf-8-sig")) - 1
+        print(f"{n_s} for the semi-automatic stage -> {out_s}\n{n_m} for a person in your own browser -> {out_m}")
+        print(f"Start the window on them: python scripts/assist_review.py --from-audit {a.run or 'main'} --reviewer <you>")
+        return
     if a.timing:
         with path.open(newline="", encoding="utf-8") as f:
             text = timing(list(csv.DictReader(f)), rh.PAUSE)
@@ -677,7 +764,9 @@ def main(argv=None):
     text = summary(path)
     path.with_name("audit-summary.md").write_text(text, encoding="utf-8")
     print(text)
-    print(f"audit -> {path}\nsummary -> {path.with_name('audit-summary.md')}")
+    out_s, out_m = stage_lists(rows_for_lists(path), path.parent)
+    print(f"audit -> {path}\nsummary -> {path.with_name('audit-summary.md')}\n"
+          f"next: semi-automatic -> {out_s}; manual -> {out_m}")
 
 
 if __name__ == "__main__":
