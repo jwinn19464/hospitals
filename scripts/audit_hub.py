@@ -58,6 +58,12 @@ def audit_path() -> Path:
     return rh.REVIEW_DIR / "audit.csv"
 
 
+def is_exempt(r: dict) -> bool:
+    """Exempt as the site shows it: federal and tribal hospitals, and the "possibly exempt" state
+    psychiatric hospitals (assets/js/model.js treats both as Exempt; see #18)."""
+    return r.get("hpt_exempt") == "True" or (r.get("exempt_note") or "").startswith("possibly")
+
+
 def all_hospitals(ccns=None, state: str = "", include_exempt: bool = False) -> list[dict]:
     seen, out = set(), []
     with rh.CATALOG.open(newline="", encoding="utf-8") as f:
@@ -69,7 +75,7 @@ def all_hospitals(ccns=None, state: str = "", include_exempt: bool = False) -> l
                 continue
             if state and r["state"].upper() != state.upper():
                 continue
-            if not ccns and not include_exempt and r["hpt_exempt"] == "True":
+            if not ccns and not include_exempt and is_exempt(r):
                 continue
             out.append(r)
     return out
@@ -138,7 +144,7 @@ def _audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool, stats
            "facility_type": h.get("facility_type", ""), "hub_status": h.get("txt_check", ""),
            "hub_reason": h.get("txt_check_reason", ""), "hub_website": h.get("hpt_txt_domain", ""),
            "hub_file": hub_file, "hub_file_updated": h.get("mrf_last_updated_on", "")}
-    if h.get("hpt_exempt") == "True":
+    if is_exempt(h):
         row.update(audit=EXEMPT, detail=h.get("exempt_note", ""))
         return finish(row)
     f, problem = {}, "the Hub lists no price file"
@@ -355,7 +361,7 @@ def live_compare(rows: list[dict], live: dict[str, dict]) -> list[dict]:
     out = []
     for r in rows:
         c = live.get(r["ccn"])
-        if not c or r["audit"] in (EXEMPT, BLOCKED) or c.get("hpt_exempt") == "True":
+        if not c or r["audit"] in (EXEMPT, BLOCKED) or is_exempt(c):
             continue
         label = LIVE_LABEL.get(c.get("txt_check", ""), "Not machine readable")
         good = r["audit"] in (CONFIRMED, FOUND_OTHER, OUT_OF_DATE)
@@ -421,7 +427,8 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--deep", action="store_true", help="run the full website review for every hospital")
-    ap.add_argument("--include-exempt", action="store_true", help="also list federal and tribal hospitals")
+    ap.add_argument("--include-exempt", action="store_true",
+                    help="also list exempt and possibly exempt hospitals (left out by default, as on the site)")
     ap.add_argument("--redo", action="store_true", help="check again hospitals already in audit.csv")
     ap.add_argument("--outcome", default="", help='with --redo: only hospitals with this audit result, e.g. "out of date"')
     ap.add_argument("--verbose", action="store_true", help="print every step")
