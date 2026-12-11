@@ -158,7 +158,8 @@ def listen_for_stop(what: str = "the crawler"):
 
 
 MAX_REQUEST_SECONDS = 45   # no single request may take longer, however slowly the server keeps sending
-DEAD_AFTER = 2             # a site that times out or drops the connection this many times is skipped for the run
+DEAD_AFTER = 2             # a site that times out or drops the connection this many times is skipped for a while
+DEAD_FOR = 300             # ... for this many seconds after its last failure; then it is tried again
 
 
 def note(kind: str, host: str, seconds: float) -> None:
@@ -203,19 +204,31 @@ class Polite:
         self._last: dict[str, float] = {}
         self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
         self._lock = threading.Lock()
-        self._dead: dict[str, int] = {}
+        self._dead: dict[str, list] = {}       # host -> [failures, time of the last one, last error]
 
     def _gone(self, host: str) -> str:
-        n = self._dead.get(host, 0)
-        if n >= DEAD_AFTER:
+        with self._lock:
+            d = self._dead.get(host)
+            if d and time.monotonic() - d[1] > DEAD_FOR:      # a while has passed: give the site another try
+                del self._dead[host]
+                d = None
+        if d and d[0] >= DEAD_AFTER:
             note("skipped", host, 0)
-            return f"skipped: {host} did not answer {n} times earlier in this run"
+            return f"skipped: {host} did not answer {d[0]} times in the last few minutes ({d[2]})"
         return ""
 
     def _failed(self, host: str, error: str) -> None:
+        """Count a failure that says the site isn't answering. A certificate error is the site
+        answering with a bad certificate: it keeps its own reason and doesn't mark the site dead
+        (apps.para-hcfs.com: 322 hospitals reported as 'did not answer' on 2026-12-11)."""
+        if "SSL" in error or "CERTIFICATE" in error.upper():
+            return
         if any(w in error for w in ("Timeout", "timed out", "ConnectionError", "too slow", "Max retries")):
+            short = "too slow" if "too slow" in error else "timed out" if ("imeout" in error or "timed out" in error) \
+                else "connection failed"
             with self._lock:
-                self._dead[host] = self._dead.get(host, 0) + 1
+                d = self._dead.setdefault(host, [0, 0.0, ""])
+                d[0], d[1], d[2] = d[0] + 1, time.monotonic(), short
 
     @staticmethod
     def _chunks(r, cap: int, t0: float):

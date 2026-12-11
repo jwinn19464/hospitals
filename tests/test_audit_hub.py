@@ -745,3 +745,19 @@ def test_whole_run_time_counts_parallel_hospitals_once():
             {"checked_at": "2026-12-11T12:00:05+00:00", "seconds": "5"},    # after a 2 h break
             {"checked_at": "", "seconds": "3"}]
     assert cr.busy_seconds(rows) == 15
+
+
+def test_certificate_errors_keep_their_reason_and_a_dead_site_is_tried_again_later(monkeypatch):
+    # Live (2026-12-11): apps.para-hcfs.com has a bad certificate. Counting that as 'did not answer'
+    # skipped 322 hospitals under the wrong reason; and Elevate, once skipped, stayed skipped all run.
+    pol = rh.Polite(sess=None, pause=0)
+    for _ in range(3):
+        pol._failed("apps.para-hcfs.com", "SSLError: HTTPSConnectionPool(...): Max retries exceeded "
+                                          "(Caused by SSLError(SSLCertVerificationError(...)))")
+    assert pol._gone("apps.para-hcfs.com") == ""
+    pol._failed("rca.elevatepfs.com", "ConnectTimeout: Max retries exceeded")
+    pol._failed("rca.elevatepfs.com", "ReadTimeout: timed out")
+    msg = pol._gone("rca.elevatepfs.com")
+    assert "did not answer 2 times" in msg and "timed out" in msg
+    pol._dead["rca.elevatepfs.com"][1] -= rh.DEAD_FOR + 1           # five minutes later
+    assert pol._gone("rca.elevatepfs.com") == ""
