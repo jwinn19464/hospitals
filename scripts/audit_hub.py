@@ -448,7 +448,7 @@ def main(argv=None):
     ap.add_argument("--ccn", nargs="*", help="only these CCNs")
     ap.add_argument("--state", default="", help="only one state, e.g. GA")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--workers", type=int, default=8,
+    ap.add_argument("--workers", type=int, default=16,
                     help="hospitals at a time (default 8); requests to any one website stay 1 s apart whatever this is")
     ap.add_argument("--time-limit", type=float, default=60,
                     help="seconds of work per hospital before it is left as a 'deferred' placeholder (0 = no limit)")
