@@ -560,7 +560,8 @@ def test_npi_merge_summarises_npis_and_flags_differing_names():
              dict(ccn="250042", name="Northwest Mississippi Regional Medical Center", city="Clarksdale",
                   audit="found a different file", seconds="40.0", file_hospital_name="Delta Health System")]
     rows = nm.merge(audit, s)
-    assert [r["name_differs"] for r in rows] == ["no", "yes"]
+    assert [r["name_differs"] for r in rows] == ["no", "yes"]          # from the NPI Registry
+    assert [r["file_name_differs"] for r in rows] == ["no", "yes"]     # from the price file, kept apart
     text = nm.report(rows * 3)
     assert "Audit result by NPI verdict" in text and "names differ" in text
 

@@ -15,7 +15,9 @@ audit-npi.csv is audit.csv with one NPI summary per hospital added:
   npi_other_name_only  yes when the hospital matches only under another registered name (a DBA or
                        former name), not its legal name
   file_name_score      how well the name inside the price file matches the Hub's name
-  name_differs         yes when any of these sources names the hospital differently (score < 0.8)
+  name_differs         yes when the NPI Registry names the hospital differently (score < 0.8)
+  file_name_differs    yes when the price file names it differently; kept apart, because the audit
+                       itself uses the file's name to judge the file
 
 It also adds the other things that can make a hospital harder or slower, so names aren't blamed for
 them: system (its health system, if any), website_used, hospitals_on_website and shared_website (a
@@ -47,7 +49,7 @@ RANK = ["matches", "partly matches: same name, different ZIP", "partly matches: 
         "different name and ZIP", "registered in another state", "an individual's NPI, not the hospital's",
         "deactivated", "not in the registry", "no NPI on the Hub or in the price file"]
 ADDED = ["npi_verdict", "npi_count", "npi_name_score", "npi_legal_name_score", "npi_other_name_only",
-         "file_name_score", "name_differs", "system", "website_used", "hospitals_on_website", "shared_website",
+         "file_name_score", "name_differs", "file_name_differs", "system", "website_used", "hospitals_on_website", "shared_website",
          "file_on_other_site", "file_lists_several"]
 
 
@@ -101,8 +103,11 @@ def merge(audit: list[dict], npi: dict[str, dict], catalog: dict[str, dict] | No
         fn = r.get("file_hospital_name", "")
         m["file_name_score"] = round(max([rh.name_score(r["name"], r.get("city", ""), n.strip())
                                           for n in fn.split("/") if n.strip()] or [0]), 2) if fn else ""
-        scores = [float(x) for x in (m.get("npi_name_score"), m["file_name_score"]) if x not in ("", None)]
-        m["name_differs"] = ("yes" if min(scores) < 0.8 else "no") if scores else ""
+        # Names in the NPI Registry are independent of the audit, so they answer the question; a name
+        # inside the price file is part of how the audit judges the file, so it is kept apart.
+        ns = m.get("npi_name_score")
+        m["name_differs"] = ("yes" if float(ns) < 0.8 else "no") if ns not in ("", None) else ""
+        m["file_name_differs"] = ("yes" if float(m["file_name_score"]) < 0.8 else "no") if m["file_name_score"] != "" else ""
         out.append(m)
     return out
 
@@ -142,6 +147,12 @@ def mwu(x: list[float], y: list[float]) -> str:
     return f"Mann-Whitney U = {u:.0f}, p = {p:.3g} (two-sided)."
 
 
+def NAMEISH(r: dict) -> bool:
+    """The audit's result rests on the name inside the file."""
+    d = r.get("detail", "")
+    return "names another hospital" in d or "clearly name this hospital" in d
+
+
 def report(rows: list[dict]) -> str:
     lines = ["# Audit and NPI Registry", "", f"{len(rows)} hospitals.", ""]
     ra, rb, t = crosstab(rows, "audit", "npi_verdict")
@@ -157,13 +168,23 @@ def report(rows: list[dict]) -> str:
         lines.append(f"| {x} | " + " | ".join(f"{100 * t[(x, y)] / tot:.0f}%" for y in rb) + " |")
     lines += ["", chi2(ra, rb, t), ""]
 
-    ra, rb, t = crosstab([r for r in rows if r["name_differs"]], "name_differs", "audit")
-    lines += ["## Audit result when names differ between sources", "", "| Names differ | " + " | ".join(rb) + " | Total |",
-              "| --- |" + " ---: |" * (len(rb) + 1)]
-    for x in ra:
-        tot = sum(t[(x, y)] for y in rb) or 1
-        lines.append(f"| {x} | " + " | ".join(f"{t[(x, y)]} ({100 * t[(x, y)] / tot:.0f}%)" for y in rb) + f" | {tot} |")
-    lines += ["", chi2(ra, rb, t), ""]
+    looked = sum(1 for r in rows if r["name_differs"])
+    lines += [f"NPI Registry names known for {looked} of {len(rows)} hospitals."
+              + ("" if looked > len(rows) / 2 else " Run python scripts/npi_check.py for all hospitals before reading "
+                 "the sections that use registry names."), ""]
+    for col, title, note in (
+            ("name_differs", "Audit result when the NPI Registry names the hospital differently", ""),
+            ("file_name_differs", "Audit result when the price file names the hospital differently",
+             "Hospitals whose result is itself about the name (the file names another hospital, or doesn't clearly "
+             "name this one) are left out here, since the audit used the file's name to reach them.")):
+        sub = [r for r in rows if r[col] and not (col == "file_name_differs" and NAMEISH(r))]
+        ra, rb, t = crosstab(sub, col, "audit")
+        lines += [f"## {title}", ""] + ([note, ""] if note else []) + \
+            ["| Names differ | " + " | ".join(rb) + " | Total |", "| --- |" + " ---: |" * (len(rb) + 1)]
+        for x in ra:
+            tot = sum(t[(x, y)] for y in rb) or 1
+            lines.append(f"| {x} | " + " | ".join(f"{t[(x, y)]} ({100 * t[(x, y)] / tot:.0f}%)" for y in rb) + f" | {tot} |")
+        lines += ["", chi2(ra, rb, t), ""]
 
     timed = ast.timed([dict(r) for r in rows])
     lines += ["## Time per hospital (seconds)", "", "| Group | Hospitals | Min | Q1 | Median | Q3 | Max | Mean |",
@@ -171,6 +192,8 @@ def report(rows: list[dict]) -> str:
     groups = {}
     for label, test in (("names differ", lambda r: r["name_differs"] == "yes"),
                         ("names agree", lambda r: r["name_differs"] == "no"),
+                        ("price file names it differently", lambda r: r["file_name_differs"] == "yes" and not NAMEISH(r)),
+                        ("price file name agrees", lambda r: r["file_name_differs"] == "no"),
                         ("matches only under another registered name", lambda r: r.get("npi_other_name_only") == "yes")):
         v = [r["_s"] for r in timed if test(r)]
         groups[label] = v
@@ -186,7 +209,7 @@ def report(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
-FACTORS = [("name_differs", "names differ across sources"), ("shared_website", "website shared with other hospitals"),
+FACTORS = [("name_differs", "NPI Registry names it differently"), ("shared_website", "website shared with other hospitals"),
            ("file_on_other_site", "price file on another site (vendor or parent system)"),
            ("file_lists_several", "price file lists several locations"), ("in_system", "part of a health system")]
 
