@@ -38,9 +38,9 @@ import review_hospitals as rh  # noqa: E402
 import spot_check  # noqa: E402
 import website_check  # noqa: E402
 
-AUDIT_COLS = ["ccn", "name", "city", "state", "facility_type", "hub_status", "hub_reason", "hub_website",
+AUDIT_COLS = ["ccn", "npi", "name", "city", "state", "facility_type", "hub_status", "hub_reason", "hub_website",
               "hub_file", "hub_file_updated", "audit", "agrees", "detail", "file_checked", "file_verdict",
-              "file_hospital_name", "file_address", "file_last_updated_on", "file_ein", "website_found",
+              "file_hospital_name", "file_address", "file_last_updated_on", "file_ein", "file_npis", "website_found",
               "website_verdict", "price_page", "seconds", "file_seconds", "requests", "sites_contacted",
               "most_requests_one_site", "seconds_waiting", "checked_at"]
 
@@ -140,7 +140,7 @@ def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False
 
 def _audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool, stats: dict) -> dict:
     hub_file = h.get("mrf_url", "")
-    row = {"ccn": h["ccn"], "name": h["name"], "city": h["city"], "state": h["state"],
+    row = {"ccn": h["ccn"], "npi": h.get("npis", "") or h.get("npi", ""), "name": h["name"], "city": h["city"], "state": h["state"],
            "facility_type": h.get("facility_type", ""), "hub_status": h.get("txt_check", ""),
            "hub_reason": h.get("txt_check_reason", ""), "hub_website": h.get("hpt_txt_domain", ""),
            "hub_file": hub_file, "hub_file_updated": h.get("mrf_last_updated_on", "")}
@@ -155,7 +155,7 @@ def _audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool, stats
         problem = file_problem(f)
         row.update(file_checked=hub_file, file_verdict=rh.file_verdict(f), file_hospital_name=f.get("hospital_name", ""),
                    file_address=f.get("address", ""), file_last_updated_on=f.get("last_updated_on", ""),
-                   file_ein=f.get("ein", ""))
+                   file_ein=f.get("ein", ""), file_npis=f.get("npis", ""))
         if not problem and not deep:
             row.update(audit=CONFIRMED, detail="the Hub's file is readable and names this hospital")
             return finish(row)
