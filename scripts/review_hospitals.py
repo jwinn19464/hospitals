@@ -172,6 +172,25 @@ def note(kind: str, host: str, seconds: float) -> None:
         st[kind] = st.get(kind, 0) + 1
 
 
+def _hard_stop(r) -> threading.Timer:
+    """Cut a response off after MAX_REQUEST_SECONDS by shutting its socket from another thread. The
+    check between chunks isn't enough: a server that sends a few bytes at a time keeps one chunk's read
+    waiting for its 64 KB, and each trickle resets the 30 s read timeout (Loma Linda ran ~50 min)."""
+    def cut():
+        try:
+            sock = r.raw._fp.fp.raw._sock          # http.client's socket under urllib3
+            sock.shutdown(__import__("socket").SHUT_RDWR)
+        except Exception:  # noqa: BLE001
+            try:
+                r.close()
+            except Exception:  # noqa: BLE001
+                pass
+    t = threading.Timer(MAX_REQUEST_SECONDS, cut)
+    t.daemon = True
+    t.start()
+    return t
+
+
 class Polite:
     """One session for the run; requests to the same host are spaced PAUSE seconds apart,
     and robots.txt is read once per host. No request runs longer than MAX_REQUEST_SECONDS, and a
@@ -198,6 +217,18 @@ class Polite:
             with self._lock:
                 self._dead[host] = self._dead.get(host, 0) + 1
 
+    @staticmethod
+    def _chunks(r, cap: int, t0: float):
+        """Chunks up to cap bytes, stopping early once past MAX_REQUEST_SECONDS."""
+        n = 0
+        for chunk in r.iter_content(chunk_size=16384):
+            yield chunk
+            n += len(chunk)
+            if n >= cap:
+                return
+            if time.monotonic() - t0 > MAX_REQUEST_SECONDS:
+                raise requests.Timeout(f"too slow: stopped after {MAX_REQUEST_SECONDS} s")
+
     def _get(self, url: str, max_bytes: int, timeout: float, verify=True) -> http.Fetched:
         """Like hpthub.http.fetch_head, with an overall time limit per request and dead sites skipped."""
         host = up.urlparse(url).netloc.lower()
@@ -208,14 +239,23 @@ class Polite:
         try:
             with self.sess.get(url, stream=True, timeout=timeout, allow_redirects=True, verify=verify) as r:
                 chunks, n, truncated = [], 0, False
-                for chunk in r.iter_content(chunk_size=65536):
+                stop = _hard_stop(r)
+                try:
+                    body = list(self._chunks(r, max_bytes, t0))
+                except Exception as e:  # noqa: BLE001  (a cut socket shows up as one of several errors)
+                    if time.monotonic() - t0 >= MAX_REQUEST_SECONDS - 0.5:
+                        raise requests.Timeout(f"too slow: stopped after {MAX_REQUEST_SECONDS} s") from e
+                    if isinstance(e, requests.RequestException):
+                        raise
+                    raise requests.ConnectionError(f"{type(e).__name__}: {e}") from e
+                finally:
+                    stop.cancel()
+                for chunk in body:
                     chunks.append(chunk)
                     n += len(chunk)
                     if n >= max_bytes:
                         truncated = True
                         break
-                    if time.monotonic() - t0 > MAX_REQUEST_SECONDS:
-                        raise requests.Timeout(f"too slow: stopped after {MAX_REQUEST_SECONDS} s")
                 cl = r.headers.get("Content-Length")
                 note("done", host, time.monotonic() - t0)
                 return http.Fetched(url=url, final_url=r.url, status=r.status_code,
@@ -313,12 +353,21 @@ class Polite:
         buf, t0 = b"", time.monotonic()
         try:
             with self.sess.get(url, allow_redirects=True, timeout=30, stream=True, headers={"Range": rng}) as g:
-                for chunk in g.iter_content(chunk_size=16384):
+                stop = _hard_stop(g)
+                try:
+                    body = list(self._chunks(g, cap, t0))
+                except Exception as e:  # noqa: BLE001  (a cut socket shows up as one of several errors)
+                    if time.monotonic() - t0 >= MAX_REQUEST_SECONDS - 0.5:
+                        raise requests.Timeout(f"too slow: stopped after {MAX_REQUEST_SECONDS} s") from e
+                    if isinstance(e, requests.RequestException):
+                        raise
+                    raise requests.ConnectionError(f"{type(e).__name__}: {e}") from e
+                finally:
+                    stop.cancel()
+                for chunk in body:
                     buf += chunk
                     if len(buf) >= cap:
                         break
-                    if time.monotonic() - t0 > MAX_REQUEST_SECONDS:
-                        raise requests.Timeout(f"too slow: stopped after {MAX_REQUEST_SECONDS} s")
                 note("done", host, time.monotonic() - t0)
                 return g.status_code, dict(g.headers), buf[:cap]
         except Exception as e:  # noqa: BLE001

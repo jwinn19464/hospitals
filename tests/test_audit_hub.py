@@ -689,3 +689,35 @@ def test_unsettled_hospitals_are_flagged_for_the_window_then_for_a_person(monkey
     manual = {r["ccn"]: r["window"] for r in csv.DictReader(m.open(encoding="utf-8-sig"))}
     assert semi == ["000002", "000004", "000005"]          # 000003 already done in the window
     assert manual == {"000006": "skipped in the review window", "000007": "saved as unsure in the review window"}
+
+
+def test_a_server_that_trickles_bytes_is_cut_off_at_the_cap(monkeypatch):
+    # Live (2026-12-11): Loma Linda and Summerlin ran ~50 min under --deferred. A server sending a few
+    # bytes at a time kept one 64 KB read waiting, and each trickle reset the 30 s read timeout, so
+    # the 45 s cap (checked only between chunks) never fired. Now a timer shuts the socket.
+    import socket, threading, time
+    monkeypatch.setattr(rh, "MAX_REQUEST_SECONDS", 1)
+
+    def serve(s):
+        c, _ = s.accept()
+        c.recv(4096)
+        c.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 100000\r\n\r\n")
+        try:
+            for _ in range(40):
+                c.sendall(b"x")
+                time.sleep(0.25)
+        except OSError:
+            pass
+
+    for how in ("page", "range"):
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        s.listen(1)
+        threading.Thread(target=serve, args=(s,), daemon=True).start()
+        p = rh.Polite(None, pause=0)
+        p.allowed = lambda u: True
+        url = f"http://127.0.0.1:{s.getsockname()[1]}/"
+        t = time.monotonic()
+        err = p.page(url).error if how == "page" else p.range(url, "bytes=0-65535", 65536)[1]["error"]
+        assert time.monotonic() - t < 3, how
+        assert "too slow" in err, (how, err)
