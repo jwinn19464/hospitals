@@ -289,23 +289,37 @@ def done_ccns(path: Path) -> set[str]:
 
 
 class Saver:
-    """Appends each finished hospital at once, so a stopped run keeps everything it finished."""
+    """Saves each finished hospital at once, so a stopped run keeps everything it finished. A row being
+    redone keeps its old version in the file until the new one is ready: stopping a --deferred or --redo
+    run part-way must not lose the hospitals it hadn't finished (it did on 2026-12-11)."""
 
-    def __init__(self, path: Path, redo_ccns: set[str]):
+    def __init__(self, path: Path, redo_ccns: set[str] = frozenset()):
         self.path, self.lock = path, threading.Lock()
         path.parent.mkdir(parents=True, exist_ok=True)
-        keep = []
+        self.rows: dict[str, dict] = {}
         if path.exists():
             with path.open(newline="", encoding="utf-8") as f:
-                keep = [r for r in csv.DictReader(f) if r["ccn"] not in redo_ccns]
-        with path.open("w", newline="", encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    self.rows[r["ccn"]] = r          # a later duplicate wins
+        self._write()
+
+    def _write(self) -> None:
+        tmp = self.path.with_suffix(".saving")
+        with tmp.open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=AUDIT_COLS, extrasaction="ignore")
             w.writeheader()
-            w.writerows(keep)
+            w.writerows(self.rows.values())
+        tmp.replace(self.path)
 
     def add(self, row: dict) -> None:
-        with self.lock, self.path.open("a", newline="", encoding="utf-8") as f:
-            csv.DictWriter(f, fieldnames=AUDIT_COLS, extrasaction="ignore").writerow(row)
+        with self.lock:
+            replacing = row["ccn"] in self.rows
+            self.rows[row["ccn"]] = row
+            if replacing:
+                self._write()
+            else:
+                with self.path.open("a", newline="", encoding="utf-8") as f:
+                    csv.DictWriter(f, fieldnames=AUDIT_COLS, extrasaction="ignore").writerow(row)
 
 
 def summary(path: Path) -> str:

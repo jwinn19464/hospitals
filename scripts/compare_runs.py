@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import statistics as st
 import sys
 from collections import Counter
@@ -36,6 +37,40 @@ def path_of(name: str) -> Path:
 def read(p: Path) -> dict[str, dict]:
     with p.open(newline="", encoding="utf-8") as f:
         return {r["ccn"]: r for r in csv.DictReader(f)}
+
+
+def busy_seconds(rows) -> float:
+    """Wall-clock time the run was actually working: the union of each hospital's
+    [checked_at - seconds, checked_at]. Hospitals running side by side count once, and gaps between
+    sessions (stopped overnight, resumed later) don't count at all."""
+    spans = []
+    for r in rows:
+        try:
+            end = dt.datetime.fromisoformat(r["checked_at"]).timestamp()
+            spans.append((end - float(r["seconds"]), end))
+        except (KeyError, ValueError, TypeError):
+            continue
+    total, cur = 0.0, None
+    for a, b in sorted(spans):
+        if cur and a <= cur[1]:
+            cur[1] = max(cur[1], b)
+        else:
+            if cur:
+                total += cur[1] - cur[0]
+            cur = [a, b]
+    return total + (cur[1] - cur[0] if cur else 0.0)
+
+
+def logged_seconds(name: str) -> tuple[float, int]:
+    """Whole-run time from run-log.csv: the audit sessions of this run, added up (they ran one after
+    another), and how many sessions."""
+    p = ah.rh.REVIEW_DIR / "run-log.csv"
+    if not p.exists():
+        return 0.0, 0
+    with p.open(newline="", encoding="utf-8") as f:
+        w = [float(r["wall_seconds"]) for r in csv.DictReader(f)
+             if r.get("tool") == "audit" and r.get("run") == name and r.get("wall_seconds")]
+    return sum(w), len(w)
 
 
 def compare(a: dict[str, dict], b: dict[str, dict], na: str, nb: str) -> list[dict]:
@@ -84,8 +119,13 @@ def main(argv=None):
         t = [r["_s"] for r in ast.timed([dict(r) for r in rows_.values()])]
         if t:
             mn, q1, med, q3, mx = ast.five(t)
-            print(f"Seconds in {name}: min {mn}, Q1 {q1}, median {med}, Q3 {q3}, max {mx}; total {sum(t) / 3600:.1f} h "
-                  f"of hospital time")
+            print(f"Seconds per hospital in {name}: min {mn}, Q1 {q1}, median {med}, Q3 {q3}, max {mx}")
+            busy = busy_seconds(rows_.values())
+            logged, n = logged_seconds(name)
+            line = f"  Whole run, wall clock: {ah.rh.fmt_duration(busy)} working (overlapping hospitals counted once)"
+            if n:
+                line += f"; run-log.csv: {ah.rh.fmt_duration(logged)} over {n} session{'s' if n > 1 else ''}"
+            print(line)
     print(f"-> {out}")
 
 

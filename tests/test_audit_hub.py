@@ -721,3 +721,27 @@ def test_a_server_that_trickles_bytes_is_cut_off_at_the_cap(monkeypatch):
         err = p.page(url).error if how == "page" else p.range(url, "bytes=0-65535", 65536)[1]["error"]
         assert time.monotonic() - t < 3, how
         assert "too slow" in err, (how, err)
+
+
+def test_stopping_a_redo_keeps_the_rows_it_had_not_finished(tmp_path):
+    # Live (2026-12-11): Ctrl+C during --deferred lost the three deferred rows, because the old rows
+    # were dropped when the run started. Now an old row stays until its new one is saved.
+    import csv as _csv
+    path = tmp_path / "audit.csv"
+    s = ah.Saver(path)
+    for c, out in (("050327", ah.DEFERRED), ("050778", ah.DEFERRED), ("010001", ah.CONFIRMED)):
+        s.add({"ccn": c, "audit": out})
+    s = ah.Saver(path, {"050327", "050778"})          # a --deferred run starts ...
+    s.add({"ccn": "050327", "audit": ah.BLOCKED})     # ... finishes one, then is stopped
+    with path.open(newline="", encoding="utf-8") as f:
+        got = {r["ccn"]: r["audit"] for r in _csv.DictReader(f)}
+    assert got == {"050327": ah.BLOCKED, "050778": ah.DEFERRED, "010001": ah.CONFIRMED}
+
+
+def test_whole_run_time_counts_parallel_hospitals_once():
+    from scripts import compare_runs as cr
+    rows = [{"checked_at": "2026-12-11T10:00:10+00:00", "seconds": "10"},   # 10:00:00-10:00:10
+            {"checked_at": "2026-12-11T10:00:08+00:00", "seconds": "6"},    # inside it, in parallel
+            {"checked_at": "2026-12-11T12:00:05+00:00", "seconds": "5"},    # after a 2 h break
+            {"checked_at": "", "seconds": "3"}]
+    assert cr.busy_seconds(rows) == 15
