@@ -1,0 +1,244 @@
+"""Merge the audit with the NPI Registry check, and look for a link between them.
+
+The question: do hospitals whose names differ between sources (the Hub, the price file and the NPI
+Registry: renamed, merged or known by a "doing business as" name) turn out harder to check, or take
+longer?
+
+    python scripts/npi_merge.py            # -> data/review/audit-npi.csv and audit-npi-stats.md
+    python scripts/npi_merge.py --plots    # also charts in data/review/plots/
+
+audit-npi.csv is audit.csv with one NPI summary per hospital added:
+  npi_verdict          the best result among the hospital's NPIs (matches > partly matches > ...)
+  npi_count            how many NPIs were looked up for it
+  npi_name_score       how well the best registry name matches the Hub's name (0-1, other names included)
+  npi_legal_name_score the same for the registry's legal name only
+  npi_other_name_only  yes when the hospital matches only under another registered name (a DBA or
+                       former name), not its legal name
+  file_name_score      how well the name inside the price file matches the Hub's name
+  name_differs         yes when any of these sources names the hospital differently (score < 0.8)
+
+The statistics: a table of audit result by NPI verdict (counts and row shares) with a chi-square
+test of independence, and the time per hospital (five-number summary) for hospitals whose names
+differ and those whose don't, with a Mann-Whitney U test. A link is an association, not a cause.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import statistics as st
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audit_stats as ast  # noqa: E402
+import review_hospitals as rh  # noqa: E402
+
+RANK = ["matches", "partly matches: same name, different ZIP", "partly matches: same ZIP, different name",
+        "different name and ZIP", "registered in another state", "an individual's NPI, not the hospital's",
+        "deactivated", "not in the registry", "no NPI on the Hub or in the price file"]
+ADDED = ["npi_verdict", "npi_count", "npi_name_score", "npi_legal_name_score", "npi_other_name_only",
+         "file_name_score", "name_differs"]
+
+
+def rank(v: str) -> int:
+    return RANK.index(v) if v in RANK else len(RANK)
+
+
+def summarise(npi_rows: list[dict]) -> dict[str, dict]:
+    by = defaultdict(list)
+    for r in npi_rows:
+        by[r["ccn"]].append(r)
+    out = {}
+    for ccn, rows in by.items():
+        found = [r for r in rows if r.get("in_registry") == "yes"]
+        best = min(rows, key=lambda r: rank(r["verdict"]))
+        top = max(found, key=lambda r: float(r.get("name_score") or 0), default={})
+        ns, ls = float(top.get("name_score") or 0), float(top.get("legal_name_score") or top.get("name_score") or 0)
+        out[ccn] = {"npi_verdict": best["verdict"] if not best["verdict"].startswith("couldn't") else "couldn't check",
+                    "npi_count": sum(1 for r in rows if r.get("npi")),
+                    "npi_name_score": round(ns, 2) if found else "",
+                    "npi_legal_name_score": round(ls, 2) if found else "",
+                    "npi_other_name_only": ("yes" if ns >= 0.8 > ls else "no") if found else ""}
+    return out
+
+
+def merge(audit: list[dict], npi: dict[str, dict]) -> list[dict]:
+    out = []
+    for r in audit:
+        m = dict(r, **npi.get(r["ccn"], {"npi_verdict": "not looked up"}))
+        fn = r.get("file_hospital_name", "")
+        m["file_name_score"] = round(max([rh.name_score(r["name"], r.get("city", ""), n.strip())
+                                          for n in fn.split("/") if n.strip()] or [0]), 2) if fn else ""
+        scores = [float(x) for x in (m.get("npi_name_score"), m["file_name_score"]) if x not in ("", None)]
+        m["name_differs"] = ("yes" if min(scores) < 0.8 else "no") if scores else ""
+        out.append(m)
+    return out
+
+
+def crosstab(rows: list[dict], a: str, b: str) -> tuple[list[str], list[str], dict]:
+    t = Counter((r.get(a, ""), r.get(b, "")) for r in rows)
+    ra = [k for k, _ in Counter(r.get(a, "") for r in rows).most_common()]
+    rb = [k for k, _ in Counter(r.get(b, "") for r in rows).most_common()]
+    return ra, rb, t
+
+
+def chi2(ra, rb, t) -> str:
+    try:
+        from scipy.stats import chi2_contingency
+    except ImportError:
+        return "(install scipy for the chi-square test: pip install scipy)"
+    keep_r = [x for x in ra if sum(t[(x, y)] for y in rb) > 0]
+    keep_c = [y for y in rb if sum(t[(x, y)] for x in ra) > 0]
+    if len(keep_r) < 2 or len(keep_c) < 2:
+        return "(not enough categories for a chi-square test)"
+    c, p, dof, exp = chi2_contingency([[t[(x, y)] for y in keep_c] for x in keep_r])
+    n = sum(t.values())
+    v = (c / (n * (min(len(keep_r), len(keep_c)) - 1))) ** 0.5
+    small = sum(1 for row in exp for e in row if e < 5)
+    note = f" {small} expected cell counts are under 5, so read the p-value with care." if small else ""
+    return f"Chi-square = {c:.1f}, df = {dof}, p = {p:.3g}; Cramér's V = {v:.2f} (0 = no link, 1 = complete).{note}"
+
+
+def mwu(x: list[float], y: list[float]) -> str:
+    try:
+        from scipy.stats import mannwhitneyu
+    except ImportError:
+        return "(install scipy for the Mann-Whitney test)"
+    if len(x) < 3 or len(y) < 3:
+        return "(too few hospitals for a test)"
+    u, p = mannwhitneyu(x, y, alternative="two-sided")
+    return f"Mann-Whitney U = {u:.0f}, p = {p:.3g} (two-sided)."
+
+
+def report(rows: list[dict]) -> str:
+    lines = ["# Audit and NPI Registry", "", f"{len(rows)} hospitals.", ""]
+    ra, rb, t = crosstab(rows, "audit", "npi_verdict")
+    lines += ["## Audit result by NPI verdict (counts)", "", "| Audit \\ NPI | " + " | ".join(rb) + " | Total |",
+              "| --- |" + " ---: |" * (len(rb) + 1)]
+    for x in ra:
+        tot = sum(t[(x, y)] for y in rb)
+        lines.append(f"| {x} | " + " | ".join(str(t[(x, y)]) for y in rb) + f" | {tot} |")
+    lines += ["", "Row shares (% of each audit result):", "", "| Audit \\ NPI | " + " | ".join(rb) + " |",
+              "| --- |" + " ---: |" * len(rb)]
+    for x in ra:
+        tot = sum(t[(x, y)] for y in rb) or 1
+        lines.append(f"| {x} | " + " | ".join(f"{100 * t[(x, y)] / tot:.0f}%" for y in rb) + " |")
+    lines += ["", chi2(ra, rb, t), ""]
+
+    ra, rb, t = crosstab([r for r in rows if r["name_differs"]], "name_differs", "audit")
+    lines += ["## Audit result when names differ between sources", "", "| Names differ | " + " | ".join(rb) + " | Total |",
+              "| --- |" + " ---: |" * (len(rb) + 1)]
+    for x in ra:
+        tot = sum(t[(x, y)] for y in rb) or 1
+        lines.append(f"| {x} | " + " | ".join(f"{t[(x, y)]} ({100 * t[(x, y)] / tot:.0f}%)" for y in rb) + f" | {tot} |")
+    lines += ["", chi2(ra, rb, t), ""]
+
+    timed = ast.timed([dict(r) for r in rows])
+    lines += ["## Time per hospital (seconds)", "", "| Group | Hospitals | Min | Q1 | Median | Q3 | Max | Mean |",
+              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    groups = {}
+    for label, test in (("names differ", lambda r: r["name_differs"] == "yes"),
+                        ("names agree", lambda r: r["name_differs"] == "no"),
+                        ("matches only under another registered name", lambda r: r.get("npi_other_name_only") == "yes")):
+        v = [r["_s"] for r in timed if test(r)]
+        groups[label] = v
+        if v:
+            mn, q1, med, q3, mx = ast.five(v)
+            lines.append(f"| {label} | {len(v)} | {mn} | {q1} | {med} | {q3} | {mx} | {st.mean(v):.1f} |")
+    for v in sorted({r["npi_verdict"] for r in timed}, key=rank):
+        x = [r["_s"] for r in timed if r["npi_verdict"] == v]
+        mn, q1, med, q3, mx = ast.five(x)
+        lines.append(f"| NPI: {v} | {len(x)} | {mn} | {q1} | {med} | {q3} | {mx} | {st.mean(x):.1f} |")
+    lines += ["", "Names differ vs names agree: " + mwu(groups.get("names differ", []), groups.get("names agree", [])), "",
+              "A link here is an association, not a cause: a renamed hospital may also be in a merged "
+              "system with a shared website, for example.", ""]
+    return "\n".join(lines)
+
+
+def plots(rows: list[dict], folder: Path) -> list[Path]:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.ticker  # noqa: F401
+    folder.mkdir(parents=True, exist_ok=True)
+    made = []
+    # Share of each audit result, for names that differ vs agree
+    res = [k for k, _ in Counter(r["audit"] for r in rows).most_common()]
+    grp = [("no", "Names agree"), ("yes", "Names differ")]
+    fig, ax = plt.subplots(figsize=(8, 0.5 * len(res) + 1.6))
+    for j, (g, label) in enumerate(grp):
+        sub = [r for r in rows if r["name_differs"] == g]
+        n = len(sub) or 1
+        share = [100 * sum(1 for r in sub if r["audit"] == k) / n for k in res]
+        ax.barh([i + (0.2 if j else -0.2) for i in range(len(res))], share, height=0.38,
+                color=ast.ACCENT if j else ast.GREY, label=f"{label} (n={len(sub)})")
+    ax.set_yticks(range(len(res)), res)
+    ax.invert_yaxis()
+    ax.set_xlabel("% of hospitals in the group")
+    ax.set_title("Audit result when the hospital's names agree or differ across sources", loc="left", color=ast.INK)
+    ax.legend(frameon=False, loc="lower right")
+    ax.grid(axis="x", color=ast.GRID, linewidth=0.6)
+    ax.set_axisbelow(True)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    made.append(folder / "audit-by-name-differs.png")
+    fig.tight_layout(); fig.savefig(made[-1], dpi=150); plt.close(fig)
+    # Time per hospital, names differ vs agree
+    timed = ast.timed([dict(r) for r in rows])
+    data = [[r["_s"] for r in timed if r["name_differs"] == g] for g, _ in grp]
+    if all(data):
+        fig, ax = plt.subplots(figsize=(7, 4))
+        names = [f"{label}\n(n={len(d)})" for (_, label), d in zip(grp, data)]
+        style = dict(widths=0.5, medianprops={"color": ast.ACCENT, "linewidth": 2},
+                     flierprops={"markersize": 3, "alpha": 0.4})
+        try:
+            ax.boxplot(data, tick_labels=names, **style)       # matplotlib 3.9+
+        except TypeError:
+            ax.boxplot(data, labels=names, **style)
+        ax.set_yscale("log")
+        ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, _: f"{x:g}"))
+        ax.set_ylabel("Seconds per hospital (log scale)")
+        meds = [st.median(d) for d in data]
+        ax.set_title(f"Median time: {meds[0]:.1f} s when names agree, {meds[1]:.1f} s when they differ", loc="left",
+                     color=ast.INK)
+        ax.grid(axis="y", color=ast.GRID, linewidth=0.6)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+        made.append(folder / "time-by-name-differs.png")
+        fig.tight_layout(); fig.savefig(made[-1], dpi=150); plt.close(fig)
+    return made
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--plots", action="store_true")
+    a = ap.parse_args(argv)
+    review = rh.REVIEW_DIR
+    with (review / "audit.csv").open(newline="", encoding="utf-8") as f:
+        audit = list(csv.DictReader(f))
+    npi_path = review / "npi-check.csv"
+    if not npi_path.exists():
+        print("No npi-check.csv yet: run python scripts/npi_check.py first.")
+        return
+    with npi_path.open(newline="", encoding="utf-8-sig") as f:
+        npi = summarise(list(csv.DictReader(f)))
+    rows = merge(audit, npi)
+    out = review / "audit-npi.csv"
+    cols = list(audit[0].keys()) + [c for c in ADDED if c not in audit[0]]
+    with out.open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    text = report(rows)
+    (review / "audit-npi-stats.md").write_text(text, encoding="utf-8")
+    print(text)
+    print(f"-> {out}\n-> {review / 'audit-npi-stats.md'}")
+    if a.plots:
+        for p in plots(rows, review / "plots"):
+            print(f"-> {p}")
+
+
+if __name__ == "__main__":
+    main()
