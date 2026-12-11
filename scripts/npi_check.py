@@ -36,7 +36,7 @@ import review_hospitals as rh  # noqa: E402
 API = "https://npiregistry.cms.hhs.gov/api/?version=2.1&number={}"
 COLS = ["ccn", "name", "city", "state", "zip", "npi", "where_listed", "verdict", "in_registry", "registry_name",
         "registry_other_names", "npi_type", "status", "registry_address", "registry_city", "registry_state",
-        "registry_zip", "taxonomy", "name_score", "state_match", "zip_match", "is_hospital", "see_in_registry"]
+        "registry_zip", "taxonomy", "name_score", "legal_name_score", "state_match", "zip_match", "is_hospital", "see_in_registry"]
 
 
 def cache_path() -> Path:
@@ -83,7 +83,8 @@ def judge(h: dict, npi: str, rec: dict | None) -> dict:
     addrs = rec.get("addresses", [])
     loc = next((a for a in addrs if a.get("address_purpose") == "LOCATION"), addrs[0] if addrs else {})
     tax = next((t for t in rec.get("taxonomies", []) if t.get("primary")), (rec.get("taxonomies") or [{}])[0])
-    score = max([rh.name_score(h["name"], h.get("city", ""), n) for n in [name, *others] if n] or [0])
+    legal = rh.name_score(h["name"], h.get("city", ""), name) if name else 0      # the registry's own name only
+    score = max([legal, *[rh.name_score(h["name"], h.get("city", ""), n) for n in others]])
     zips = {str(a.get("postal_code", ""))[:5] for a in addrs}
     states = {a.get("state", "") for a in addrs}
     row.update(in_registry="yes", registry_name=name, registry_other_names="; ".join(others)[:200],
@@ -92,7 +93,7 @@ def judge(h: dict, npi: str, rec: dict | None) -> dict:
                status={"A": "active", "D": "deactivated"}.get(basic.get("status", ""), basic.get("status", "")),
                registry_address=loc.get("address_1", ""), registry_city=loc.get("city", ""),
                registry_state=loc.get("state", ""), registry_zip=str(loc.get("postal_code", ""))[:5],
-               taxonomy=tax.get("desc", ""), name_score=round(score, 2),
+               taxonomy=tax.get("desc", ""), name_score=round(score, 2), legal_name_score=round(legal, 2),
                state_match="yes" if h.get("state") in states else "no",
                zip_match="yes" if zip5 in zips else "no",
                is_hospital="yes" if "hospital" in (tax.get("desc", "") + " ".join(t.get("desc", "") for t in rec.get("taxonomies", []))).lower() else "no")

@@ -542,3 +542,24 @@ def test_waiting_for_a_busy_site_does_not_count_against_the_budget(monkeypatch):
     monkeypatch.setattr(rh, "check_file", check)
     row = ah.audit_one(pol, dict(HOSP, txt_check="pass"), [], set(), time_limit=0.2)
     assert row["audit"] == ah.CONFIRMED
+
+
+def test_npi_merge_summarises_npis_and_flags_differing_names():
+    from scripts import npi_merge as nm
+    npi_rows = [
+        dict(ccn="020017", npi="1952348047", in_registry="yes", verdict="matches", name_score="0.95", legal_name_score="0.3"),
+        dict(ccn="250042", npi="1", in_registry="yes", verdict="partly matches: same ZIP, different name",
+             name_score="0.5", legal_name_score="0.5"),
+        dict(ccn="250042", npi="2", in_registry="no", verdict="not in the registry"),
+    ]
+    s = nm.summarise(npi_rows)
+    assert s["020017"]["npi_other_name_only"] == "yes" and s["020017"]["npi_verdict"] == "matches"
+    assert s["250042"]["npi_verdict"].startswith("partly") and s["250042"]["npi_count"] == 2
+    audit = [dict(ccn="020017", name="Alaska Regional Hospital", city="Anchorage", audit="confirmed", seconds="3.0",
+                  file_hospital_name="Alaska Regional Hospital"),
+             dict(ccn="250042", name="Northwest Mississippi Regional Medical Center", city="Clarksdale",
+                  audit="found a different file", seconds="40.0", file_hospital_name="Delta Health System")]
+    rows = nm.merge(audit, s)
+    assert [r["name_differs"] for r in rows] == ["no", "yes"]
+    text = nm.report(rows * 3)
+    assert "Audit result by NPI verdict" in text and "names differ" in text
