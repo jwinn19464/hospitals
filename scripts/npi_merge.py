@@ -17,16 +17,24 @@ audit-npi.csv is audit.csv with one NPI summary per hospital added:
   file_name_score      how well the name inside the price file matches the Hub's name
   name_differs         yes when any of these sources names the hospital differently (score < 0.8)
 
+It also adds the other things that can make a hospital harder or slower, so names aren't blamed for
+them: system (its health system, if any), website_used, hospitals_on_website and shared_website (a
+site shared by several hospitals), file_on_other_site (the price file kept on a vendor's or the
+parent system's site) and file_lists_several (one file for several locations).
+
 The statistics: a table of audit result by NPI verdict (counts and row shares) with a chi-square
 test of independence, and the time per hospital (five-number summary) for hospitals whose names
-differ and those whose don't, with a Mann-Whitney U test. A link is an association, not a cause.
+differ and those whose don't, with a Mann-Whitney U test; each other factor on its own; names compared
+within shared and own websites; and a regression of time on all the factors together.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import math
 import statistics as st
+import urllib.parse as up
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -39,7 +47,8 @@ RANK = ["matches", "partly matches: same name, different ZIP", "partly matches: 
         "different name and ZIP", "registered in another state", "an individual's NPI, not the hospital's",
         "deactivated", "not in the registry", "no NPI on the Hub or in the price file"]
 ADDED = ["npi_verdict", "npi_count", "npi_name_score", "npi_legal_name_score", "npi_other_name_only",
-         "file_name_score", "name_differs"]
+         "file_name_score", "name_differs", "system", "website_used", "hospitals_on_website", "shared_website",
+         "file_on_other_site", "file_lists_several"]
 
 
 def rank(v: str) -> int:
@@ -64,10 +73,31 @@ def summarise(npi_rows: list[dict]) -> dict[str, dict]:
     return out
 
 
-def merge(audit: list[dict], npi: dict[str, dict]) -> list[dict]:
+def site(u: str) -> str:
+    """A website's own name without www. and subdomains kept short: 'resources.selectmedical.com' -> 'selectmedical.com'."""
+    h = up.urlparse(u if "://" in (u or "") else "https://" + (u or "")).netloc.lower().removeprefix("www.")
+    parts = h.split(".")
+    return ".".join(parts[-3:]) if len(parts) > 2 and len(parts[-1]) == 2 and len(parts[-2]) <= 3 else ".".join(parts[-2:])
+
+
+def merge(audit: list[dict], npi: dict[str, dict], catalog: dict[str, dict] | None = None) -> list[dict]:
+    """Each hospital's audit row with its NPI summary and the things that might explain both:
+    a health system, a website shared by many hospitals, a price file kept on another site (a vendor
+    or the parent system), and a file that lists several locations."""
+    catalog = catalog or {}
+    used = {r["ccn"]: site(r.get("website_found") or r.get("hub_website", "")) for r in audit}
+    on_site = Counter(v for v in used.values() if v)
     out = []
     for r in audit:
         m = dict(r, **npi.get(r["ccn"], {"npi_verdict": "not looked up"}))
+        w = used[r["ccn"]]
+        f = r.get("file_checked") or r.get("hub_file", "")
+        m.update(system=catalog.get(r["ccn"], {}).get("system", ""), website_used=w,
+                 hospitals_on_website=on_site[w] if w else "", shared_website=("yes" if on_site[w] > 1 else "no") if w else "",
+                 file_on_other_site=("yes" if site(f) != w else "no") if f and w else "",
+                 file_lists_several=("yes" if "|" in r.get("file_hospital_name", "") or
+                                     r.get("file_hospital_name", "").count(" / ") > 1 else "no")
+                 if r.get("file_hospital_name") else "")
         fn = r.get("file_hospital_name", "")
         m["file_name_score"] = round(max([rh.name_score(r["name"], r.get("city", ""), n.strip())
                                           for n in fn.split("/") if n.strip()] or [0]), 2) if fn else ""
@@ -151,10 +181,99 @@ def report(rows: list[dict]) -> str:
         x = [r["_s"] for r in timed if r["npi_verdict"] == v]
         mn, q1, med, q3, mx = ast.five(x)
         lines.append(f"| NPI: {v} | {len(x)} | {mn} | {q1} | {med} | {q3} | {mx} | {st.mean(x):.1f} |")
-    lines += ["", "Names differ vs names agree: " + mwu(groups.get("names differ", []), groups.get("names agree", [])), "",
-              "A link here is an association, not a cause: a renamed hospital may also be in a merged "
-              "system with a shared website, for example.", ""]
+    lines += ["", "Names differ vs names agree: " + mwu(groups.get("names differ", []), groups.get("names agree", [])), ""]
+    lines += other_reasons(rows, timed)
     return "\n".join(lines)
+
+
+FACTORS = [("name_differs", "names differ across sources"), ("shared_website", "website shared with other hospitals"),
+           ("file_on_other_site", "price file on another site (vendor or parent system)"),
+           ("file_lists_several", "price file lists several locations"), ("in_system", "part of a health system")]
+
+
+def flag(r: dict, col: str) -> str:
+    if col == "in_system":
+        return "yes" if r.get("system") else "no"
+    return r.get(col, "")
+
+
+def other_reasons(rows: list[dict], timed: list[dict]) -> list[str]:
+    """Shared system websites, vendor-hosted files and multi-location files travel with renamed
+    hospitals, so each is shown on its own, then names are compared within each kind of website,
+    then all of them together in one regression."""
+    hard = {"couldn't check", "file has a problem", "no file found", "deferred"}
+    lines = ["## Other reasons a hospital can be harder or slower", "",
+             "Each factor on its own: how common it is, how often the audit couldn't settle the hospital "
+             "(couldn't check, a file problem or no file), and the time.", "",
+             "| Factor | Yes / No | Hospitals | Not settled | Median s (yes) | Median s (no) |",
+             "| --- | --- | ---: | ---: | ---: | ---: |"]
+    for col, label in FACTORS:
+        for g in ("yes", "no"):
+            sub = [r for r in rows if flag(r, col) == g]
+            if not sub:
+                continue
+            t = [r["_s"] for r in timed if flag(r, col) == g]
+            share = 100 * sum(1 for r in sub if r["audit"] in hard) / len(sub)
+            lines.append(f"| {label} | {g} | {len(sub)} | {share:.0f}% | " +
+                         (f"{st.median(t):.1f}" if t and g == "yes" else "") + " | " +
+                         (f"{st.median(t):.1f}" if t and g == "no" else "") + " |")
+    lines += ["", "### Names differ vs agree, within each kind of website", "",
+              "If names still matter once the website is the same kind, the gap shows up within each row.", "",
+              "| Website | Names | Hospitals | Not settled | Median s | Test |", "| --- | --- | ---: | ---: | ---: | --- |"]
+    for w in ("yes", "no"):
+        test = mwu([r["_s"] for r in timed if r.get("shared_website") == w and r["name_differs"] == "yes"],
+                   [r["_s"] for r in timed if r.get("shared_website") == w and r["name_differs"] == "no"])
+        for g in ("yes", "no"):
+            sub = [r for r in rows if r.get("shared_website") == w and r["name_differs"] == g]
+            t = [r["_s"] for r in timed if r.get("shared_website") == w and r["name_differs"] == g]
+            if sub:
+                share = 100 * sum(1 for r in sub if r["audit"] in hard) / len(sub)
+                lines.append(f"| {'shared' if w == 'yes' else 'own'} | {'differ' if g == 'yes' else 'agree'} | {len(sub)} | "
+                             f"{share:.0f}% | {st.median(t):.1f} | {test if g == 'yes' else ''} |" if t else
+                             f"| {'shared' if w == 'yes' else 'own'} | {'differ' if g == 'yes' else 'agree'} | {len(sub)} | "
+                             f"{share:.0f}% | | |")
+    lines += ["", "### All factors together", ""] + regression(timed) + [""]
+    lines += ["A link here is an association, not proof of a cause; the regression only adjusts for the factors listed.", ""]
+    return lines
+
+
+def regression(timed: list[dict]) -> list[str]:
+    """Least squares on log(seconds) with every factor at once: each one's effect on time with the
+    others held equal, as a multiplier (1.30 = 30% slower) with a 95% confidence interval."""
+    try:
+        import numpy as np
+    except ImportError:
+        return ["(install numpy for the regression)"]
+    use = [r for r in timed if all(flag(r, c) in ("yes", "no") for c, _ in FACTORS) and r["_s"] > 0]
+    if len(use) < len(FACTORS) + 10:
+        return ["(too few hospitals with every factor known for a regression)"]
+    X = np.array([[1.0] + [1.0 if flag(r, c) == "yes" else 0.0 for c, _ in FACTORS] for r in use])
+    y = np.log(np.array([r["_s"] for r in use]))
+    keep, notes = [0], []
+    for j in range(1, X.shape[1]):
+        if not 0 < X[:, j].sum() < len(use):
+            notes.append(f"{FACTORS[j - 1][1]} left out: every hospital has the same value")
+            continue
+        twin = next((k for k in keep[1:] if abs(np.corrcoef(X[:, j], X[:, k])[0, 1]) > 0.9), None)
+        if twin is not None:   # two factors that nearly always go together can't be told apart
+            notes.append(f"{FACTORS[j - 1][1]} left out: it almost always goes with {FACTORS[twin - 1][1]}, "
+                         f"so their effects can't be separated")
+            continue
+        keep.append(j)
+    X = X[:, keep]
+    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
+    resid = y - X @ beta
+    dof = len(y) - X.shape[1]
+    cov = (resid @ resid / dof) * np.linalg.pinv(X.T @ X)
+    se = np.sqrt(np.diag(cov))
+    out = [f"Hospitals used: {len(use)} (those with every factor known). Time multiplier with the other factors held equal:", "",
+           "| Factor | Multiplier | 95% interval |", "| --- | ---: | --- |"]
+    for k, j in enumerate(keep[1:], start=1):
+        b, e = beta[k], se[k]
+        out.append(f"| {FACTORS[j - 1][1]} | {math.exp(b):.2f} | {math.exp(b - 1.96 * e):.2f} to {math.exp(b + 1.96 * e):.2f} |")
+    out += ["", "A multiplier whose interval includes 1.00 shows no clear effect on its own."]
+    out += [f"- {n}" for n in notes]
+    return out
 
 
 def plots(rows: list[dict], folder: Path) -> list[Path]:
@@ -224,7 +343,11 @@ def main(argv=None):
         return
     with npi_path.open(newline="", encoding="utf-8-sig") as f:
         npi = summarise(list(csv.DictReader(f)))
-    rows = merge(audit, npi)
+    catalog = {}
+    with rh.CATALOG.open(newline="", encoding="utf-8") as f:
+        for c in csv.DictReader(f):
+            catalog.setdefault(c["ccn"], c)
+    rows = merge(audit, npi, catalog)
     out = review / "audit-npi.csv"
     cols = list(audit[0].keys()) + [c for c in ADDED if c not in audit[0]]
     with out.open("w", newline="", encoding="utf-8-sig") as f:
