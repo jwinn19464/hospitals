@@ -1,15 +1,4 @@
 ﻿ccn,name,state,audit,why,time_note,hub_website,stage,see_on_site
-020026,Alaska Native Medical Center,AK,couldn't check,couldn't check: TLS certificate error (apps.para-hcfs.com),,anmc.org,semi-automatic,https://moqri-lab.org/hospitals/?q=020026
-020008,Bartlett Regional Hospital,AK,couldn't check,couldn't check: TLS certificate error (apps.para-hcfs.com),,bartletthospital.org,semi-automatic,https://moqri-lab.org/hospitals/?q=020008
-021309,Bristol Bay Dba Kanakanak Hospital,AK,couldn't check,the Hub lists no price file; website refused the crawler: bbahc.org: no cms-hpt.txt (HTTP 404),,bbahc.org,semi-automatic,https://moqri-lab.org/hospitals/?q=021309
-020024,Central Peninsula General Hospital,AK,couldn't check,couldn't check: TLS certificate error (apps.para-hcfs.com),,cpgh.org,semi-automatic,https://moqri-lab.org/hospitals/?q=020024
-020012,Fairbanks Memorial Hospital,AK,couldn't check,couldn't check: TLS certificate error (apps.para-hcfs.com),,foundationhealth.org,semi-automatic,https://moqri-lab.org/hospitals/?q=020012
-021310,Maniilaq Health Center,AK,couldn't check,couldn't check: TLS certificate error (apps.para-hcfs.com),,maniilaq.org,semi-automatic,https://moqri-lab.org/hospitals/?q=021310
-021308,Norton Sound Regional Hospital,AK,couldn't check,couldn't check: TLS certificate error (apps.para-hcfs.com),,nortonsoundhealth.org,semi-automatic,https://moqri-lab.org/hospitals/?q=021308
-021304,Petersburg Medical Center,AK,couldn't check,the Hub lists no price file; website refused the crawler: pmcak.org: returned a web page instead of a text file,2 request(s) skipped: the site had stopped answering earlier in the run,pmcak.org,semi-automatic,https://moqri-lab.org/hospitals/?q=021304
-021312,Samuel Simmonds Memorial Hospital,AK,couldn't check,the Hub lists no price file; website refused the crawler: arcticslope.org: no cms-hpt.txt (HTTP 404),many requests (16) across 2 site(s),arcticslope.org,semi-automatic,https://moqri-lab.org/hospitals/?q=021312
-021313,South Peninsula Hospital,AK,couldn't check,couldn't check: TLS certificate error (apps.para-hcfs.com),,sphosp.org,semi-automatic,https://moqri-lab.org/hospitals/?q=021313
-020018,Yukon Kuskokwim Delta Reg Hospital,AK,couldn't check,couldn't check: TLS certificate error (apps.para-hcfs.com),,ykhc.org,semi-automatic,https://moqri-lab.org/hospitals/?q=020018
 010164,Coosa Valley Medical Center,AL,couldn't check,couldn't check: the end of the JSON file: the server would not send just the end; open the file to check it,,cvhealth.net,semi-automatic,https://moqri-lab.org/hospitals/?q=010164
 010780,Eamc - Lanier,AL,file has a problem,"readable, but names another hospital: East Alabama Medical Center",mostly waiting its turn for a busy site shared with other hospitals (9 s),eastalabamahealth.org,semi-automatic,https://moqri-lab.org/hospitals/?q=010780
 010148,Evergreen Medical Center,AL,couldn't check,couldn't check: file link refused automated access (HTTP 403); open it in a browser,,evergreenmedical.org,semi-automatic,https://moqri-lab.org/hospitals/?q=010148
