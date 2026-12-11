@@ -512,3 +512,33 @@ def test_npi_check_judges_registry_records():
     assert len(calls) == 1 and calls[0].endswith("number=1234567893")
     assert nc.npis_of({"npi": "111 222", "file_npis": "222 333"}) == [
         ("111", "Hub"), ("222", "Hub and price file"), ("333", "price file")]
+
+
+def test_a_slow_hospital_is_left_as_a_deferred_placeholder(monkeypatch):
+    pol = rh.Polite(pause=0)
+
+    def slow_check(p, url, h, eins):
+        import time as t
+        p._wait("a.org")
+        t.sleep(0.3)
+        p._wait("a.org")        # over the budget by now
+        return GOOD
+    monkeypatch.setattr(rh, "check_file", slow_check)
+    row = ah.audit_one(pol, dict(HOSP, txt_check="pass"), [], set(), time_limit=0.1)
+    assert row["audit"] == ah.DEFERRED and row["agrees"] == "" and "--deferred" in row["detail"]
+    assert row["requests"] == 1 and float(row["seconds"]) >= 0.3
+    assert rh._current.deadline is None
+    row = ah.audit_one(pol, dict(HOSP, txt_check="pass"), [], set(), time_limit=0)
+    assert row["audit"] == ah.CONFIRMED
+
+
+def test_waiting_for_a_busy_site_does_not_count_against_the_budget(monkeypatch):
+    pol = rh.Polite(pause=0.3)
+
+    def check(p, url, h, eins):
+        for _ in range(3):
+            p._wait("busy.org")     # 0.6 s of polite waiting in all
+        return GOOD
+    monkeypatch.setattr(rh, "check_file", check)
+    row = ah.audit_one(pol, dict(HOSP, txt_check="pass"), [], set(), time_limit=0.2)
+    assert row["audit"] == ah.CONFIRMED

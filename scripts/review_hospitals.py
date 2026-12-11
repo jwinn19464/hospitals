@@ -118,6 +118,10 @@ class Stopped(Exception):
     """The person asked to stop."""
 
 
+class OverTime(Exception):
+    """This hospital has used its time budget (the audit's --time-limit); it is left for later."""
+
+
 def listen_for_stop(what: str = "the crawler"):
     """Type q + Enter to stop; Ctrl+C does the same, twice exits at once."""
     import os
@@ -168,6 +172,11 @@ class Polite:
         with self._lock:
             t = self._last.get(host, 0) + self.pause - time.monotonic()
             self._last[host] = time.monotonic() + max(t, 0)
+        dl = getattr(_current, "deadline", None)
+        if dl is not None:
+            if time.monotonic() > dl[0]:
+                raise OverTime()
+            dl[0] += max(t, 0)      # waiting our turn for a busy site doesn't count against the budget
         st = getattr(_current, "stats", None)
         if st is not None:      # timing for the audit: requests per site and time spent waiting politely
             st["requests"] += 1

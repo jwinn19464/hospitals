@@ -51,6 +51,7 @@ OUT_OF_DATE = "out of date"                # readable, names this hospital, but 
 PROBLEM = "file has a problem"             # readable or not, it is not a good file for this hospital
 NO_FILE = "no file found"
 BLOCKED = "couldn't check"                 # refused, unreachable, or a zip we could not look inside
+DEFERRED = "deferred"                      # took longer than --time-limit; a placeholder, finished by --deferred
 EXEMPT = "exempt"
 
 
@@ -114,7 +115,7 @@ def file_problem(f: dict) -> str:
 
 def compare(hub_status: str, audit: str) -> str:
     """'yes' when the audit agrees with the Hub's status, 'no' when it does not, '' when it can't say."""
-    if audit in (BLOCKED, EXEMPT):
+    if audit in (BLOCKED, EXEMPT, DEFERRED):
         return ""
     good = audit in (CONFIRMED, FOUND_OTHER, OUT_OF_DATE)   # a readable file for this hospital exists
     if hub_status == "pass":
@@ -124,14 +125,25 @@ def compare(hub_status: str, audit: str) -> str:
     return ""
 
 
-def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False) -> dict:
-    """The audit of one hospital, timed: how long it took, how many requests went to how many sites."""
+def audit_one(pol, h: dict, leads: list[str], eins: set[str], deep: bool = False, time_limit: float = 0) -> dict:
+    """The audit of one hospital, timed: how long it took, how many requests went to how many sites.
+    With a time_limit (seconds of work, not counting turns waited for a busy site), a hospital that
+    runs over is left as a 'deferred' placeholder row, to be finished later with --deferred."""
     stats = {"requests": 0, "by_host": {}, "waited": 0.0, "file": None}
     rh._current.stats, t0 = stats, time.monotonic()
+    rh._current.deadline = [t0 + time_limit] if time_limit else None
     try:
         row = _audit_one(pol, h, leads, eins, deep, stats)
+    except rh.OverTime:
+        row = finish({"ccn": h["ccn"], "npi": h.get("npis", "") or h.get("npi", ""), "name": h["name"],
+                      "city": h["city"], "state": h["state"], "facility_type": h.get("facility_type", ""),
+                      "hub_status": h.get("txt_check", ""), "hub_reason": h.get("txt_check_reason", ""),
+                      "hub_website": h.get("hpt_txt_domain", ""), "hub_file": h.get("mrf_url", ""),
+                      "hub_file_updated": h.get("mrf_last_updated_on", ""), "audit": DEFERRED,
+                      "detail": f"left for later: still working after {time_limit:g} s; finish it with --deferred"})
     finally:
         rh._current.stats = None
+        rh._current.deadline = None
     row.update(seconds=f"{time.monotonic() - t0:.1f}", requests=stats["requests"], sites_contacted=len(stats["by_host"]),
                most_requests_one_site=max(stats["by_host"].values(), default=0), seconds_waiting=f"{stats['waited']:.1f}",
                file_seconds="" if stats["file"] is None else f"{stats['file']:.1f}")
@@ -255,7 +267,7 @@ def summary(path: Path) -> str:
         rows = list(csv.DictReader(f))
     lines = [f"# Hub audit: {len(rows)} hospitals checked", "",
              "Rows: the Hub's status. Columns: what the audit found.", ""]
-    outcomes = [CONFIRMED, OUT_OF_DATE, FOUND_OTHER, PROBLEM, NO_FILE, BLOCKED, EXEMPT]
+    outcomes = [CONFIRMED, OUT_OF_DATE, FOUND_OTHER, PROBLEM, NO_FILE, BLOCKED, DEFERRED, EXEMPT]
     statuses = sorted({r["hub_status"] or "(none)" for r in rows})
     grid = Counter((r["hub_status"] or "(none)", r["audit"]) for r in rows)
     lines.append("| Hub status | " + " | ".join(outcomes) + " | total |")
@@ -263,6 +275,10 @@ def summary(path: Path) -> str:
     for s in statuses:
         cells = [grid[(s, o)] for o in outcomes]
         lines.append(f"| {s} | " + " | ".join(str(c) for c in cells) + f" | {sum(cells)} |")
+    deferred = sum(1 for r in rows if r["audit"] == DEFERRED)
+    if deferred:
+        lines += ["", f"{deferred} hospitals were left for later (deferred: over the time limit). "
+                      f"Finish them with: python scripts/audit_hub.py --deferred"]
     agree = Counter(r["agrees"] for r in rows)
     lines += ["", f"Agrees with the Hub: {agree['yes']}. Disagrees: {agree['no']}. Can't say: {agree['']}.", ""]
     for title, which in (("Kinds of file problems", PROBLEM), ("Why some couldn't be checked", BLOCKED)):
@@ -425,7 +441,12 @@ def main(argv=None):
     ap.add_argument("--ccn", nargs="*", help="only these CCNs")
     ap.add_argument("--state", default="", help="only one state, e.g. GA")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=8,
+                    help="hospitals at a time (default 8); requests to any one website stay 1 s apart whatever this is")
+    ap.add_argument("--time-limit", type=float, default=60,
+                    help="seconds of work per hospital before it is left as a 'deferred' placeholder (0 = no limit)")
+    ap.add_argument("--deferred", action="store_true",
+                    help="finish the hospitals left as 'deferred', with no time limit")
     ap.add_argument("--deep", action="store_true", help="run the full website review for every hospital")
     ap.add_argument("--include-exempt", action="store_true",
                     help="also list exempt and possibly exempt hospitals (left out by default, as on the site)")
@@ -527,6 +548,8 @@ def main(argv=None):
         path.with_name("audit-summary.md").write_text(text, encoding="utf-8")
         print(text)
         return
+    if a.deferred:
+        a.outcome, a.time_limit = DEFERRED, 0
     ccns = set(a.ccn) if a.ccn else None
     if a.outcome:
         if not path.exists():
@@ -564,8 +587,10 @@ def main(argv=None):
         if rh.STOP.is_set():
             raise rh.Stopped()
         started[h["ccn"]] = time.monotonic()
-        return audit_one(pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set()), a.deep)
+        return audit_one(pol, h, leads.get(h["ccn"], []), eins.get(h["ccn"], set()), a.deep, a.time_limit)
 
+    if a.time_limit:
+        print(f"  A hospital still working after {a.time_limit:g} s is left as 'deferred'; finish those later with --deferred.")
     print(f"Auditing {len(hs)} hospitals, {a.workers} at a time. Saved as each finishes, to {path}. "
           f"Ctrl+C stops; run again to go on.", flush=True)
     rh.listen_for_stop("the audit")
