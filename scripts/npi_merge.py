@@ -356,11 +356,12 @@ def plots(rows: list[dict], folder: Path) -> list[Path]:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--plots", action="store_true")
+    ap.add_argument("--run", metavar="NAME", default="", help="merge a separate run made with audit_hub.py --run NAME")
     a = ap.parse_args(argv)
-    review = rh.REVIEW_DIR
+    npi_path = rh.REVIEW_DIR / "npi-check.csv"          # NPIs don't depend on the run, so one check serves all
+    review = rh.REVIEW_DIR / "runs" / a.run if a.run else rh.REVIEW_DIR
     with (review / "audit.csv").open(newline="", encoding="utf-8") as f:
         audit = list(csv.DictReader(f))
-    npi_path = review / "npi-check.csv"
     if not npi_path.exists():
         print("No npi-check.csv yet: run python scripts/npi_check.py first.")
         return

@@ -578,3 +578,28 @@ def test_npi_merge_adds_the_other_reasons():
     got = [(r["shared_website"], r["hospitals_on_website"], r["file_on_other_site"], r["file_lists_several"]) for r in rows]
     assert got == [("yes", 2, "no", "no"), ("yes", 2, "yes", "yes"), ("no", 1, "no", "no")]
     assert rows[0]["system"] == "Encompass"
+
+
+def test_a_named_run_keeps_its_own_files_and_runs_compare(monkeypatch, tmp_path):
+    cat = tmp_path / "catalog.csv"
+    with cat.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(HOSP) + ["address"], extrasaction="ignore")
+        w.writeheader()
+        for c in ("000001", "000002"):
+            w.writerow(dict(HOSP, ccn=c, txt_check="pass"))
+    for k, v in (("CATALOG", cat), ("REVIEW_DIR", tmp_path), ("load_leads", lambda: {}), ("load_eins", lambda: {}),
+                 ("listen_for_stop", lambda *a, **k: None)):
+        monkeypatch.setattr(rh, k, v)
+    _fake(monkeypatch, GOOD)
+    ah.main(["--workers", "1"])
+    ah.main(["--workers", "1", "--run", "w16"])
+    assert (tmp_path / "audit.csv").exists() and (tmp_path / "runs" / "w16" / "audit.csv").exists()
+    assert (tmp_path / "runs" / "w16" / "audit-summary.md").exists()
+    assert ah.audit_path() == tmp_path / "runs" / "w16" / "audit.csv"
+    ah.main(["--summary"])                       # without --run, back to the main file
+    assert ah.audit_path() == tmp_path / "audit.csv"
+    from scripts import compare_runs as cr
+    monkeypatch.setattr(cr.ah, "RUN_DIR", None)
+    monkeypatch.setattr(cr.ah.rh, "REVIEW_DIR", tmp_path)
+    rows = cr.compare(cr.read(tmp_path / "audit.csv"), cr.read(tmp_path / "runs" / "w16" / "audit.csv"), "main", "w16")
+    assert [r["result_changed"] for r in rows] == ["no", "no"] and "seconds_w16" in rows[0]
