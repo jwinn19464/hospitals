@@ -1,17 +1,17 @@
-# Hub audit: 5842 hospitals checked
+# Hub audit: 5845 hospitals checked
 
 Rows: the Hub's status. Columns: what the audit found.
 
 | Hub status | confirmed | out of date | found a different file | file has a problem | no file found | couldn't check | deferred | exempt | total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| blocked | 104 | 2 | 100 | 15 | 0 | 321 | 0 | 0 | 542 |
-| fail | 25 | 0 | 57 | 27 | 0 | 62 | 0 | 0 | 171 |
+| blocked | 104 | 2 | 101 | 15 | 0 | 321 | 0 | 0 | 543 |
+| fail | 25 | 0 | 59 | 27 | 0 | 62 | 0 | 0 | 173 |
 | pass | 3568 | 36 | 70 | 88 | 0 | 745 | 0 | 0 | 4507 |
 | unknown | 99 | 3 | 97 | 67 | 78 | 278 | 0 | 0 | 622 |
 
-Next stage: 1681 for the semi-automatic review window, 0 to finish automatically; 4161 settled. Lists: python scripts/audit_hub.py --stage-lists
+Next stage: 1681 for the semi-automatic review window, 0 to finish automatically; 4164 settled. Lists: python scripts/audit_hub.py --stage-lists
 
-Agrees with the Hub: 3861. Disagrees: 575. Can't say: 1406.
+Agrees with the Hub: 3861. Disagrees: 578. Can't say: 1406.
 
 
 ## Kinds of file problems
@@ -73,7 +73,7 @@ Agrees with the Hub: 3861. Disagrees: 575. Can't say: 1406.
 - 154061 Medical Behavioral Hospital - Mishawaka (IN), Hub pass: readable, but the file does not clearly name this hospital: Medical Behavioral Hospital of Michigan, LLC
 - ... and 63 more in audit.csv
 
-## Hub doesn't pass, but the audit found a readable file for this hospital: 487
+## Hub doesn't pass, but the audit found a readable file for this hospital: 490
 
 - 021314 Southeast Alaska Regional Health Consortium (AK), Hub unknown: the Hub's file is readable and names this hospital
 - 013029 Encompass Health Rehabilitation Hospital North  Al (AL), Hub unknown: the Hub's file is readable and names this hospital
@@ -100,9 +100,9 @@ Agrees with the Hub: 3861. Disagrees: 575. Can't say: 1406.
 - 040088 South Arkansas Regional Hospital Llc (AR), Hub fail: no: file link answers HTTP 404; the website review found https://app-bhns01saas32d4fp001.cms.optimizely.com/globalassets/documents/hospital-charges/710236856_bhmc-eldorad
 - 034029 Oasis Behavioral Health Hospital (AZ), Hub blocked: the Hub's file is readable and names this hospital
 - 033038 Globalrehab - Scottsdale, Llc (AZ), Hub unknown: the Hub lists no price file; the website review found https://resources.selectmedical.com/pricing-transparency/inpatient-rehabilitation/27-4160293_GlobalRehab-Scottsdale_
-- ... and 462 more in audit.csv
+- ... and 465 more in audit.csv
 
-## Hub's file link should change (another hospital's, a web page, ...): a good file found elsewhere: 324
+## Hub's file link should change (another hospital's, a web page, ...): a good file found elsewhere: 327
 
 - 010034 Community Hospital Inc (AL), Hub blocked: the Hub lists no price file; the website review found http://www.chal.org/STANDARD_CHARGES_COMMUNITY_HOSPITAL_INC_2026.csv
 - 010782 Clay County Hospital (AL), Hub pass: no: the link opens a web page, not a data file; the website review found https://www.claycountyhospital.com/docs/636002184_clay-county-hospital_standardcharges.csv.csv
@@ -129,7 +129,7 @@ Agrees with the Hub: 3861. Disagrees: 575. Can't say: 1406.
 - 032002 Select Specialty Hospital-Tucson Northwest (AZ), Hub blocked: the Hub lists no price file; the website review found https://resources.selectmedical.com/pricing-transparency/critical-illness-recovery/81-2297468_Select_Specialty_Hospi
 - 032005 Select Specialty Hospital Arizona (AZ), Hub blocked: the Hub lists no price file; the website review found https://resources.selectmedical.com/pricing-transparency/critical-illness-recovery/25-1813117_Select_Specialty_Hospi
 - 053039 California Rehabilitation Institute, Llc (CA), Hub blocked: the Hub lists no price file; the website review found https://resources.selectmedical.com/pricing-transparency/inpatient-rehabilitation/61-1725865_California_Rehab_Instit
-- ... and 299 more in audit.csv
+- ... and 302 more in audit.csv
 
 ## Out of date (last updated over a year ago): 41
 
