@@ -3,7 +3,7 @@
     python scripts/audit_stats.py                    # five-number summary of time per category -> data/review/time-by-category.csv/.md
     python scripts/audit_stats.py --plots            # also charts -> data/review/plots/*.png (needs matplotlib)
     python scripts/audit_stats.py --outliers         # list the unusually slow ones -> data/review/outliers.csv
-    python scripts/audit_stats.py --rerun-outliers   # audit them again into rerun/audit.csv, and compare side by side
+    python scripts/audit_stats.py --rerun-outliers   # audit them again into runs/<name>/, and compare side by side
 
 Times come from the timed audit.csv (the `seconds` column). Free-text columns (hub_reason, detail,
 file_verdict) are grouped by kind, without website names, dates or counts, so alike rows count together.
@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audit_hub as ah  # noqa: E402
 
 COLUMNS = ["hub_status", "hub_reason", "audit", "agrees", "detail", "file_verdict", "website_verdict",
-           "requests", "sites_contacted", "most_requests_one_site"]
+           "requests", "sites_contacted", "most_requests_one_site", "time_note"]
 NUMERIC = {"requests", "sites_contacted", "most_requests_one_site"}
 HOST = re.compile(r"\b[\w-]+(\.[\w-]+)*\.(com|org|net|edu|gov|us|info|health|care|io|co)\b", re.I)
 
@@ -36,6 +36,8 @@ def kind_of_text(col: str, v: str) -> str:
     v = (v or "").strip()
     if not v:
         return "(blank)"
+    if col == "time_note":
+        return re.sub(r"\s*\(.*|:.*", "", v)[:60]
     if col == "detail":
         return ah.kind(v) or "(blank)"
     v = v.split(";")[0]
@@ -112,14 +114,17 @@ def outliers(rows: list[dict]) -> tuple[float, list[dict]]:
     return cut, sorted((r for r in rows if r["_s"] > cut), key=lambda r: -r["_s"])
 
 
-def rerun(slow: list[dict]) -> Path:
-    """Audit the outliers again into data/review/rerun/audit.csv, leaving audit.csv as it was."""
-    folder = ah.audit_path().parent / "rerun"
+def rerun(slow: list[dict], name: str = "") -> Path:
+    """Audit the outliers again into data/review/runs/<name>/audit.csv, leaving every earlier file as it was.
+    The name defaults to outliers-<date>-<time>, so each re-run gets its own folder."""
+    import datetime as dt
+    name = name or "outliers-" + dt.datetime.now().strftime("%Y%m%d-%H%M")
+    folder = ah.run_dir(name)
     run_before = ah.RUN_DIR
-    folder.mkdir(exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
     new_path = folder / "audit.csv"
     if new_path.exists():
-        new_path.unlink()
+        raise SystemExit(f"{new_path} already exists; pick another name with --as, so it isn't overwritten.")
     print(f"\nRe-running {len(slow)} outliers into {new_path} ...")
     real = ah.audit_path
     ah.audit_path = lambda: new_path
@@ -131,8 +136,8 @@ def rerun(slow: list[dict]) -> Path:
     return new_path
 
 
-COMPARE = ["seconds", "requests", "sites_contacted", "most_requests_one_site", "seconds_waiting", "audit", "agrees",
-           "detail", "checked_at"]
+COMPARE = ["seconds", "time_note", "slowest_request_seconds", "timeouts", "cut_off", "requests", "sites_contacted",
+           "most_requests_one_site", "seconds_waiting", "audit", "agrees", "detail", "checked_at"]
 
 
 def compare(old_rows: list[dict], new_path: Path, out: Path) -> int:
@@ -241,6 +246,8 @@ def main(argv=None):
     ap.add_argument("--plots", action="store_true")
     ap.add_argument("--outliers", action="store_true")
     ap.add_argument("--rerun-outliers", action="store_true")
+    ap.add_argument("--as", dest="as_name", default="", metavar="NAME",
+                    help="with --rerun-outliers: the name of the new run folder (default outliers-<date>-<time>)")
     ap.add_argument("--run", metavar="NAME", default="", help="a separate run made with audit_hub.py --run NAME")
     a = ap.parse_args(argv)
     ah.RUN_DIR = ah.run_dir(a.run) if a.run else None
@@ -275,7 +282,8 @@ def main(argv=None):
     print(f"\n-> {out}\n-> {path.with_name('time-by-category.md')} (every column)")
     cut, slow = outliers(rows)
     if a.outliers or a.rerun_outliers:
-        cols = ["ccn", "name", "state", "seconds", "requests", "sites_contacted", "most_requests_one_site", "audit", "detail"]
+        cols = ["ccn", "name", "state", "seconds", "time_note", "slowest_request_seconds", "slowest_request_site", "timeouts",
+                "cut_off", "skipped_dead_site", "requests", "sites_contacted", "most_requests_one_site", "audit", "detail"]
         o = path.with_name("outliers.csv")
         with o.open("w", newline="", encoding="utf-8-sig") as f:
             w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
@@ -285,8 +293,8 @@ def main(argv=None):
         for r in slow[:15]:
             print(f"  {r['ccn']} {r['name'][:40]:40} {r['_s']:7.0f} s  {r.get('requests', '')} requests  {r['audit']}")
     if a.rerun_outliers and slow:
-        new_path = rerun(slow)
-        cmp = path.with_name("outliers-compare.csv")
+        new_path = rerun(slow, a.as_name)
+        cmp = new_path.parent / "outliers-compare.csv"
         n = compare(slow, new_path, cmp)
         print(f"\nNew results: {new_path}\nSide by side ({n} hospitals): {cmp}\n(audit.csv still holds the original results.)")
     if a.plots:
