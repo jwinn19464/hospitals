@@ -725,3 +725,16 @@ def test_the_next_hospital_starts_clean(site, tmp_path, monkeypatch):
     assert seen_at_start["tabs"] == 1, seen_at_start
     assert seen_at_start["file"] == "" and seen_at_start["seen"] == [], seen_at_start
     assert all("/price" not in s.get("url", "") for s in seen_at_start["path"]), seen_at_start
+
+
+def test_a_skipped_hospital_keeps_its_notes_and_brings_them_back(tmp_path):
+    out = tmp_path / "d.csv"
+    hs = [dict(ccn="010164", name="Coosa Valley Medical Center", state="AL")]
+    a = ar.Assist(hs, "r", out=out)
+    a.website = "cvhealth.net"
+    a.mark({"note": "price page says updated 2026-04", "findings": ["newer_file"], "by_hand": True})
+    a.skipped()
+    b = ar.Assist(hs, "r", out=out)                 # reopened later with --ccn 010164 --redo
+    st = b.state()
+    assert st["prefill"]["note"] == "price page says updated 2026-04" and st["prefill"]["f"] == ["newer_file"]
+    assert st["saved"].endswith("skipped") and b.website == "cvhealth.net"

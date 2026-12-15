@@ -176,6 +176,13 @@ class Assist:
         if self.out and self.out.exists():
             with self.out.open(newline="", encoding="utf-8") as f:
                 self.saved = next((r for r in csv.DictReader(f) if r["ccn"].zfill(6) == self.h["ccn"].zfill(6)), {})
+        if not self.saved:          # skipped before? its notes and findings come back too
+            skip = self.last_skip()
+            if skip:
+                self.saved = {"reviewed_on": skip.get("date", ""), "method": "skipped", "notes": skip.get("note", ""),
+                              "findings": skip.get("findings", ""), "new_name": skip.get("new_name", ""),
+                              "source": skip.get("source", ""), "website": skip.get("website", ""),
+                              "price_page": skip.get("price_page", ""), "price_file": skip.get("file", "")}
         if not self.saved:
             return
         sv = self.saved
@@ -186,7 +193,20 @@ class Assist:
         self.shared = SHARED_NOTE in sv.get("notes", "")
         self.findings = finding_labels(sv.get("findings", ""))
         self.new_name, self.source = sv.get("new_name", ""), sv.get("source", "")
-        self.by_hand = method_of(sv) in (HAND, BOTH)
+        self.by_hand = sv.get("method") != "skipped" and method_of(sv) in (HAND, BOTH)
+
+    def last_skip(self) -> dict:
+        p = (self.out.parent / SKIPS.name) if self.out else None
+        last = {}
+        if p and p.exists():
+            for line in p.read_text(encoding="utf-8").splitlines():
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if str(r.get("ccn", "")).zfill(6) == self.h["ccn"].zfill(6):
+                    last = r
+        return last
 
     def saved_note(self) -> str:
         """The person's own words in the saved note (without what the tool adds)."""
@@ -196,6 +216,7 @@ class Assist:
     def mark(self, d: dict) -> None:
         """Findings, new name and source sent with Save, Not sure or Skip."""
         self.by_hand = bool(d.get("by_hand"))
+        self.note = (d.get("note") or "").strip()
         self.findings = finding_labels(d.get("findings") or [])
         self.new_name = (d.get("new_name") or "").strip()
         self.source = (d.get("source") or "").strip()
@@ -216,7 +237,9 @@ class Assist:
                 "local": self.local.name if self.local else "",
                 "path": [step_label(x) for x in self.path], "backtracks": self.backtracks, "result": self.result, "seen": self.seen[-6:],
                 "checks": FILE_CHECKS, "findings": list(FINDINGS.items()), "can_back": self.i > 0,
-                "saved": (f"{self.saved.get('reviewed_on', '')}, {method_of(self.saved)}" if self.saved else ""),
+                "saved": (f"{self.saved.get('reviewed_on', '')}, "
+                          f"{'skipped' if self.saved.get('method') == 'skipped' else method_of(self.saved)}"
+                          if self.saved else ""),
                 "saved_fc": self.saved.get("file_check", ""),
                 "prefill": {"f": [k for k, t in FINDINGS.items() if t.split(" (put")[0] in self.findings],
                             "name": self.new_name, "src": self.source, "note": self.saved_note() if self.saved else "",
@@ -345,7 +368,9 @@ class Assist:
         rec = {"ccn": self.h["ccn"], "name": self.h.get("name", ""), "date": dt.date.today().isoformat(),
                "reviewer": self.reviewer, "last_page": self.path[-1]["url"] if self.path else "",
                "machine_log": self.log[-3:], "took_over": any(x.get("by") == "machine" for x in self.path),
-               "findings": "; ".join(self.findings), "new_name": self.new_name, "source": self.source}
+               "findings": "; ".join(self.findings), "new_name": self.new_name, "source": self.source,
+               "note": getattr(self, "note", ""), "website": self.website, "price_page": self.price_page,
+               "file": self.file}
         self.out.parent.mkdir(parents=True, exist_ok=True)
         with (self.out.parent / SKIPS.name).open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
@@ -411,7 +436,9 @@ class Assist:
                 "machine_said": self.result.get("verdict", ""), "how_checked": self.how,
                 "path": json.dumps(self.path_record()["steps"]),
                 "method": BOTH if self.by_hand and self.method == SEMI else self.method,
-                "findings": "; ".join(self.findings), "new_name": self.new_name, "source": self.source}
+                "findings": "; ".join(self.findings), "new_name": self.new_name, "source": self.source,
+               "note": getattr(self, "note", ""), "website": self.website, "price_page": self.price_page,
+               "file": self.file}
 
     def path_record(self) -> dict:
         """The path from the hospital's own site to the file (searches before it kept as one step)."""
