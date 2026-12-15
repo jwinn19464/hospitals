@@ -786,3 +786,30 @@ def test_npi_cache_keeps_no_contact_details(tmp_path, monkeypatch):
     assert nc.judge(h, "1", c["1"])["verdict"] == "matches"
     row = nc.judge(h, "2", c["2"])
     assert row["verdict"] == "an individual's NPI, not the hospital's" and row["registry_name"] == ""
+
+
+def test_window_results_verify_the_audit_and_show_which_stage_settles_each_kind():
+    from scripts import verify_stages as vs
+    hub = "https://hospitalpricedisclosure.com/download.aspx?pi=MSUeBlEDa5IuGv7pgRxC7A*-*"
+    audit = [dict(ccn="330103", name="Olean", state="NY", audit="confirmed", hub_file=hub, detail="ok", requests="1"),
+             dict(ccn="310060", name="Warren", state="NJ", audit="found a different file", requests="3",
+                  hub_file="https://www.slhn.org/pdf/22-1494454_x_standardcharges.ashx",
+                  detail="no: 404; the website review found https://www.slhn.org/files/22-1494454_x_standardcharges.ashx"),
+             dict(ccn="020008", name="Bartlett", state="AK", audit="couldn't check", requests="1",
+                  detail="couldn't check: TLS certificate error (apps.para-hcfs.com)"),
+             dict(ccn="370244", name="Council Oak", state="OK", audit="couldn't check", requests="1",
+                  detail="website refused the crawler"),
+             dict(ccn="024002", name="API", state="AK", audit="no file found", requests="0", detail="needs a person")]
+    dec = {"330103": dict(website_decision="current", file_check="readable", method="semi-automatic",
+                          price_file=hub.replace("download.aspx?pi=", "Download.aspx?pxi=")),
+           "310060": dict(website_decision="current", file_check="readable", method="semi-automatic",
+                          price_file="https://www.slhn.org/files/22-1494454_x_standardcharges.ashx"),
+           "020008": dict(website_decision="current", file_check="readable", method="semi-automatic", price_file="x")}
+    rows = {r["ccn"]: r for r in vs.build(audit, dec, skips={"370244"}, hand={"024002": "spot check: audit right"})}
+    assert rows["330103"]["verification"] == "verified"             # ?pi= and ?pxi= for one file
+    assert rows["310060"]["verification"] == "verified"             # the window used the file the audit found
+    assert rows["020008"]["why_not_automatic"] == "security certificate"
+    assert rows["020008"]["settled_by"] == "semi-automatic"
+    assert rows["370244"]["settled_by"] == "manual only (waiting)" and rows["370244"]["window"] == "skipped"
+    assert rows["024002"]["why_not_automatic"] == "no website known" and rows["024002"]["checked_by"] == "by hand"
+    assert rows["330103"]["settled_by"] == "automatic"

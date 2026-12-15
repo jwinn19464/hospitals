@@ -616,3 +616,22 @@ def test_a_vendor_the_crawler_cant_read_goes_on_the_sheet_with_its_links(tmp_pat
     assert [r["ccn"] for r in got["saved"]] == ["020024"]
     assert got["saved"][0]["price_file"] == link and got["saved"][0]["website_decision"] == "current"
     assert got["waiting"] == 1 and not got["missing"]          # 020025 not downloaded yet: no fuss
+
+
+def test_each_decision_says_how_it_was_made(tmp_path):
+    # Semi-automatic (the review window), by hand (the manual sheet, a handed-over file), or both.
+    out = tmp_path / "assisted-decisions.csv"
+    h = [dict(ccn="020008", name="Bartlett Regional Hospital", state="AK", website_now="bartletthospital.org")]
+    win = ar.Assist(h, "r", out=out)
+    win.website = "bartletthospital.org"
+    win.save(win.decision("readable"))
+    rows = list(csv.DictReader(out.open(encoding="utf-8")))
+    assert rows[0]["method"] == ar.SEMI
+    semi = tmp_path / "semi-auto" / "results.csv"
+    assert [r["ccn"] for r in csv.DictReader(semi.open(encoding="utf-8-sig"))] == ["020008"]
+    hand = ar.Assist(h, "r", out=out, method=ar.HAND)
+    hand.website = "bartletthospital.org"
+    hand.save(hand.decision("readable"))
+    assert list(csv.DictReader(out.open(encoding="utf-8")))[0]["method"] == ar.BOTH
+    assert ar.method_of({"notes": "x; from the manual sheet"}) == ar.HAND
+    assert ar.method_of({"how_checked": "read from your download (a.csv)", "path": "[]"}) == ar.SEMI

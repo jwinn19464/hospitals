@@ -51,7 +51,24 @@ SKIPS = rh.REVIEW_DIR / "skips.jsonl"      # hospitals skipped in the window: th
 DOWNLOADS = rh.REVIEW_DIR / "downloads"    # files you download in the window, named <CCN>_<file name>
 PROFILE = rh.REVIEW_DIR / "browser-profile"
 COLS = ["ccn", "name", "website_decision", "website", "file_check", "notes", "reviewer", "reviewed_on",
-        "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked", "path"]
+        "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked", "path", "method"]
+SEMI, HAND, BOTH = "semi-automatic", "by hand", "both"
+SEMI_DIR = rh.REVIEW_DIR / "semi-auto"     # semi-auto/results.csv: every hospital checked in the review window
+
+
+def method_of(row: dict) -> str:
+    """How a saved decision was made. Rows saved before the column existed: a file handed over or a
+    manual-sheet row was by hand; anything else came from the review window."""
+    if row.get("method"):
+        return row["method"]
+    if "from the manual sheet" in row.get("notes", "") or (row.get("how_checked") == "file you provided"
+                                                           and not row.get("path")):
+        return HAND
+    return SEMI
+
+
+def merged_method(old: str, new: str) -> str:
+    return new if not old or old == new else BOTH
 FILE_CHECKS = {"readable": "Opens, CSV or JSON, has this hospital's prices",
                "other_hospital": "Belongs to another hospital or only the system",
                "not_readable": "Not machine readable (PDF, web page, broken)",
@@ -82,8 +99,9 @@ class Assist:
     so it can be tested on its own."""
 
     def __init__(self, hospitals: list[dict], reviewer: str = "", eins=None, sess=None, out: Path = OUT,
-                 start: str = "search"):
+                 start: str = "search", method: str = SEMI):
         self.hs, self.i, self.reviewer, self.out, self.start = hospitals, 0, reviewer, out, start
+        self.method = method
         self.eins = eins or {}
         self.pol = rh.Polite(sess, pause=0.5)
         self.browser_sess = None         # set by the window: a session carrying the browser's cookies
@@ -309,7 +327,7 @@ class Assist:
                 "reviewer": self.reviewer, "reviewed_on": dt.date.today().isoformat(),
                 "price_page": self.price_page, "price_file": self.file, "cms_hpt_lists": self.hpt,
                 "machine_said": self.result.get("verdict", ""), "how_checked": self.how,
-                "path": json.dumps(self.path_record()["steps"])}
+                "path": json.dumps(self.path_record()["steps"]), "method": self.method}
 
     def path_record(self) -> dict:
         """The path from the hospital's own site to the file (searches before it kept as one step)."""
@@ -332,12 +350,14 @@ class Assist:
         old = {}
         if self.out.exists():
             with self.out.open(newline="", encoding="utf-8") as f:
-                old = {r["ccn"]: r for r in csv.DictReader(f)}
-        old[row["ccn"]] = row
+                old = {r["ccn"]: dict(r, method=method_of(r)) for r in csv.DictReader(f)}
+        prev = old.get(row["ccn"], {}).get("method", "")
+        old[row["ccn"]] = dict(row, method=merged_method(prev, row.get("method") or SEMI))
         with self.out.open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=COLS)
+            w = csv.DictWriter(f, fieldnames=COLS, extrasaction="ignore")
             w.writeheader()
             w.writerows(old.values())
+        write_semi_auto(old.values(), self.out.parent / SEMI_DIR.name / "results.csv")
 
     def next(self):
         self.i += 1
@@ -750,6 +770,22 @@ def looks_like_price_file(url: str, headers: dict) -> bool:
     return named and ("json" in ctype or bool(PRICE_EXT.search(low)))
 
 
+def write_semi_auto(rows, path: Path) -> None:
+    """semi-auto/results.csv: the hospitals checked in the review window (alone or as well as by hand)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=COLS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(r for r in rows if method_of(r) in (SEMI, BOTH))
+
+
+def done_semi_auto(out: Path = OUT) -> set[str]:
+    if not out.exists():
+        return set()
+    with out.open(newline="", encoding="utf-8") as f:
+        return {r["ccn"].zfill(6) for r in csv.DictReader(f) if method_of(r) in (SEMI, BOTH)}
+
+
 def hospitals_to_review(ccns=None, verdicts=("needs a person", "blocked: check in a browser")) -> list[dict]:
     rows = []
     if rh.OUT.exists():
@@ -805,7 +841,7 @@ def hand_off(pairs, reviewer: str = "", website: str = "", url: str = "", out: P
         if not hs:
             print(f"  {path.name}: CCN {ccn} not found in the catalog; skipped", file=sys.stderr)
             continue
-        a = Assist(hs, reviewer, eins, out=out)
+        a = Assist(hs, reviewer, eins, out=out, method=HAND)
         a.website = website.lower().removeprefix("https://").removeprefix("http://").removeprefix("www.").split("/")[0]
         r = a.check_local(path, url)
         if path_text:
@@ -971,7 +1007,7 @@ def from_sheet(sheet: Path, downloads: Path, reviewer: str = "", out: Path = OUT
             if not hs:
                 print(f"  {c}: not found in the catalog; skipped", file=sys.stderr)
                 continue
-            a = Assist(hs, reviewer, out=out)
+            a = Assist(hs, reviewer, out=out, method=HAND)
             a.website = r["website"].lower().removeprefix("https://").removeprefix("http://") \
                 .removeprefix("www.").split("/")[0]
             a.how = "your own browser"
@@ -996,6 +1032,10 @@ def main(argv=None):
     ap.add_argument("--from-audit", metavar="RUN", default="",
                     help="the hospitals an audit run sent on to the semi-automatic stage ('main' or a --run name)")
     ap.add_argument("--state", default="", help="with --from-audit: only one state, e.g. GA")
+    ap.add_argument("--every", action="store_true", help="with --from-audit: every hospital in that run (confirmed "
+                    "ones too), not only those the audit couldn't settle; skips those already done in the window")
+    ap.add_argument("--sample", type=int, default=0, help="with --every: at most this many hospitals per audit "
+                    "result, picked at random (the same each time), to check whether the window confirms the audit")
     ap.add_argument("--all", action="store_true", help="every hospital in the queue not yet decided, not only unsure ones")
     ap.add_argument("--reviewer", default="", help="your GitHub name, saved with each decision")
     ap.add_argument("--chrome", action="store_true", help="use your installed Google Chrome")
@@ -1047,10 +1087,27 @@ def main(argv=None):
         with path.open(newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
         out_s, _ = ah.stage_lists(rows, path.parent)
-        with out_s.open(newline="", encoding="utf-8-sig") as f:
-            a.ccn = [r["ccn"] for r in csv.DictReader(f) if r["stage"] == ah.SEMI and
-                     (not a.state or r["state"] == a.state.upper())]
-        print(f"{len(a.ccn)} hospitals the audit sent on to this stage (list: {out_s})")
+        if a.every:
+            done = set() if a.redo else done_semi_auto()
+            pool = [r for r in sorted(rows, key=lambda r: (r["state"], r["name"]))
+                    if (not a.state or r["state"] == a.state.upper())]
+            if a.sample:
+                import random
+                rng, picked = random.Random(42), []
+                for outcome in sorted({r["audit"] for r in pool}):
+                    group = [r for r in pool if r["audit"] == outcome]
+                    rng.shuffle(group)                    # the same order every time: done ones count first
+                    picked += group[:a.sample]
+                pool = sorted(picked, key=lambda r: (r["state"], r["name"]))
+            a.ccn = [r["ccn"] for r in pool if r["ccn"] not in done]
+            print(f"{len(a.ccn)} hospitals in run '{a.from_audit}'{' in ' + a.state.upper() if a.state else ''} "
+                  f"not yet checked in the window ({len(done)} done before)")
+            a.redo = True                    # hand-checked ones get a window check too: they become 'both'
+        else:
+            with out_s.open(newline="", encoding="utf-8-sig") as f:
+                a.ccn = [r["ccn"] for r in csv.DictReader(f) if r["stage"] == ah.SEMI and
+                         (not a.state or r["state"] == a.state.upper())]
+            print(f"{len(a.ccn)} hospitals the audit sent on to this stage (list: {out_s})")
         if not a.ccn:
             return
     hs = hospitals_to_review(a.ccn, verdicts=("better website found", "needs a person", "blocked: check in a browser",
@@ -1073,7 +1130,8 @@ def main(argv=None):
         run(assist, chrome=a.chrome, step_delay=a.step_delay)
     finally:
         rh.log_run("review window", a.from_audit, started, len(hs), not rh.STOP.is_set(),
-                   settings=f"--from-audit {a.from_audit}" if a.from_audit else "")
+                   settings=(f"--from-audit {a.from_audit}" + (" --every" if a.every else "")
+                             + (f" --state {a.state.upper()}" if a.state else "")) if a.from_audit else "")
     print(f"Saved {sum(1 for _ in open(OUT, encoding='utf-8')) - 1 if OUT.exists() else 0} decisions in {OUT}.\n"
           f"Apply them:      python scripts/apply_review.py {OUT.relative_to(rh.ROOT)}\n"
           f"Hand off the rest: python scripts/review_hospitals.py --reason \"uncertain match\" --skip-reviewed")
