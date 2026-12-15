@@ -43,11 +43,32 @@ def cache_path() -> Path:
     return rh.REVIEW_DIR / "npi-cache.json"
 
 
+def slim(rec: dict) -> dict:
+    """Only what the check uses. The registry also returns each organization's authorized official (name,
+    title, phone) and contact e-mail endpoints, and for an individual's NPI the person's name and address:
+    none of that is kept, so no staff contact details end up in the cache or the repo (#30, #70)."""
+    if not rec:
+        return {}
+    basic = rec.get("basic", {})
+    out = {"enumeration_type": rec.get("enumeration_type", ""), "basic": {"status": basic.get("status", "")}}
+    if rec.get("enumeration_type") == "NPI-1":
+        return out
+    out["basic"]["organization_name"] = basic.get("organization_name", "")
+    out["other_names"] = [{"organization_name": o.get("organization_name", "")} for o in rec.get("other_names", [])
+                          if o.get("organization_name")]
+    out["addresses"] = [{k: a.get(k, "") for k in ("address_purpose", "address_1", "city", "state", "postal_code")}
+                        for a in rec.get("addresses", [])]
+    out["taxonomies"] = [{"desc": t.get("desc", ""), "primary": t.get("primary", False)} for t in rec.get("taxonomies", [])]
+    return out
+
+
 def load_cache() -> dict:
+    """The cache, slimmed (an older cache kept whole registry records, contacts included)."""
     try:
-        return json.loads(cache_path().read_text(encoding="utf-8"))
+        c = json.loads(cache_path().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+    return {k: slim(v) for k, v in c.items()}
 
 
 def save_cache(c: dict) -> None:
@@ -65,7 +86,7 @@ def lookup(npi: str, cache: dict, fetch) -> dict | None:
         res = json.loads(raw).get("results") or []
     except ValueError:
         return None
-    cache[npi] = res[0] if res else {}
+    cache[npi] = slim(res[0]) if res else {}
     return cache[npi]
 
 
@@ -78,11 +99,13 @@ def judge(h: dict, npi: str, rec: dict | None) -> dict:
     if not rec:
         return dict(row, in_registry="no", verdict="not in the registry")
     basic = rec.get("basic", {})
-    name = basic.get("organization_name") or " ".join(x for x in (basic.get("first_name"), basic.get("last_name")) if x)
+    name = basic.get("organization_name", "")          # an individual's own name is never shown
     others = [o.get("organization_name", "") for o in rec.get("other_names", []) if o.get("organization_name")]
     addrs = rec.get("addresses", [])
     loc = next((a for a in addrs if a.get("address_purpose") == "LOCATION"), addrs[0] if addrs else {})
     tax = next((t for t in rec.get("taxonomies", []) if t.get("primary")), (rec.get("taxonomies") or [{}])[0])
+    if rec.get("enumeration_type") == "NPI-1":
+        addrs, loc, tax = [], {}, {}
     legal = rh.name_score(h["name"], h.get("city", ""), name) if name else 0      # the registry's own name only
     score = max([legal, *[rh.name_score(h["name"], h.get("city", ""), n) for n in others]])
     zips = {str(a.get("postal_code", ""))[:5] for a in addrs}

@@ -508,7 +508,7 @@ def test_npi_check_judges_registry_records():
     assert nc.judge(h, "1", None)["verdict"].startswith("couldn't check")
     cache, calls = {}, []
     fetch = lambda url: (calls.append(url), '{"result_count":1,"results":[{"number":1}]}')[1]  # noqa: E731
-    assert nc.lookup("1234567893", cache, fetch) == {"number": 1}
+    assert nc.lookup("1234567893", cache, fetch)["enumeration_type"] == ""          # slimmed on the way in
     nc.lookup("1234567893", cache, fetch)
     assert len(calls) == 1 and calls[0].endswith("number=1234567893")
     assert nc.npis_of({"npi": "111 222", "file_npis": "222 333"}) == [
@@ -761,3 +761,28 @@ def test_certificate_errors_keep_their_reason_and_a_dead_site_is_tried_again_lat
     assert "did not answer 2 times" in msg and "timed out" in msg
     pol._dead["rca.elevatepfs.com"][1] -= rh.DEAD_FOR + 1           # five minutes later
     assert pol._gone("rca.elevatepfs.com") == ""
+
+
+def test_npi_cache_keeps_no_contact_details(tmp_path, monkeypatch):
+    # Live (2026-12-15): the registry's records carry each hospital's authorized official (name, title,
+    # phone) and contact e-mails; the cache kept them whole and went into the repo.
+    import json
+    from scripts import npi_check as nc
+    monkeypatch.setattr(nc.rh, "REVIEW_DIR", tmp_path)
+    org = {"enumeration_type": "NPI-2", "basic": {"organization_name": "BARTLETT REGIONAL HOSPITAL", "status": "A",
+           "authorized_official_first_name": "PAT", "authorized_official_telephone_number": "9075551234"},
+           "endpoints": [{"endpoint": "x@example.org"}], "addresses": [{"address_purpose": "LOCATION", "city": "JUNEAU",
+           "state": "AK", "postal_code": "998011234", "telephone_number": "9075550000"}],
+           "taxonomies": [{"desc": "General Acute Care Hospital", "primary": True, "license": "1"}]}
+    person = {"enumeration_type": "NPI-1", "basic": {"first_name": "ANA", "last_name": "DOE", "status": "A"},
+              "addresses": [{"address_1": "1 HOME ST"}]}
+    (tmp_path / "npi-cache.json").write_text(json.dumps({"1": org, "2": person}))
+    c = nc.load_cache()
+    nc.save_cache(c)
+    text = (tmp_path / "npi-cache.json").read_text()
+    for bad in ("PAT", "9075551234", "x@example.org", "9075550000", "ANA", "DOE", "HOME ST"):
+        assert bad not in text
+    h = dict(ccn="020008", name="Bartlett Regional Hospital", city="Juneau", state="AK", zip="99801")
+    assert nc.judge(h, "1", c["1"])["verdict"] == "matches"
+    row = nc.judge(h, "2", c["2"])
+    assert row["verdict"] == "an individual's NPI, not the hospital's" and row["registry_name"] == ""
