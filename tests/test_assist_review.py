@@ -19,6 +19,7 @@ CSV = ("hospital_name,last_updated_on,version,location_name,hospital_address\n"
 PAGES = {
     "/": "<html><body><h1>Reagan Hospital District</h1><p>1300 North Main Big Lake, TX 76932</p>"
          "<nav><a href='/price'>Price Transparency</a></nav></body></html>",
+    "/tab": "<html><body><a href='/price' target='_blank' id='nt'>Prices (opens a new tab)</a></body></html>",
     "/price": "<html><body><a href='/files/756003050_reagan_standardcharges.csv' id='dl'>Hospital Charges Listing "
               "(machine readable format)</a> <a href='/files/other_standardcharges.csv' id='pick'>Other file</a></body></html>",
 }
@@ -690,3 +691,37 @@ def test_back_brings_a_saved_hospital_back_filled_in(tmp_path):
     a.mark({"by_hand": False})                                                    # and unticking takes it back
     a.save(a.decision("readable"), explicit=True)
     assert list(csv.DictReader(out.open(encoding="utf-8")))[0]["method"] == ar.SEMI
+
+
+def test_the_next_hospital_starts_clean(site, tmp_path, monkeypatch):
+    # Live (2026-12-15): after moving on, Take over sometimes showed the hospital before. Its tabs were
+    # left open (Take over reads the newest tab) and its late events (a price-file response) filled in.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    hs = [dict(ccn="451301", name="Reagan Memorial Hospital", state="TX", start_url=site + "/tab"),
+          dict(ccn="999998", name="Another Hospital", state="TX", start_url=site + "/")]
+    a = ar.Assist(hs, "tester", out=tmp_path / "d.csv")
+    seen_at_start = {}
+
+    def opened(p):
+        p.click("#nt")
+        p.wait_for_timeout(500)
+        tab = p.context.pages[-1]
+        tab.wait_for_load_state()
+        tab.click("#dl")                      # the old hospital's file, loading in its own tab
+    steps = {
+        "451301": [("Take over", opened), ("Take over", lambda p: click_panel(p, "Skip"))],
+        "999998": [("Another Hospital", lambda p: seen_at_start.update(
+                        tabs=len(p.context.pages), file=a.file, seen=list(a.seen), path=list(a.path))),
+                   ("Another Hospital", lambda p: click_panel(p, "Skip"))],
+    }
+
+    def person(page):
+        todo = steps[a.h["ccn"]]
+        if todo and todo[0][0] in panel_text(page):
+            todo.pop(0)[1](page)
+
+    ar.run(a, headless=True, profile=tmp_path / "p", script=person, give_up_after=60)
+    assert seen_at_start["tabs"] == 1, seen_at_start
+    assert seen_at_start["file"] == "" and seen_at_start["seen"] == [], seen_at_start
+    assert all("/price" not in s.get("url", "") for s in seen_at_start["path"]), seen_at_start

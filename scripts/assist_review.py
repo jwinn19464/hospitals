@@ -643,19 +643,23 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
     it is called with the page whenever the window is idle."""
     from playwright.sync_api import sync_playwright
 
-    pending: list[tuple[str, str]] = []
+    pending: list[tuple] = []
+    gen = [0]     # which hospital an event belongs to: events from the one before are dropped
+
+    def queue(action, arg):
+        pending.append((action, arg, gen[0]))
 
     def on_act(source, action, arg):
+        if action == "click":     # recorded at once: the page may be leaving
+            c = json.loads(arg)
+            assist.clicked(c.get("text", ""), c.get("href", ""), c.get("where", ""))
+            return assist.state()
         if action != "state":
-            pending.append((action, arg))
+            queue(action, arg)
         if action == "pick":
             assist.picking = not assist.picking
         if action == "stop":
             assist.stop = True
-        if action == "click":     # recorded at once: the page may be leaving
-            c = json.loads(arg)
-            assist.clicked(c.get("text", ""), c.get("href", ""), c.get("where", ""))
-            pending.remove((action, arg))
         return assist.state()
 
     with sync_playwright() as p:
@@ -666,13 +670,13 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
         ctx.add_init_script(PANEL_JS)
 
         def on_download(d):
-            pending.append(("download", d))
+            queue("download", d)
 
         def on_response(r):
             # Watch what the person's browsing loads; flag anything that looks like a price file.
             try:
                 if looks_like_price_file(r.url, r.headers):
-                    pending.append(("seen", r.url))
+                    queue("seen", r.url)
             except Exception:  # noqa: BLE001
                 pass
 
@@ -715,12 +719,12 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
             if helper["next"]:          # a helper tab (cms-hpt.txt): not part of the person's path
                 helper["pages"].add(id(pg))
                 return
-            pg.on("framenavigated", lambda fr: fr == pg.main_frame and pending.append(("nav", (fr.url, ""))))
+            pg.on("framenavigated", lambda fr: fr == pg.main_frame and queue("nav", (fr.url, "")))
             # A link that opens a new tab: the tab has often loaded its first page before we see it,
             # so record that page now, and again once it has its final address.
             if pg.url.startswith("http"):
-                pending.append(("nav", (pg.url, "")))
-            pg.once("domcontentloaded", lambda: pending.append(("nav", (pg.url, ""))))
+                queue("nav", (pg.url, ""))
+            pg.once("domcontentloaded", lambda: queue("nav", (pg.url, "")))
             try:
                 opener = pg.opener()
             except Exception:  # noqa: BLE001
@@ -729,7 +733,7 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                 # Closing the tab and carrying on in the one before it is like going back.
                 def back_to_opener(_p=pg, _o=opener):
                     if not _o.is_closed() and _o.url.startswith("http"):
-                        pending.append(("nav", (_o.url, "")))
+                        queue("nav", (_o.url, ""))
                 pg.on("close", lambda _pg: back_to_opener())
 
         ctx.on("page", watch_nav)
@@ -750,6 +754,24 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
             push()
 
         while assist.i < len(assist.hs):
+            # A clean start for each hospital: close the tabs the one before opened (Take over reads the
+            # newest tab, so an old one left open made it read the hospital before), and drop the events
+            # still on their way from them (a late price-file response filled in the old file).
+            if page.is_closed():
+                page = next((pg for pg in ctx.pages if not pg.is_closed()), None) or ctx.new_page()
+                page.on("download", on_download)
+            for pg in list(ctx.pages):
+                if pg is not page and not pg.is_closed():
+                    try:
+                        pg.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+            try:
+                page.wait_for_timeout(150)          # let the closing tabs' last events arrive, then drop them
+            except Exception:  # noqa: BLE001
+                pass
+            gen[0] += 1
+            pending.clear()
             try:
                 page.goto(assist.start_url(), wait_until="domcontentloaded", timeout=45000)
             except Exception:  # noqa: BLE001  (the reviewer can still type an address)
@@ -774,7 +796,9 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                 if not pending:
                     page.wait_for_timeout(200) if not page.is_closed() else ctx.pages[0].wait_for_timeout(200)
                     continue
-                action, arg = pending.pop(0)
+                action, arg, g = pending.pop(0)
+                if g != gen[0]:
+                    continue
                 cur = next((pg for pg in reversed(ctx.pages) if not pg.is_closed()), page)
                 if action == "takeover":
                     import watch_browser as wb
