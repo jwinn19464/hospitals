@@ -650,3 +650,18 @@ def test_priority_queue_puts_unsettled_hospitals_first_then_a_sample_of_the_rest
     rest = q[len(unsettled):]
     assert len(rest) == 6 and {r["audit"] for r in rest} == {"confirmed", "out of date"}
     assert ar.priority_queue(rows, 3) == q                      # the same sample every time
+
+
+def test_batches_are_numbered_once_and_kept(tmp_path):
+    rows = [dict(ccn=f"{i:06d}", name=f"H{i}", state="AK" if i % 2 else "AL",
+                 audit=["couldn't check", "confirmed"][i % 2]) for i in range(30)]
+    q = ar.priority_queue(rows, 4)
+    b = ar.load_batches(tmp_path, q, 5, "r", 4)
+    assert b["batch_count"] == 4 and b["batches"]["1"] == [r["ccn"] for r in q[:5]]
+    assert b["hospitals"][q[0]["ccn"]] == {"batch": 1, "name": q[0]["name"], "state": q[0]["state"],
+                                           "audit": "couldn't check", "part": "couldn't be settled automatically"}
+    assert b["hospitals"][q[-1]["ccn"]]["part"] == "sample of settled results"
+    again = ar.load_batches(tmp_path, list(reversed(q)), 5, "r", 4)      # kept: numbers don't move
+    assert again["batches"] == b["batches"]
+    prog = ar.batch_progress(b, set(b["batches"]["2"][:3]))
+    assert prog[1][:3] == (2, 3, 5)

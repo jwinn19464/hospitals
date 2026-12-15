@@ -40,7 +40,7 @@ import review_hospitals as rh  # noqa: E402
 import audit_hub as ah  # noqa: E402
 import assist_review as ar  # noqa: E402
 
-COLS = ["ccn", "name", "state", "hub_status", "audit", "detail", "why_not_automatic", "window", "window_file",
+COLS = ["ccn", "batch", "name", "state", "hub_status", "audit", "detail", "why_not_automatic", "window", "window_file",
         "window_note", "findings", "new_name", "source", "hand_check", "checked_by", "verification", "settled_by", "see_on_site"]
 FOUND = re.compile(r"website review found (https?://\S+)")
 NOT_AUTOMATIC = (ah.BLOCKED, ah.DEFERRED, ah.NO_FILE)   # 'no file found' here means no website was known to search
@@ -135,7 +135,7 @@ def build(audit: list[dict], decisions: dict[str, dict], skips: set[str], hand: 
         if c in hand:
             method = ar.merged_method(method if method in (ar.SEMI, ar.HAND, ar.BOTH) else "", ar.HAND) \
                 if method != "semi-automatic (skipped)" else ar.BOTH
-        out.append({"ccn": c, "name": r["name"], "state": r["state"], "hub_status": r.get("hub_status", ""),
+        out.append({"ccn": c, "batch": "", "name": r["name"], "state": r["state"], "hub_status": r.get("hub_status", ""),
                     "audit": r["audit"], "detail": r.get("detail", "")[:200], "why_not_automatic": reason(r),
                     "window": window_word(dec, sk), "window_file": (dec or {}).get("price_file", ""),
                     "window_note": (dec or {}).get("notes", "")[:200], "findings": (dec or {}).get("findings", ""),
@@ -215,6 +215,11 @@ def main(argv=None):
                     c = r["ccn"].zfill(6)
                     hand[c] = "; ".join(x for x in (hand.get(c, ""), f"{r['stage'][2:]}: {r['result']}") if x)
     rows = build(audit, decisions, skips, hand)
+    bpath = folder / "batches.json"
+    if bpath.exists():
+        where = {c: v["batch"] for c, v in json.loads(bpath.read_text(encoding="utf-8"))["hospitals"].items()}
+        for r in rows:
+            r["batch"] = where.get(r["ccn"], "")
     with (folder / "verification.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()

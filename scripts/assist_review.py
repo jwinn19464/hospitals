@@ -863,6 +863,52 @@ def priority_queue(rows: list[dict], per_result: int) -> list[dict]:
     return first + sorted(sample, key=lambda r: (r["state"], r["name"]))
 
 
+def skipped_in_window(skips: Path = SKIPS) -> set[str]:
+    out = set()
+    if skips.exists():
+        for line in skips.read_text(encoding="utf-8").splitlines():
+            try:
+                out.add(str(json.loads(line).get("ccn", "")).zfill(6))
+            except ValueError:
+                pass
+    return out
+
+
+def make_batches(queue: list[dict], size: int, run: str, sample: int) -> dict:
+    """Numbered batches of the queue, in order (unsettled hospitals first, then the sample)."""
+    batches, hospitals = {}, {}
+    for i, r in enumerate(queue):
+        n = i // size + 1
+        part = "couldn't be settled automatically" if r["audit"] in UNSETTLED else "sample of settled results"
+        batches.setdefault(str(n), []).append(r["ccn"])
+        hospitals[r["ccn"]] = {"batch": n, "name": r["name"], "state": r["state"], "audit": r["audit"], "part": part}
+    return {"run": run, "batch_size": size, "sample_per_result": sample, "made_on": dt.date.today().isoformat(),
+            "batch_count": len(batches), "hospitals": hospitals, "batches": batches}
+
+
+def load_batches(folder: Path, queue: list[dict], size: int, run: str, sample: int, remake: bool = False) -> dict:
+    """runs/<RUN>/batches.json. Made once and then kept, so a batch number always means the same
+    hospitals; --rebatch makes it again (after a re-run of the audit, say)."""
+    path = folder / "batches.json"
+    if path.exists() and not remake:
+        return json.loads(path.read_text(encoding="utf-8"))
+    b = make_batches(queue, size, run, sample)
+    path.write_text(json.dumps(b, indent=1), encoding="utf-8")
+    print(f"Made {b['batch_count']} batches of {size} -> {path}")
+    return b
+
+
+def batch_progress(b: dict, done: set[str]) -> list[tuple[int, int, int, str]]:
+    """(batch, done, total, what it holds) for each batch."""
+    out = []
+    for n, ccns in sorted(b["batches"].items(), key=lambda kv: int(kv[0])):
+        parts = {b["hospitals"][c]["part"] for c in ccns}
+        states = sorted({b["hospitals"][c]["state"] for c in ccns})
+        what = " + ".join(sorted(parts)) + f" ({', '.join(states[:4])}{' ...' if len(states) > 4 else ''})"
+        out.append((int(n), sum(c in done for c in ccns), len(ccns), what))
+    return out
+
+
 def done_semi_auto(out: Path = OUT) -> set[str]:
     if not out.exists():
         return set()
@@ -1125,6 +1171,11 @@ def main(argv=None):
                     "ones too), not only those the audit couldn't settle; skips those already done in the window")
     ap.add_argument("--sample", type=int, default=0, help="with --every: first every hospital the audit couldn't "
                     "settle, then this many picked at random (the same each time) from each result it did settle")
+    ap.add_argument("--batch", type=int, nargs="+", default=[], help="with --from-audit: run these numbered "
+                    "batches of the queue (unsettled hospitals first, then a sample of settled ones), e.g. --batch 1 6")
+    ap.add_argument("--batches", action="store_true", help="with --from-audit: list the batches and how far each got")
+    ap.add_argument("--batch-size", type=int, default=25, help="hospitals per batch when the batches are made (25)")
+    ap.add_argument("--rebatch", action="store_true", help="make the batches again (batch numbers change)")
     ap.add_argument("--all", action="store_true", help="every hospital in the queue not yet decided, not only unsure ones")
     ap.add_argument("--reviewer", default="", help="your GitHub name, saved with each decision")
     ap.add_argument("--chrome", action="store_true", help="use your installed Google Chrome")
@@ -1178,12 +1229,32 @@ def main(argv=None):
         with path.open(newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
         out_s, _ = ah.stage_lists(rows, path.parent)
+        if a.batch or a.batches:
+            a.every = True
+            a.sample = a.sample or 10
         if a.every:
-            done = set() if a.redo else done_semi_auto()
+            done = set() if a.redo else done_semi_auto() | skipped_in_window()
             pool = [r for r in sorted(rows, key=lambda r: (r["state"], r["name"]))
                     if (not a.state or r["state"] == a.state.upper())]
             if a.sample:
                 pool = priority_queue(pool, a.sample)
+            if a.batch or a.batches:
+                b = load_batches(path.parent, priority_queue(rows, a.sample), a.batch_size, a.from_audit, a.sample,
+                                 a.rebatch)
+                prog = batch_progress(b, done_semi_auto() | skipped_in_window())
+                if a.batches:
+                    print(f"{'batch':>5} {'done':>9}  holds")
+                    for n, d, t, what in prog:
+                        print(f"{n:>5} {d:>4}/{t:<4}  {what}")
+                    return
+                missing = [n for n in a.batch if str(n) not in b["batches"]]
+                if missing:
+                    print(f"No batch {', '.join(map(str, missing))}: there are {b['batch_count']} (see --batches)")
+                    return
+                want = [c for n in a.batch for c in b["batches"][str(n)]]
+                pool = [r for c in want for r in rows if r["ccn"] == c]
+                print(f"Batch {', '.join(map(str, a.batch))}: {len(want)} hospitals, "
+                      f"{sum(c in done for c in want)} done before")
             a.ccn = [r["ccn"] for r in pool if r["ccn"] not in done]
             print(f"{len(a.ccn)} hospitals in run '{a.from_audit}'{' in ' + a.state.upper() if a.state else ''} "
                   f"not yet checked in the window ({len(done)} done before)")
@@ -1216,6 +1287,7 @@ def main(argv=None):
     finally:
         rh.log_run("review window", a.from_audit, started, len(hs), not rh.STOP.is_set(),
                    settings=(f"--from-audit {a.from_audit}" + (" --every" if a.every else "")
+                             + (f" --batch {' '.join(map(str, a.batch))}" if a.batch else "")
                              + (f" --state {a.state.upper()}" if a.state else "")) if a.from_audit else "")
     print(f"Saved {sum(1 for _ in open(OUT, encoding='utf-8')) - 1 if OUT.exists() else 0} decisions in {OUT}.\n"
           f"Apply them:      python scripts/apply_review.py {OUT.relative_to(rh.ROOT)}\n"
