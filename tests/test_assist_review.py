@@ -665,3 +665,28 @@ def test_batches_are_numbered_once_and_kept(tmp_path):
     assert again["batches"] == b["batches"]
     prog = ar.batch_progress(b, set(b["batches"]["2"][:3]))
     assert prog[1][:3] == (2, 3, 5)
+
+
+def test_back_brings_a_saved_hospital_back_filled_in(tmp_path):
+    out = tmp_path / "d.csv"
+    hs = [dict(ccn="010164", name="Coosa Valley Medical Center", state="AL", website_now="cvhealth.net"),
+          dict(ccn="010001", name="Other", state="AL")]
+    a = ar.Assist(hs, "r", out=out)
+    a.website, a.price_page, a.file = "cvhealth.net", "https://cvhealth.net/prices", "https://cvhealth.net/f.json"
+    a.mark({"findings": ["name_changed"], "new_name": "CV Health", "source": "https://x", "by_hand": False})
+    a.save(a.decision("readable", "quoted from the site"), explicit=True)
+    a.next()
+    assert a.state()["can_back"] and not a.saved
+    a.back()
+    st = a.state()
+    assert st["ccn"] == "010164" and st["saved_fc"] == "readable" and a.file.endswith("f.json")
+    assert st["prefill"] == {"f": ["name_changed"], "name": "CV Health", "src": "https://x",
+                             "note": "quoted from the site", "hand": False}
+    assert a.start_url() == "https://cvhealth.net/prices"
+    a.mark(dict(st["prefill"], findings=st["prefill"]["f"], by_hand=True))     # forgot: checked by hand too
+    a.save(a.decision("readable", st["prefill"]["note"]), explicit=True)
+    row = list(csv.DictReader(out.open(encoding="utf-8")))[0]
+    assert row["method"] == ar.BOTH and row["findings"] == "Hospital's name changed" and row["notes"] == "quoted from the site"
+    a.mark({"by_hand": False})                                                    # and unticking takes it back
+    a.save(a.decision("readable"), explicit=True)
+    assert list(csv.DictReader(out.open(encoding="utf-8")))[0]["method"] == ar.SEMI

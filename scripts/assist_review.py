@@ -54,6 +54,7 @@ COLS = ["ccn", "name", "website_decision", "website", "file_check", "notes", "re
         "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked", "path", "method",
         "findings", "new_name", "source"]
 SEMI, HAND, BOTH = "semi-automatic", "by hand", "both"
+SHARED_NOTE = "shared health-system website"
 SEMI_DIR = rh.REVIEW_DIR / "semi-auto"     # semi-auto/results.csv: every hospital checked in the review window
 
 
@@ -164,9 +165,37 @@ class Assist:
         self.local_url = ""
         self.findings: list[str] = []   # labels from FINDINGS, plus the new name and the source of the info
         self.new_name = self.source = ""
+        self.by_hand = False            # the person also checked it in their own browser: method 'both'
+        self.saved: dict = {}           # this hospital's decision saved before (going Back, or --redo)
+        if getattr(self, "hs", None) and self.i < len(self.hs):
+            self.load_saved()
+
+    def load_saved(self) -> None:
+        """Fill in what was saved for this hospital before, so it can be changed and saved again."""
+        self.saved = {}
+        if self.out and self.out.exists():
+            with self.out.open(newline="", encoding="utf-8") as f:
+                self.saved = next((r for r in csv.DictReader(f) if r["ccn"].zfill(6) == self.h["ccn"].zfill(6)), {})
+        if not self.saved:
+            return
+        sv = self.saved
+        self.website = self.website or sv.get("website", "")
+        self.price_page = self.price_page or sv.get("price_page", "")
+        self.file = self.file or sv.get("price_file", "")
+        self.hpt = self.hpt or sv.get("cms_hpt_lists", "")
+        self.shared = SHARED_NOTE in sv.get("notes", "")
+        self.findings = finding_labels(sv.get("findings", ""))
+        self.new_name, self.source = sv.get("new_name", ""), sv.get("source", "")
+        self.by_hand = method_of(sv) in (HAND, BOTH)
+
+    def saved_note(self) -> str:
+        """The person's own words in the saved note (without what the tool adds)."""
+        parts = [p.strip() for p in self.saved.get("notes", "").split(";")]
+        return "; ".join(p for p in parts if p and p != SHARED_NOTE and p != "from the manual sheet")
 
     def mark(self, d: dict) -> None:
         """Findings, new name and source sent with Save, Not sure or Skip."""
+        self.by_hand = bool(d.get("by_hand"))
         self.findings = finding_labels(d.get("findings") or [])
         self.new_name = (d.get("new_name") or "").strip()
         self.source = (d.get("source") or "").strip()
@@ -186,12 +215,19 @@ class Assist:
                 "picking": self.picking, "busy": self.busy, "log": self.log[-6:], "running": self.running,
                 "local": self.local.name if self.local else "",
                 "path": [step_label(x) for x in self.path], "backtracks": self.backtracks, "result": self.result, "seen": self.seen[-6:],
-                "checks": FILE_CHECKS, "findings": list(FINDINGS.items())}
+                "checks": FILE_CHECKS, "findings": list(FINDINGS.items()), "can_back": self.i > 0,
+                "saved": (f"{self.saved.get('reviewed_on', '')}, {method_of(self.saved)}" if self.saved else ""),
+                "saved_fc": self.saved.get("file_check", ""),
+                "prefill": {"f": [k for k, t in FINDINGS.items() if t.split(" (put")[0] in self.findings],
+                            "name": self.new_name, "src": self.source, "note": self.saved_note() if self.saved else "",
+                            "hand": self.by_hand}}
 
     def start_url(self) -> str:
         h = self.h
         if h.get("start_url"):
             return h["start_url"]
+        if self.saved and (self.saved.get("price_page") or self.saved.get("website")):   # back to where you were
+            return self.saved.get("price_page") or f"https://{self.saved['website']}/"
         if self.start == "search":   # how a person starts: search the hospital's name
             q = " ".join(x for x in (h.get("name"), h.get("city"), h.get("state")) if x)
             return "https://www.google.com/search?q=" + up.quote_plus(q)
@@ -373,7 +409,8 @@ class Assist:
                 "reviewer": self.reviewer, "reviewed_on": dt.date.today().isoformat(),
                 "price_page": self.price_page, "price_file": self.file, "cms_hpt_lists": self.hpt,
                 "machine_said": self.result.get("verdict", ""), "how_checked": self.how,
-                "path": json.dumps(self.path_record()["steps"]), "method": self.method,
+                "path": json.dumps(self.path_record()["steps"]),
+                "method": BOTH if self.by_hand and self.method == SEMI else self.method,
                 "findings": "; ".join(self.findings), "new_name": self.new_name, "source": self.source}
 
     def path_record(self) -> dict:
@@ -389,7 +426,9 @@ class Assist:
                 "steps": [{k: v for k, v in x.items() if k != "search_words" or v} for x in steps[i:]],
                 "backtracks": self.backtracks, "reviewer": self.reviewer, "date": dt.date.today().isoformat()}
 
-    def save(self, row: dict):
+    def save(self, row: dict, explicit: bool = False):
+        """explicit: the method was chosen in the window (the 'by hand too' box, filled in from before),
+        so it replaces the saved one; otherwise a by-hand save on top of a window one becomes 'both'."""
         self.out.parent.mkdir(parents=True, exist_ok=True)
         if any(x["kind"] != "search engine" for x in self.path):
             with (self.out.parent / PATHS.name).open("a", encoding="utf-8") as f:
@@ -399,7 +438,8 @@ class Assist:
             with self.out.open(newline="", encoding="utf-8") as f:
                 old = {r["ccn"]: dict(r, method=method_of(r)) for r in csv.DictReader(f)}
         prev = old.get(row["ccn"], {}).get("method", "")
-        old[row["ccn"]] = dict(row, method=merged_method(prev, row.get("method") or SEMI))
+        new = row.get("method") or SEMI
+        old[row["ccn"]] = dict(row, method=new if explicit else merged_method(prev, new))
         with self.out.open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=COLS, extrasaction="ignore")
             w.writeheader()
@@ -410,6 +450,13 @@ class Assist:
         self.i += 1
         self.reset()
         self.path, self.backtracks, self.last_click = [], 0, None
+
+    def back(self):
+        """The hospital before, with what was saved for it filled in."""
+        if self.i > 0:
+            self.i -= 1
+            self.reset()
+            self.path, self.backtracks, self.last_click = [], 0, None
 
 
 class LocalFile(rh.Polite):
@@ -452,17 +499,21 @@ PANEL_JS = r"""
   .y{color:#1f8a5b;font-weight:700}.n{color:#c0392b;font-weight:700}.m{color:#b7791f;font-weight:700}`;
   let S = {}, host, root, min = false, F = {ccn: null};   // F: findings being filled in, kept across redraws
   const form = () => JSON.stringify({file_check: (root.getElementById('fc') || {}).value, note: F.note,
-                                     findings: F.f, new_name: F.name, source: F.src});
+                                     findings: F.f, new_name: F.name, source: F.src, by_hand: F.hand});
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const act = async (a, x) => { S = await window.hptAct(a, x ?? location.href); draw(); };
   function draw() {
     if (!root) return;
     if (S.done) { root.innerHTML = `<style>${css}</style><div class="p"><h3>All done</h3><div class="s">You can close this window.</div></div>`; return; }
     const r = S.result || {}, v = r.verdict || '';
-    if (F.ccn !== S.ccn) F = {ccn: S.ccn, f: [], name: '', src: '', note: '', open: false};
+    if (F.ccn !== S.ccn) { const p = S.prefill || {};       // a hospital saved before comes back filled in
+      F = {ccn: S.ccn, f: p.f || [], name: p.name || '', src: p.src || '', note: p.note || '', hand: !!p.hand,
+           open: !!((p.f || []).length || p.name || p.src || p.note || p.hand)}; }
     const cls = /^yes/.test(v) ? 'y' : /^no/.test(v) ? 'n' : 'm';
     root.innerHTML = `<style>${css}</style><div class="p ${min ? 'min' : ''}">
-     <div class="top"><div><h3>${esc(S.name)}</h3><div class="s">${S.n} of ${S.total} · CCN ${esc(S.ccn)}</div></div><button data-a="min">${min ? '▲' : '▼'}</button></div>
+     <div class="top"><div><h3>${esc(S.name)}</h3><div class="s">${S.n} of ${S.total} · CCN ${esc(S.ccn)}</div></div>
+      <div><button data-a="back" ${S.can_back ? '' : 'disabled'} title="Go back to the hospital before, to fix what you saved">◀ Back</button><button data-a="min">${min ? '▲' : '▼'}</button></div></div>
+     ${S.saved ? `<div class="row m">Saved before (${esc(S.saved)}): change anything, then Save again</div>` : ''}
      <div class="b">
       <div class="s">${esc(S.address)}</div>
       <div class="s">Hub uses: ${esc(S.now) || 'none'} · crawler said: ${esc(S.hint) || '-'}${S.suggest ? ' (' + esc(S.suggest) + ')' : ''}</div>
@@ -490,14 +541,15 @@ PANEL_JS = r"""
         <input id="nn" placeholder="New name (if the name changed)" value="${esc(F.name)}">
         <input id="src" placeholder="Source: a link, or where you found it" value="${esc(F.src)}">
         <textarea id="note" rows="3" placeholder="Notes and comments: quote the source, say what you saw">${esc(F.note)}</textarea>
+        <label class="f s"><input type="checkbox" id="hand" ${F.hand ? 'checked' : ''}>I also checked this by hand in my own browser</label>
       </details>
       <div style="margin-top:8px"><button class="p1" data-a="check" ${S.busy ? 'disabled' : ''}>Check</button>
         <button data-a="skip">Skip</button></div>
       ${v ? `<div class="row"><b>Machine says</b><span class="${cls}">${esc(v)}</span>
         ${r.names ? `<div class="s">File names: ${esc(r.names)}</div>` : ''}${r.updated ? `<div class="s">Updated: ${esc(r.updated)}</div>` : ''}
-        ${(r.notes || []).slice(0, 3).map(n => `<div class="s">· ${esc(n)}</div>`).join('')}</div>
-        <label class="s">Your call on the file
-        <select id="fc">${Object.entries(S.checks).map(([k, t]) => `<option value="${k}" ${k === r.suggest ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        ${(r.notes || []).slice(0, 3).map(n => `<div class="s">· ${esc(n)}</div>`).join('')}</div>` : ''}
+      ${v || S.saved ? `<label class="s">Your call on the file
+        <select id="fc">${Object.entries(S.checks).map(([k, t]) => `<option value="${k}" ${k === (r.suggest || S.saved_fc) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
         <div style="margin-top:6px"><button class="p1" data-a="save">Save &amp; next</button><button data-a="unsure">Not sure &amp; next</button></div>` : ''}
      </div></div>`;
     root.querySelectorAll('button[data-a]').forEach(b => b.onclick = e => {
@@ -511,6 +563,7 @@ PANEL_JS = r"""
     if (fd) fd.ontoggle = () => { F.open = fd.open; };
     root.querySelectorAll('input[data-f]').forEach(c => c.onchange = () => {
       F.f = c.checked ? [...new Set([...F.f, c.dataset.f])] : F.f.filter(x => x !== c.dataset.f); });
+    const hb = root.getElementById('hand'); if (hb) hb.onchange = () => { F.hand = hb.checked; };
     [['nn', 'name'], ['src', 'src'], ['note', 'note']].forEach(([id, k]) => {
       const el = root.getElementById(id); if (el) el.oninput = () => { F[k] = el.value; }; });
     root.querySelectorAll('input, textarea, select').forEach(el => el.onkeydown = e => e.stopPropagation());
@@ -798,13 +851,17 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                         link = None
                     assist.confirm_file(link)
                     assist.mark(d)
-                    assist.save(assist.decision(d.get("file_check", "none"), d.get("note", ""), unsure=action == "unsure"))
+                    assist.save(assist.decision(d.get("file_check", "none"), d.get("note", ""), unsure=action == "unsure"),
+                                explicit=True)
                     assist.next()
                     moved = True
                 elif action == "skip":
                     assist.mark(json.loads(arg) if arg and arg.startswith("{") else {})
                     assist.skipped()
                     assist.next()
+                    moved = True
+                elif action == "back":
+                    assist.back()
                     moved = True
                 assist.busy = ""
                 push()
