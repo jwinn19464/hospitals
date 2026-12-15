@@ -51,7 +51,8 @@ SKIPS = rh.REVIEW_DIR / "skips.jsonl"      # hospitals skipped in the window: th
 DOWNLOADS = rh.REVIEW_DIR / "downloads"    # files you download in the window, named <CCN>_<file name>
 PROFILE = rh.REVIEW_DIR / "browser-profile"
 COLS = ["ccn", "name", "website_decision", "website", "file_check", "notes", "reviewer", "reviewed_on",
-        "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked", "path", "method"]
+        "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked", "path", "method",
+        "findings", "new_name", "source"]
 SEMI, HAND, BOTH = "semi-automatic", "by hand", "both"
 SEMI_DIR = rh.REVIEW_DIR / "semi-auto"     # semi-auto/results.csv: every hospital checked in the review window
 
@@ -69,6 +70,42 @@ def method_of(row: dict) -> str:
 
 def merged_method(old: str, new: str) -> str:
     return new if not old or old == new else BOTH
+FINDINGS = {   # common findings to label a hospital with; more than one can apply
+    "name_changed": "Hospital's name changed (put the new name in New name)",
+    "merged": "Merged into or bought by another system",
+    "closed": "Hospital closed or no longer a hospital",
+    "moved": "Moved to a new address or campus",
+    "new_website": "Website moved to a new address",
+    "system_site": "Price file is on the health system's site",
+    "vendor_site": "Price file is on a vendor's site",
+    "other_hospital": "Linked file is another hospital's",
+    "one_file_many": "One file covers several hospitals",
+    "newer_file": "A newer file is on the price page",
+    "old_file": "File last updated over a year ago",
+    "not_template": "Not the CMS template (PDF, Excel, web page)",
+    "dead_link": "Link is dead (404 or error page)",
+    "not_secure": "Browser warns the site isn't secure",
+    "blocks_bots": "Website blocks automated visitors",
+    "no_price_page": "No price page or file on the website",
+    "maybe_exempt": "Possibly exempt (federal, state forensic, ...)",
+}
+
+
+def finding_labels(values) -> list[str]:
+    """Findings as their labels; typed text (a key, a label, or a few of its words) is matched loosely,
+    and anything else is kept as typed."""
+    if isinstance(values, str):
+        values = [v for v in re.split(r"[;,\n]", values)]
+    out = []
+    for v in (x.strip() for x in values):
+        if not v:
+            continue
+        low = v.lower().replace(" ", "_")
+        hit = FINDINGS.get(low) or next((t for t in FINDINGS.values() if t.lower().startswith(v.lower())), None)
+        out.append((hit or v).split(" (put")[0])
+    return list(dict.fromkeys(out))
+
+
 FILE_CHECKS = {"readable": "Opens, CSV or JSON, has this hospital's prices",
                "other_hospital": "Belongs to another hospital or only the system",
                "not_readable": "Not machine readable (PDF, web page, broken)",
@@ -125,6 +162,14 @@ class Assist:
         self.seen: list[str] = []      # price-file-like downloads seen while the person browsed
         self.local: Path | None = None  # the file the person downloaded, saved in data/review/downloads
         self.local_url = ""
+        self.findings: list[str] = []   # labels from FINDINGS, plus the new name and the source of the info
+        self.new_name = self.source = ""
+
+    def mark(self, d: dict) -> None:
+        """Findings, new name and source sent with Save, Not sure or Skip."""
+        self.findings = finding_labels(d.get("findings") or [])
+        self.new_name = (d.get("new_name") or "").strip()
+        self.source = (d.get("source") or "").strip()
 
     @property
     def h(self) -> dict:
@@ -141,7 +186,7 @@ class Assist:
                 "picking": self.picking, "busy": self.busy, "log": self.log[-6:], "running": self.running,
                 "local": self.local.name if self.local else "",
                 "path": [step_label(x) for x in self.path], "backtracks": self.backtracks, "result": self.result, "seen": self.seen[-6:],
-                "checks": FILE_CHECKS}
+                "checks": FILE_CHECKS, "findings": list(FINDINGS.items())}
 
     def start_url(self) -> str:
         h = self.h
@@ -263,7 +308,8 @@ class Assist:
         """Skip is a result too: the window could not get this hospital done (e.g. the site refused it)."""
         rec = {"ccn": self.h["ccn"], "name": self.h.get("name", ""), "date": dt.date.today().isoformat(),
                "reviewer": self.reviewer, "last_page": self.path[-1]["url"] if self.path else "",
-               "machine_log": self.log[-3:], "took_over": any(x.get("by") == "machine" for x in self.path)}
+               "machine_log": self.log[-3:], "took_over": any(x.get("by") == "machine" for x in self.path),
+               "findings": "; ".join(self.findings), "new_name": self.new_name, "source": self.source}
         self.out.parent.mkdir(parents=True, exist_ok=True)
         with (self.out.parent / SKIPS.name).open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
@@ -327,7 +373,8 @@ class Assist:
                 "reviewer": self.reviewer, "reviewed_on": dt.date.today().isoformat(),
                 "price_page": self.price_page, "price_file": self.file, "cms_hpt_lists": self.hpt,
                 "machine_said": self.result.get("verdict", ""), "how_checked": self.how,
-                "path": json.dumps(self.path_record()["steps"]), "method": self.method}
+                "path": json.dumps(self.path_record()["steps"]), "method": self.method,
+                "findings": "; ".join(self.findings), "new_name": self.new_name, "source": self.source}
 
     def path_record(self) -> dict:
         """The path from the hospital's own site to the file (searches before it kept as one step)."""
@@ -399,16 +446,20 @@ PANEL_JS = r"""
   .row b{display:block;font-size:11px;color:#5c6a73;text-transform:uppercase;letter-spacing:.04em}
   button{cursor:pointer;border:1px solid #c9d3da;background:#fff;color:#14202a;border-radius:8px;padding:5px 8px;margin:2px 2px 0 0;font-weight:600}
   button.p1{background:#2a6fdb;border-color:#2a6fdb;color:#fff}button.on{background:#b7791f;border-color:#b7791f;color:#fff}
-  button[disabled]{opacity:.5;cursor:default}select,input{width:100%;margin-top:4px;padding:5px;border:1px solid #c9d3da;border-radius:6px}
+  button[disabled]{opacity:.5;cursor:default}select,input,textarea{width:100%;margin-top:4px;padding:5px;border:1px solid #c9d3da;border-radius:6px}
+  summary{cursor:pointer}label.f{display:flex;gap:6px;align-items:flex-start;margin:2px 0}label.f input{width:auto;margin:2px 0 0}
   .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
   .y{color:#1f8a5b;font-weight:700}.n{color:#c0392b;font-weight:700}.m{color:#b7791f;font-weight:700}`;
-  let S = {}, host, root, min = false;
+  let S = {}, host, root, min = false, F = {ccn: null};   // F: findings being filled in, kept across redraws
+  const form = () => JSON.stringify({file_check: (root.getElementById('fc') || {}).value, note: F.note,
+                                     findings: F.f, new_name: F.name, source: F.src});
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const act = async (a, x) => { S = await window.hptAct(a, x ?? location.href); draw(); };
   function draw() {
     if (!root) return;
     if (S.done) { root.innerHTML = `<style>${css}</style><div class="p"><h3>All done</h3><div class="s">You can close this window.</div></div>`; return; }
     const r = S.result || {}, v = r.verdict || '';
+    if (F.ccn !== S.ccn) F = {ccn: S.ccn, f: [], name: '', src: '', note: '', open: false};
     const cls = /^yes/.test(v) ? 'y' : /^no/.test(v) ? 'n' : 'm';
     root.innerHTML = `<style>${css}</style><div class="p ${min ? 'min' : ''}">
      <div class="top"><div><h3>${esc(S.name)}</h3><div class="s">${S.n} of ${S.total} · CCN ${esc(S.ccn)}</div></div><button data-a="min">${min ? '▲' : '▼'}</button></div>
@@ -433,6 +484,13 @@ PANEL_JS = r"""
       ${(S.seen || []).length ? `<div class="row"><b>Files seen while you browsed</b>${S.seen.map(u =>
         `<div style="margin-top:3px">${u === S.file ? '✓ ' : ''}<span class="s">${esc(u.split('/').pop().slice(0, 70))}</span>
          ${u === S.file ? '' : `<button data-a="use" data-u="${esc(u)}">Use</button>`}</div>`).join('')}</div>` : ''}
+      <details class="row" id="fd" ${F.open ? 'open' : ''}><summary><b style="display:inline">Findings and notes</b>
+        <span class="s">${F.f.length ? F.f.length + ' marked' : 'optional'}</span></summary>
+        ${(S.findings || []).map(([k, t]) => `<label class="f s"><input type="checkbox" data-f="${k}" ${F.f.includes(k) ? 'checked' : ''}>${esc(t)}</label>`).join('')}
+        <input id="nn" placeholder="New name (if the name changed)" value="${esc(F.name)}">
+        <input id="src" placeholder="Source: a link, or where you found it" value="${esc(F.src)}">
+        <textarea id="note" rows="3" placeholder="Notes and comments: quote the source, say what you saw">${esc(F.note)}</textarea>
+      </details>
       <div style="margin-top:8px"><button class="p1" data-a="check" ${S.busy ? 'disabled' : ''}>Check</button>
         <button data-a="skip">Skip</button></div>
       ${v ? `<div class="row"><b>Machine says</b><span class="${cls}">${esc(v)}</span>
@@ -440,16 +498,22 @@ PANEL_JS = r"""
         ${(r.notes || []).slice(0, 3).map(n => `<div class="s">· ${esc(n)}</div>`).join('')}</div>
         <label class="s">Your call on the file
         <select id="fc">${Object.entries(S.checks).map(([k, t]) => `<option value="${k}" ${k === r.suggest ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
-        <input id="note" placeholder="Note (optional): where the link was, what you saw">
         <div style="margin-top:6px"><button class="p1" data-a="save">Save &amp; next</button><button data-a="unsure">Not sure &amp; next</button></div>` : ''}
      </div></div>`;
     root.querySelectorAll('button[data-a]').forEach(b => b.onclick = e => {
       e.preventDefault(); e.stopPropagation(); const a = b.dataset.a;
       if (a === 'min') { min = !min; return draw(); }
       if (a === 'use') return act('file', b.dataset.u);
-      if (a === 'save' || a === 'unsure') return act(a, JSON.stringify({file_check: root.getElementById('fc').value, note: root.getElementById('note').value}));
+      if (a === 'save' || a === 'unsure' || a === 'skip') return act(a, form());
       act(a);
     });
+    const fd = root.getElementById('fd');
+    if (fd) fd.ontoggle = () => { F.open = fd.open; };
+    root.querySelectorAll('input[data-f]').forEach(c => c.onchange = () => {
+      F.f = c.checked ? [...new Set([...F.f, c.dataset.f])] : F.f.filter(x => x !== c.dataset.f); });
+    [['nn', 'name'], ['src', 'src'], ['note', 'note']].forEach(([id, k]) => {
+      const el = root.getElementById(id); if (el) el.oninput = () => { F[k] = el.value; }; });
+    root.querySelectorAll('input, textarea, select').forEach(el => el.onkeydown = e => e.stopPropagation());
   }
   window.__hptRender = s => { S = s; draw(); };
   // Record every link the person clicks, with where it sat on the page.
@@ -733,10 +797,12 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     except Exception:  # noqa: BLE001
                         link = None
                     assist.confirm_file(link)
+                    assist.mark(d)
                     assist.save(assist.decision(d.get("file_check", "none"), d.get("note", ""), unsure=action == "unsure"))
                     assist.next()
                     moved = True
                 elif action == "skip":
+                    assist.mark(json.loads(arg) if arg and arg.startswith("{") else {})
                     assist.skipped()
                     assist.next()
                     moved = True
@@ -777,6 +843,24 @@ def write_semi_auto(rows, path: Path) -> None:
         w = csv.DictWriter(f, fieldnames=COLS, extrasaction="ignore")
         w.writeheader()
         w.writerows(r for r in rows if method_of(r) in (SEMI, BOTH))
+
+
+UNSETTLED = ("couldn't check", "no file found", "deferred")
+
+
+def priority_queue(rows: list[dict], per_result: int) -> list[dict]:
+    """Every hospital the audit couldn't settle first (by state), then a sample of each result it did
+    settle, to see whether the window confirms them. The sample is drawn the same way every time, so
+    hospitals already done keep counting towards it."""
+    import random
+    rng = random.Random(42)
+    first = sorted((r for r in rows if r["audit"] in UNSETTLED), key=lambda r: (r["state"], r["name"]))
+    sample = []
+    for outcome in sorted({r["audit"] for r in rows} - set(UNSETTLED)):
+        group = sorted((r for r in rows if r["audit"] == outcome), key=lambda r: r["ccn"])
+        rng.shuffle(group)
+        sample += group[:per_result]
+    return first + sorted(sample, key=lambda r: (r["state"], r["name"]))
 
 
 def done_semi_auto(out: Path = OUT) -> set[str]:
@@ -832,7 +916,7 @@ def typed_path(text: str, website: str, file_url: str = "") -> list[dict]:
 
 
 def hand_off(pairs, reviewer: str = "", website: str = "", url: str = "", out: Path = OUT, path_text: str = "",
-             note: str = "") -> list[dict]:
+             note: str = "", marks: dict | None = None) -> list[dict]:
     """Check files the person downloaded and record a decision for each hospital."""
     rows = []
     eins = rh.load_eins()
@@ -842,6 +926,7 @@ def hand_off(pairs, reviewer: str = "", website: str = "", url: str = "", out: P
             print(f"  {path.name}: CCN {ccn} not found in the catalog; skipped", file=sys.stderr)
             continue
         a = Assist(hs, reviewer, eins, out=out, method=HAND)
+        a.mark(marks or {})
         a.website = website.lower().removeprefix("https://").removeprefix("http://").removeprefix("www.").split("/")[0]
         r = a.check_local(path, url)
         if path_text:
@@ -855,8 +940,9 @@ def hand_off(pairs, reviewer: str = "", website: str = "", url: str = "", out: P
 
 
 SHEET_COLS = ["ccn", "name", "state", "hub_website", "why", "see_on_site",
-              "website", "file_url", "downloaded_file", "links_clicked", "note", "prefilled"]
-FILL_IN = ["website", "file_url", "downloaded_file", "links_clicked", "note"]
+              "website", "file_url", "downloaded_file", "links_clicked", "findings", "new_name", "source", "note",
+              "prefilled"]
+FILL_IN = ["website", "file_url", "downloaded_file", "links_clicked", "findings", "new_name", "source", "note"]
 SHEET_TAG = "from the manual sheet"
 
 
@@ -975,7 +1061,8 @@ def from_sheet(sheet: Path, downloads: Path, reviewer: str = "", out: Path = OUT
     dl = Downloads(downloads)
     for r in read_sheet_rows(sheet):
         prefilled = (r.get("prefilled") or "").strip().lower() == "yes"
-        touched = any(r[k] for k in ("downloaded_file", "links_clicked", "note"))
+        touched = any(r[k] for k in ("downloaded_file", "links_clicked", "findings", "new_name", "source", "note"))
+        marks = {"findings": r["findings"], "new_name": r["new_name"], "source": r["source"]}
         if not any(r[k] for k in FILL_IN):
             got["empty"] += 1
             continue
@@ -1001,19 +1088,21 @@ def from_sheet(sheet: Path, downloads: Path, reviewer: str = "", out: Path = OUT
                 continue
             dl.claimed.add(path)
             got["saved"] += hand_off([(c, path)], reviewer, r["website"], r["file_url"], out=out,
-                                     path_text=r["links_clicked"], note=note)
+                                     path_text=r["links_clicked"], note=note, marks=marks)
         else:
             hs = hospitals_to_review([c])
             if not hs:
                 print(f"  {c}: not found in the catalog; skipped", file=sys.stderr)
                 continue
             a = Assist(hs, reviewer, out=out, method=HAND)
+            a.mark(marks)
             a.website = r["website"].lower().removeprefix("https://").removeprefix("http://") \
                 .removeprefix("www.").split("/")[0]
             a.how = "your own browser"
             if r["links_clicked"]:
                 a.path = typed_path(r["links_clicked"], a.website)
-            row = a.decision("none", note, unsure=not a.website)
+            no_file = not a.findings or FINDINGS["no_price_page"] in a.findings
+            row = a.decision("none" if no_file else "", note, unsure=not a.website)   # a label alone says nothing of the file
             a.save(row)
             got["saved"].append(row)
             print(f"  {c} {hs[0].get('name', '')[:40]:40} no file: {r['note'][:40]}")
@@ -1034,8 +1123,8 @@ def main(argv=None):
     ap.add_argument("--state", default="", help="with --from-audit: only one state, e.g. GA")
     ap.add_argument("--every", action="store_true", help="with --from-audit: every hospital in that run (confirmed "
                     "ones too), not only those the audit couldn't settle; skips those already done in the window")
-    ap.add_argument("--sample", type=int, default=0, help="with --every: at most this many hospitals per audit "
-                    "result, picked at random (the same each time), to check whether the window confirms the audit")
+    ap.add_argument("--sample", type=int, default=0, help="with --every: first every hospital the audit couldn't "
+                    "settle, then this many picked at random (the same each time) from each result it did settle")
     ap.add_argument("--all", action="store_true", help="every hospital in the queue not yet decided, not only unsure ones")
     ap.add_argument("--reviewer", default="", help="your GitHub name, saved with each decision")
     ap.add_argument("--chrome", action="store_true", help="use your installed Google Chrome")
@@ -1064,6 +1153,8 @@ def main(argv=None):
         if a.host:
             print(f"{len(extra)} unsettled hospitals with their price file on {a.host}")
         n, added = write_sheet(folder / "next-manual.csv", sheet, extra)
+        print("Findings you can put in the findings column (separate several with ;), by short name or the start of "
+              "their words:\n" + "\n".join(f"  {k:15} {t}" for k, t in FINDINGS.items()))
         print(f"{sheet}: {n} hospitals ({added} new). Fill in the columns website to note, save as CSV, then:\n"
               f"  python scripts/assist_review.py --from-sheet \"{sheet}\" --reviewer {a.reviewer or '<you>'}")
         return
@@ -1092,13 +1183,7 @@ def main(argv=None):
             pool = [r for r in sorted(rows, key=lambda r: (r["state"], r["name"]))
                     if (not a.state or r["state"] == a.state.upper())]
             if a.sample:
-                import random
-                rng, picked = random.Random(42), []
-                for outcome in sorted({r["audit"] for r in pool}):
-                    group = [r for r in pool if r["audit"] == outcome]
-                    rng.shuffle(group)                    # the same order every time: done ones count first
-                    picked += group[:a.sample]
-                pool = sorted(picked, key=lambda r: (r["state"], r["name"]))
+                pool = priority_queue(pool, a.sample)
             a.ccn = [r["ccn"] for r in pool if r["ccn"] not in done]
             print(f"{len(a.ccn)} hospitals in run '{a.from_audit}'{' in ' + a.state.upper() if a.state else ''} "
                   f"not yet checked in the window ({len(done)} done before)")

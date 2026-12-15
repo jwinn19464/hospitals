@@ -41,7 +41,7 @@ import audit_hub as ah  # noqa: E402
 import assist_review as ar  # noqa: E402
 
 COLS = ["ccn", "name", "state", "hub_status", "audit", "detail", "why_not_automatic", "window", "window_file",
-        "window_note", "hand_check", "checked_by", "verification", "settled_by", "see_on_site"]
+        "window_note", "findings", "new_name", "source", "hand_check", "checked_by", "verification", "settled_by", "see_on_site"]
 FOUND = re.compile(r"website review found (https?://\S+)")
 NOT_AUTOMATIC = (ah.BLOCKED, ah.DEFERRED, ah.NO_FILE)   # 'no file found' here means no website was known to search
 
@@ -138,7 +138,9 @@ def build(audit: list[dict], decisions: dict[str, dict], skips: set[str], hand: 
         out.append({"ccn": c, "name": r["name"], "state": r["state"], "hub_status": r.get("hub_status", ""),
                     "audit": r["audit"], "detail": r.get("detail", "")[:200], "why_not_automatic": reason(r),
                     "window": window_word(dec, sk), "window_file": (dec or {}).get("price_file", ""),
-                    "window_note": (dec or {}).get("notes", "")[:200], "hand_check": hand.get(c, ""),
+                    "window_note": (dec or {}).get("notes", "")[:200], "findings": (dec or {}).get("findings", ""),
+                    "new_name": (dec or {}).get("new_name", ""), "source": (dec or {}).get("source", ""),
+                    "hand_check": hand.get(c, ""),
                     "checked_by": method,
                     "verification": verify(r, dec), "settled_by": settled_by(r, dec, sk),
                     "see_on_site": ah.SITE + c})
@@ -157,6 +159,14 @@ def table(rows: list[dict], row_key: str, col_key: str, title: str, cols: list[s
     return "\n".join(lines) + "\n"
 
 
+def findings_table(rows: list[dict]) -> str:
+    """How often each finding was marked, by the audit's result."""
+    split = [dict(r, finding=f.strip()) for r in rows for f in r.get("findings", "").split(";") if f.strip()]
+    if not split:
+        return "## Findings marked\n\nNone yet.\n"
+    return table(split, "finding", "audit", "Findings marked, by the audit's result")
+
+
 def report(rows: list[dict]) -> str:
     seen = [r for r in rows if r["checked_by"]]
     kinds = ["verified", "another readable file", "contradicted", "window unsure"]
@@ -173,7 +183,8 @@ def report(rows: list[dict]) -> str:
              table(rows, "why_not_automatic", "settled_by", "Which stage settles each kind of hospital",
                    ["automatic", "semi-automatic", "manual only", "manual only (waiting)", "not yet"]),
              table([r for r in seen if r["why_not_automatic"] != "settled automatically"], "why_not_automatic",
-                   "window", "What the window found, for hospitals the audit couldn't settle")]
+                   "window", "What the window found, for hospitals the audit couldn't settle"),
+             findings_table(rows)]
     return "\n".join(parts)
 
 

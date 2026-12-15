@@ -560,8 +560,9 @@ def test_manual_sheet_round_trip(tmp_path, monkeypatch):
     text = sheet.read_text(encoding="utf-8-sig").splitlines()
     text[1] = ("451301,Reagan Memorial Hospital,TX,reaganhospital.org,blocked,x,reaganhospital.org,"
                "https://reaganhospital.org/files/756003050_reagan_standardcharges.csv,,"
-               "Patients (menu) > Price Transparency (page) > Standard Charges,café menu")
-    text[2] = "33049,Banner Rehab,AZ,,blocked,x,banner-rehabhospitals.com,,,,no file on the site"
+               "Patients (menu) > Price Transparency (page) > Standard Charges,name_changed,Reagan Memorial,"
+               "https://example.org/news,café menu")
+    text[2] = "33049,Banner Rehab,AZ,,blocked,x,banner-rehabhospitals.com,,,,No price,,,no file on the site"
     sheet.write_bytes(("\r\n".join(text) + "\r\n").encode("cp1252"))
     dl = tmp_path / "Downloads"
     dl.mkdir()
@@ -572,6 +573,9 @@ def test_manual_sheet_round_trip(tmp_path, monkeypatch):
     assert set(by) == {"451301", "033049"} and got["empty"] == 1 and not got["missing"]
     assert by["451301"]["file_check"] == "readable" and by["451301"]["website_decision"] == "current"
     assert "café menu" in by["451301"]["notes"] and ar.SHEET_TAG in by["451301"]["notes"]
+    assert by["451301"]["findings"] == "Hospital's name changed" and by["451301"]["new_name"] == "Reagan Memorial"
+    assert by["451301"]["source"] == "https://example.org/news" and by["451301"]["method"] == ar.HAND
+    assert by["033049"]["findings"] == "No price page or file on the website"
     assert by["033049"]["file_check"] == "none" and by["033049"]["website"] == "banner-rehabhospitals.com"
     # Running it again skips what is saved; topping up the sheet keeps what was filled in
     assert ar.from_sheet(sheet, dl, "tester", out=out)["already"] == ["451301", "033049"]
@@ -635,3 +639,14 @@ def test_each_decision_says_how_it_was_made(tmp_path):
     assert list(csv.DictReader(out.open(encoding="utf-8")))[0]["method"] == ar.BOTH
     assert ar.method_of({"notes": "x; from the manual sheet"}) == ar.HAND
     assert ar.method_of({"how_checked": "read from your download (a.csv)", "path": "[]"}) == ar.SEMI
+
+
+def test_priority_queue_puts_unsettled_hospitals_first_then_a_sample_of_the_rest():
+    rows = [dict(ccn=f"{i:06d}", name=f"H{i}", state="AK" if i % 2 else "AL",
+                 audit=["couldn't check", "confirmed", "no file found", "out of date"][i % 4]) for i in range(40)]
+    q = ar.priority_queue(rows, 3)
+    unsettled = [r for r in rows if r["audit"] in ar.UNSETTLED]
+    assert [r["ccn"] for r in q[:len(unsettled)]] == [r["ccn"] for r in sorted(unsettled, key=lambda r: (r["state"], r["name"]))]
+    rest = q[len(unsettled):]
+    assert len(rest) == 6 and {r["audit"] for r in rest} == {"confirmed", "out of date"}
+    assert ar.priority_queue(rows, 3) == q                      # the same sample every time

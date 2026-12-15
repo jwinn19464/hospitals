@@ -22,9 +22,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import review_hospitals as rh  # noqa: E402
+from assist_review import method_of  # noqa: E402
 
 COLS = ["stage", "state", "ccn", "name", "what_was_checked", "result", "note", "shared_system_site", "machine_said", "website", "price_page",
-        "price_file", "path", "reviewer", "checked_on", "audit_result", "audit_detail", "see_on_site"]
+        "price_file", "path", "reviewer", "checked_on", "audit_result", "audit_detail", "see_on_site",
+        "method", "findings", "new_name", "source"]
 SITE = "https://moqri-lab.org/hospitals/?q="
 WEBSITE_WORDS = {"current": "kept the Hub's website", "suggested": "confirmed the proposed website",
                  "other": "confirmed another website", "unsure": "not sure"}
@@ -96,7 +98,8 @@ def collect(assisted: list[dict], checks: list[dict], spot: list[dict], sites: l
             note=d.get("notes", ""), website=d.get("website", ""), price_page=d.get("price_page", ""),
             price_file=d.get("price_file", ""), path=trail(d.get("path", "")), reviewer=d.get("reviewer", ""),
             machine_said=d.get("machine_said", ""),
-            checked_on=d.get("reviewed_on", ""))
+            checked_on=d.get("reviewed_on", ""), method=method_of(d), findings=d.get("findings", ""),
+            new_name=d.get("new_name", ""), source=d.get("source", ""))
     site_ccns = {s["ccn"].zfill(6) for s in sites}
     for d in checks:   # decisions made elsewhere (the review page, a typed hand-off), not already listed
         if d["ccn"].zfill(6) in seen or d["ccn"].zfill(6) in site_ccns:
@@ -109,13 +112,13 @@ def collect(assisted: list[dict], checks: list[dict], spot: list[dict], sites: l
     for d in spot:
         add("2 spot check", d["ccn"], d.get("name"), what_was_checked=SPOT_ASK.get(d.get("bucket", ""), d.get("bucket", "")),
             result=SPOT_WORDS.get(d.get("answer") or "", d.get("answer", "")), note=d.get("note", ""),
-            checked_on=spot_date)
+            checked_on=spot_date, method="by hand")
     for d in sites:
         add("3 website check", d["ccn"], d.get("name"),
             what_was_checked="the proposed website's cms-hpt.txt lists the hospital, and its price file",
             result=WEBSITE_WORDS.get(d.get("website_decision", ""), d.get("website_decision", "")),
             note=d.get("notes", ""), website=d.get("website", ""), reviewer=d.get("reviewer", ""),
-            checked_on=d.get("reviewed_on") or sites_date)
+            checked_on=d.get("reviewed_on") or sites_date, method="by hand")
     return sorted(out, key=lambda r: (r["stage"], r["state"], r["name"]))
 
 
