@@ -623,7 +623,14 @@ PANEL_JS = r"""
   const form = () => JSON.stringify({file_check: (root.getElementById('fc') || {}).value, note: F.note,
                                      findings: F.f, new_name: F.name, source: F.src, by_hand: F.hand});
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const act = async (a, x) => { S = await window.hptAct(a, x ?? location.href); draw(); };
+  let waitMsg = '';
+  const act = async (a, x) => {                    // a button that seems dead says why
+    const t = setTimeout(() => { waitMsg = 'Waiting for the program… (busy; see the terminal)'; draw(); }, 4000);
+    try { S = await window.hptAct(a, x ?? location.href); waitMsg = ''; }
+    catch (e) { waitMsg = "Couldn't reach the program: " + (e && e.message || e); }
+    finally { clearTimeout(t); }
+    draw();
+  };
   function draw() {
     if (!root) return;
     if (S.done) { root.innerHTML = `<style>${css}</style><div class="p"><h3>All done</h3><div class="s">You can close this window.</div></div>`; return; }
@@ -638,6 +645,7 @@ PANEL_JS = r"""
      <div class="top"><div><h3>${esc(S.name)}</h3><div class="s">${S.n} of ${S.total} · CCN ${esc(S.ccn)}</div></div>
       <div><button data-a="back" ${S.can_back ? '' : 'disabled'} title="Go back to the hospital before, to fix what you saved">◀ Back</button><button data-a="min">${min ? '▲' : '▼'}</button></div></div>
      <button data-a="break" class="${S.on_break ? 'on' : ''}" title="Stops the clock until you type, tick a box or press a button">${S.on_break ? 'On a break (clock stopped)' : 'Take a break'}</button>
+     ${waitMsg ? `<div class="row n">${esc(waitMsg)}</div>` : ''}
      ${S.saved ? `<div class="row m">Saved before (${esc(S.saved)}): change anything, then Save again</div>` : ''}
      <div class="b">
       <div class="s">${esc(S.address)}</div>
@@ -784,11 +792,25 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
 
     pending: list[tuple] = []
     gen = [0]     # which hospital an event belongs to: events from the one before are dropped
+    import faulthandler
+    dbg_path = (assist.out.parent if assist.out else rh.REVIEW_DIR) / "window-debug.log"
+    dbg_path.parent.mkdir(parents=True, exist_ok=True)
+    dbg = dbg_path.open("a", encoding="utf-8", buffering=1)
+
+    def log(msg: str) -> None:
+        """window-debug.log: what the window did and when, to find where it gets stuck."""
+        try:
+            dbg.write(f"{dt.datetime.now():%Y-%m-%d %H:%M:%S} {msg}\n")
+        except Exception:  # noqa: BLE001
+            pass
+    log(f"--- session: {len(assist.hs)} hospitals")
 
     def queue(action, arg):
         pending.append((action, arg, gen[0]))
 
     def on_act(source, action, arg):
+        if action not in ("state",):
+            log(f"panel: {action} {str(arg)[:120]}")
         if action == "click":     # recorded at once: the page may be leaving
             assist.resume()
             c = json.loads(arg)
@@ -847,7 +869,8 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
             except Exception:  # noqa: BLE001
                 pass
 
-        ctx.route(lambda url: bool(TEXT_FILE.search(url.split("#")[0])), keep_files_out_of_tabs)
+        for pattern in ("**/*.csv", "**/*.csv?*", "**/*.json", "**/*.json?*"):   # matched in the browser:
+            ctx.route(pattern, keep_files_out_of_tabs)                          # other requests never wait on Python
 
         helper = {"next": False, "pages": set()}
 
@@ -939,6 +962,7 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                 pass
             gen[0] += 1
             pending.clear()
+            log(f"hospital {assist.i + 1}: {assist.h['ccn']} {assist.h.get('name', '')} -> {assist.start_url()[:120]}")
             try:
                 page.goto(assist.start_url(), wait_until="domcontentloaded", timeout=45000)
             except Exception:  # noqa: BLE001  (the reviewer can still type an address)
@@ -966,6 +990,9 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                 action, arg, g = pending.pop(0)
                 if g != gen[0]:
                     continue
+                log(f"do: {action} ({assist.h['ccn']}) {str(arg)[:100] if action in ('nav', 'seen', 'file') else ''}")
+                # Stuck for 30 s on one action? Write where the program is to the log, again every 30 s.
+                faulthandler.dump_traceback_later(30, repeat=True, file=dbg)
                 if action not in ("break", "seen", "nav", "download", "picked"):
                     assist.resume()        # doing something ends a break ('resume': typing or ticking a note)
                 assist.tick()
@@ -1064,6 +1091,7 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     assist.take_break()
                 elif action == "edit":
                     assist.edit(json.loads(arg) if arg and arg.startswith("{") else {})
+                faulthandler.cancel_dump_traceback_later()
                 assist.busy = ""
                 if not moved:
                     assist.tick()          # notes the moment a file was found by this action
