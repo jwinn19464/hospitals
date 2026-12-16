@@ -96,6 +96,16 @@ FINDINGS = {   # common findings to label a hospital with; more than one can app
 }
 
 
+def split_list(v: str) -> list[str]:
+    """Several location names or addresses, as the file gives them ('a|b|' in a CSV, a list in JSON)."""
+    return list(dict.fromkeys(x.strip() for x in (v or "").split("|") if x.strip()))
+
+
+def tidy_names(v: str) -> str:
+    """'A / B|B|B|' as 'A / B': the file's names without a location repeated for each address."""
+    return " / ".join(dict.fromkeys(" · ".join(split_list(p)) for p in (v or "").split(" / ") if split_list(p)))
+
+
 def finding_labels(values) -> list[str]:
     """Findings as their labels; typed text (a key, a label, or a few of its words) is matched loosely,
     and anything else is kept as typed."""
@@ -388,8 +398,9 @@ class Assist:
         self.how = how
         v = rh.file_verdict(f)
         self.result = {"verdict": v, "suggest": suggested_file_check(v), "notes": f.get("notes", []),
-                       "names": f.get("hospital_name", ""), "updated": f.get("last_updated_on", ""),
-                       "template": f.get("template", "")}
+                       "names": tidy_names(f.get("hospital_name", "")), "updated": f.get("last_updated_on", ""),
+                       "template": f.get("template", ""), "locations": split_list(f.get("location_name", "")),
+                       "addresses": split_list(f.get("address", "")), "version": f.get("version", "")}
 
     # -- the path: what the person (or the machine, after Take over) opened, in a straight line
     def clicked(self, text: str, href: str, where: str):
@@ -490,8 +501,9 @@ class Assist:
         self.file, self.how = url or path.name, "file you provided"
         v = rh.file_verdict(f)
         self.result = {"verdict": v, "suggest": suggested_file_check(v), "notes": f.get("notes", []),
-                       "names": f.get("hospital_name", ""), "updated": f.get("last_updated_on", ""),
-                       "template": f.get("template", "")}
+                       "names": tidy_names(f.get("hospital_name", "")), "updated": f.get("last_updated_on", ""),
+                       "template": f.get("template", ""), "locations": split_list(f.get("location_name", "")),
+                       "addresses": split_list(f.get("address", "")), "version": f.get("version", "")}
         return self.result
 
     # -- saving
@@ -685,7 +697,10 @@ PANEL_JS = r"""
       <div style="margin-top:8px"><button class="p1" data-a="check" ${S.busy ? 'disabled' : ''}>Check</button>
         <button data-a="skip">Skip</button></div>
       ${v ? `<div class="row"><b>Machine says</b><span class="${cls}">${esc(v)}</span>
-        ${r.names ? `<div class="s">File names: ${esc(r.names)}</div>` : ''}${r.updated ? `<div class="s">Updated: ${esc(r.updated)}</div>` : ''}
+        ${r.names ? `<div class="s">File names: ${esc(r.names)}</div>` : ''}
+        ${(r.locations || []).length ? `<div class="s">Location${r.locations.length > 1 ? 's (' + r.locations.length + ')' : ''}: ${esc(r.locations.slice(0, 5).join(' · '))}${r.locations.length > 5 ? ' …' : ''}</div>` : ''}
+        ${(r.addresses || []).length ? `<div class="s">Address${r.addresses.length > 1 ? 'es (' + r.addresses.length + ')' : ''}:${r.addresses.slice(0, 5).map(a => `<div>· ${esc(a)}</div>`).join('')}${r.addresses.length > 5 ? `<div>… and ${r.addresses.length - 5} more</div>` : ''}</div>` : ''}
+        ${r.updated || r.version ? `<div class="s">Updated: ${esc(r.updated || '—')} · Version: ${esc(r.version || '—')}</div>` : ''}
         ${(r.notes || []).slice(0, 3).map(n => `<div class="s">· ${esc(n)}</div>`).join('')}</div>` : ''}
       ${v || S.saved ? `<label class="s">Your call on the file
         <select id="fc">${Object.entries(S.checks).map(([k, t]) => `<option value="${k}" ${k === (r.suggest || S.saved_fc) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>

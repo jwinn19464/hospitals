@@ -813,3 +813,23 @@ def test_window_results_verify_the_audit_and_show_which_stage_settles_each_kind(
     assert rows["370244"]["settled_by"] == "manual only (waiting)" and rows["370244"]["window"] == "skipped"
     assert rows["024002"]["why_not_automatic"] == "no website known" and rows["024002"]["checked_by"] == "by hand"
     assert rows["330103"]["settled_by"] == "automatic"
+
+
+def test_the_file_preview_reads_locations_addresses_updated_and_version():
+    js = (b'{"hospital_name":"ST BERNARDS FIVE RIVERS MEDICAL CENTER","last_updated_on":"2025-12-22","version":"3.0.0",'
+          b'"location_name":["Five Rivers Medical Center","Five Rivers Clinic"],'
+          b'"hospital_address":["2801 Medical Center Dr, Pocahontas, AR 72455","100 Main St, Pocahontas, AR 72455"],'
+          b'"type_2_npi":["1234567893"],"standard_charge_information":[')
+    t = rh.template("json", js)
+    assert t["version"] == "3.0.0" and t["last_updated_on"] == "2025-12-22"
+    assert t["location_name"] == "Five Rivers Medical Center | Five Rivers Clinic"
+    assert t["address"].split(" | ")[1] == "100 Main St, Pocahontas, AR 72455"
+    csv_ = (b"hospital_name,last_updated_on,version,location_name,hospital_address\n"
+            b"Mercy Hospital Rogers,6/8/2026,3.0.0,Mercy Hospital Rogers|Mercy Hospital Rogers|,1 Mercy Way|1101 S Horsebarn|\n"
+            b"description,code|1,code|1|type,standard_charge|gross\n")
+    c = rh.template("csv", csv_)
+    assert c["version"] == "3.0.0"
+    from scripts import assist_review as ar
+    assert ar.split_list(c["location_name"]) == ["Mercy Hospital Rogers"]
+    assert ar.split_list(c["address"]) == ["1 Mercy Way", "1101 S Horsebarn"]
+    assert ar.tidy_names("A / B|B|B|") == "A / B"

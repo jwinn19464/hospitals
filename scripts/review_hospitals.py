@@ -694,16 +694,18 @@ def kind_of(body: bytes, ctype: str = "") -> str:
 
 def template(kind: str, body: bytes) -> dict:
     """What the first bytes say about the file: CMS template or not, and the hospital it names."""
-    out = {"template": "", "hospital_name": "", "location_name": "", "address": "", "last_updated_on": "", "npis": ""}
+    out = {"template": "", "hospital_name": "", "location_name": "", "address": "", "last_updated_on": "", "npis": "",
+           "version": ""}
     text = http.decode_text(body.removeprefix(b"\xef\xbb\xbf"))
     if kind == "json":
         m = re.search(r'"type_2_npi"\s*:\s*(\[[^\]]{0,3000}\]|"[^"]{0,300}"|\d{10})', text)
         if m:
             out["npis"] = " ".join(dict.fromkeys(re.findall(r"\b\d{10}\b", m.group(1))))
-        for k in ("hospital_name", "last_updated_on", "location_name", "hospital_address"):
-            m = re.search(rf'"{k}"\s*:\s*(\[\s*)?"([^"]{{1,300}})"', text)
-            if m:
-                out[{"hospital_address": "address"}.get(k, k)] = m.group(2).strip()
+        for k in ("hospital_name", "last_updated_on", "location_name", "hospital_address", "version"):
+            m = re.search(rf'"{k}"\s*:\s*(\[[^\]]{{0,3000}}\]|"[^"]{{1,300}}")', text)
+            if m:                                  # a list of several (location names, addresses) is kept whole
+                vals = re.findall(r'"((?:[^"\\]|\\.){1,300})"', m.group(1))
+                out[{"hospital_address": "address"}.get(k, k)] = " | ".join(v.strip() for v in vals if v.strip())
         has = [k for k in ("hospital_name", "last_updated_on", "version") if f'"{k}"' in text]
         out["template"] = "CMS JSON template" if len(has) == 3 else (
             "JSON, CMS template fields not seen in the first 64 KB" if has else "JSON, not the CMS template")
@@ -718,7 +720,7 @@ def template(kind: str, body: bytes) -> dict:
     vals = rows[1]
     get = lambda k: next((vals[i].strip() for i, h in enumerate(head) if h == k and i < len(vals)), "")  # noqa: E731
     out.update(hospital_name=get("hospital_name"), location_name=get("location_name"),
-               address=get("hospital_address"), last_updated_on=get("last_updated_on"),
+               address=get("hospital_address"), last_updated_on=get("last_updated_on"), version=get("version"),
                npis=" ".join(dict.fromkeys(re.findall(r"\b\d{10}\b", get("type_2_npi")))))
     cols = [c.strip().lower() for c in rows[2]] if len(rows) > 2 else []
     cms_head = {"hospital_name", "last_updated_on", "version"} <= set(head)
@@ -845,7 +847,8 @@ def check_file(pol: Polite, url: str, h: dict, eins: set[str]) -> dict:
     readable = tpl["template"].startswith("CMS")
     return {"url": url, "status": st, "kind": kind, "ok": readable, "unchecked": unchecked, "template": tpl["template"],
             "filename": fname, "member": member, "ein": e, "hospital_name": named.strip(),
-            "address": tpl["address"], "names_hospital": names_hospital, "score": sc,
+            "address": tpl["address"], "location_name": tpl.get("location_name", ""), "version": tpl.get("version", ""),
+            "names_hospital": names_hospital, "score": sc,
             "last_updated_on": tpl["last_updated_on"], "age": age, "npis": tpl.get("npis", ""),
             "notes": [n for n in notes if n],
             "body": body}
