@@ -53,8 +53,7 @@ PROFILE = rh.REVIEW_DIR / "browser-profile"
 COLS = ["ccn", "name", "website_decision", "website", "file_check", "notes", "reviewer", "reviewed_on",
         "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked", "path", "method",
         "findings", "new_name", "source", "minutes", "minutes_active", "minutes_finding", "minutes_entering",
-        "minutes_machine", "visits"]
-IDLE_CAP = 300      # a pause longer than this (a break) counts as this much active time
+        "minutes_machine", "visits", "edited_by_hand"]
 TIMING_COLS = ["ccn", "name", "state", "date", "visit", "outcome", "minutes", "minutes_active", "minutes_finding",
                "minutes_entering", "minutes_machine", "clicks"]
 SEMI, HAND, BOTH = "semi-automatic", "by hand", "both"
@@ -171,32 +170,67 @@ class Assist:
         self.new_name = self.source = ""
         self.by_hand = False            # the person also checked it in their own browser: method 'both'
         now = time.monotonic()           # timing of this visit: finding the file, then entering what you saw
-        self.t_start = self.t_last = now
+        self.t_start = now
         self.t_file = None
-        self.active = self.machine = 0.0
+        self.machine = 0.0
+        self.break_start = None          # 'Take a break' is on: the clock is stopped from here
+        self.paused = 0.0                # time on breaks so far
+        self.paused_at_file = 0.0        # ... when the file was found
+        self.edited: list[str] = []      # fields the person typed in by hand (website, price page, file)
         self.saved: dict = {}           # this hospital's decision saved before (going Back, or --redo)
         if getattr(self, "hs", None) and self.i < len(self.hs):
             self.load_saved()
 
+    def paused_now(self, now: float) -> float:
+        return self.paused + (now - self.break_start if self.break_start is not None else 0)
+
+    def take_break(self) -> None:
+        """'Take a break': the clock stops until the person does something again."""
+        if self.break_start is None:
+            self.break_start = time.monotonic()
+        else:
+            self.resume()
+
+    def resume(self) -> None:
+        if self.break_start is not None:
+            self.paused += time.monotonic() - self.break_start
+            self.break_start = None
+
     def tick(self) -> None:
-        """Called on every action in the window: counts active time (pauses capped) and notes when
-        the file was first found."""
+        """Notes the moment the file was first found (the end of 'finding the file')."""
         now = time.monotonic()
-        self.active += min(now - self.t_last, IDLE_CAP)
-        self.t_last = now
         if self.file and self.t_file is None:
             self.t_file = now
+            self.paused_at_file = self.paused_now(now)
 
     def timing(self) -> dict:
-        """This visit's minutes: in all, active, finding the file (start to file), entering (file to save),
-        and the machine's own time (Take over, Check)."""
+        """This visit's minutes: in all; active (breaks left out); finding the file (start to file);
+        entering (file to save, so a break still on when the file was found counts only once the person
+        starts typing or ticking); and the machine's own time (Take over, Check)."""
         self.tick()
         now = time.monotonic()
+        paused = self.paused_now(now)
         found = self.t_file if self.t_file is not None else now
-        m = lambda x: round(x / 60, 2)  # noqa: E731
-        return {"minutes": m(now - self.t_start), "minutes_active": m(self.active),
-                "minutes_finding": m(found - self.t_start), "minutes_entering": m(now - found),
-                "minutes_machine": m(self.machine)}
+        at_file = self.paused_at_file if self.t_file is not None else paused
+        m = lambda x: round(max(x, 0) / 60, 2)  # noqa: E731
+        return {"minutes": m(now - self.t_start), "minutes_active": m(now - self.t_start - paused),
+                "minutes_finding": m(found - self.t_start - at_file),
+                "minutes_entering": m(now - found - (paused - at_file)), "minutes_machine": m(self.machine)}
+
+    def edit(self, d: dict) -> None:
+        """Website, price page or file typed in by hand (Edit, then Save in the panel)."""
+        for key, attr in (("website", "website"), ("price_page", "price_page"), ("file", "file")):
+            if key not in d:
+                continue
+            v = (d.get(key) or "").strip()
+            if key == "website" and v:
+                v = domain_of(v if "://" in v else "https://" + v)
+            if v != getattr(self, attr):
+                setattr(self, attr, v)
+                if key not in self.edited:
+                    self.edited.append(key)
+                if key == "file":                # a different file: its check no longer applies
+                    self.result, self.how, self.local = {}, "", None
 
     def log_timing(self, outcome: str, t: dict, visit: int) -> None:
         path = self.out.parent / SEMI_DIR.name / "timings.csv"
@@ -277,6 +311,7 @@ class Assist:
                 "local": self.local.name if self.local else "",
                 "path": [step_label(x) for x in self.path], "backtracks": self.backtracks, "result": self.result, "seen": self.seen[-6:],
                 "checks": FILE_CHECKS, "findings": list(FINDINGS.items()), "can_back": self.i > 0,
+                "on_break": self.break_start is not None, "edited": self.edited,
                 "saved": (f"{self.saved.get('reviewed_on', '')}, "
                           f"{'skipped' if self.saved.get('method') == 'skipped' else method_of(self.saved)}"
                           if self.saved else ""),
@@ -479,6 +514,7 @@ class Assist:
                 "path": json.dumps(self.path_record()["steps"]),
                 "method": BOTH if self.by_hand and self.method == SEMI else self.method,
                 "findings": "; ".join(self.findings), "new_name": self.new_name, "source": self.source,
+                "edited_by_hand": "; ".join(self.edited),
                 **(self.timing() if self.method == SEMI else {})}
 
     def path_record(self) -> dict:
@@ -582,6 +618,7 @@ PANEL_JS = r"""
   .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
   .y{color:#1f8a5b;font-weight:700}.n{color:#c0392b;font-weight:700}.m{color:#b7791f;font-weight:700}`;
   let S = {}, host, root, min = false, F = {ccn: null};   // F: findings being filled in, kept across redraws
+  let E = {on: false};                                      // E: the three fields while edited by hand
   const form = () => JSON.stringify({file_check: (root.getElementById('fc') || {}).value, note: F.note,
                                      findings: F.f, new_name: F.name, source: F.src, by_hand: F.hand});
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -590,13 +627,16 @@ PANEL_JS = r"""
     if (!root) return;
     if (S.done) { root.innerHTML = `<style>${css}</style><div class="p"><h3>All done</h3><div class="s">You can close this window.</div></div>`; return; }
     const r = S.result || {}, v = r.verdict || '';
+    if (E.on && E.ccn !== S.ccn) E = {on: false};
     if (F.ccn !== S.ccn) { const p = S.prefill || {};       // a hospital saved before comes back filled in
       F = {ccn: S.ccn, f: p.f || [], name: p.name || '', src: p.src || '', note: p.note || '', hand: !!p.hand,
            open: !!((p.f || []).length || p.name || p.src || p.note || p.hand)}; }
     const cls = /^yes/.test(v) ? 'y' : /^no/.test(v) ? 'n' : 'm';
+    const ae = root.activeElement, keep = ae && ae.id ? [ae.id, ae.selectionStart, ae.selectionEnd] : null;
     root.innerHTML = `<style>${css}</style><div class="p ${min ? 'min' : ''}">
      <div class="top"><div><h3>${esc(S.name)}</h3><div class="s">${S.n} of ${S.total} · CCN ${esc(S.ccn)}</div></div>
       <div><button data-a="back" ${S.can_back ? '' : 'disabled'} title="Go back to the hospital before, to fix what you saved">◀ Back</button><button data-a="min">${min ? '▲' : '▼'}</button></div></div>
+     <button data-a="break" class="${S.on_break ? 'on' : ''}" title="Stops the clock until you type, tick a box or press a button">${S.on_break ? 'On a break (clock stopped)' : 'Take a break'}</button>
      ${S.saved ? `<div class="row m">Saved before (${esc(S.saved)}): change anything, then Save again</div>` : ''}
      <div class="b">
       <div class="s">${esc(S.address)}</div>
@@ -609,11 +649,17 @@ PANEL_JS = r"""
       ${(S.path || []).length ? `<div class="row"><b>Your path${S.backtracks ? ` (${S.backtracks} step${S.backtracks > 1 ? 's' : ''} taken back)` : ''}</b>
         ${S.path.map((l, i) => `<div class="s">${i + 1}. ${esc(l)}</div>`).join('')}
         <button data-a="undo">Undo last step</button></div>` : ''}
-      <div class="row"><b>Website</b>${esc(S.website) || '—'}${S.shared ? ' <span class="s">(shared health-system site)</span>' : ''}${S.hpt ? `<div class="s">cms-hpt.txt: ${esc(S.hpt)}</div>` : ''}</div>
+      ${E.on ? `<div class="row"><b>Edit by hand</b>
+        <label class="s">Website<input id="ew" value="${esc(E.w)}" placeholder="hospital.org"></label>
+        <label class="s">Price page<input id="ep" value="${esc(E.p)}" placeholder="https://…"></label>
+        <label class="s">Price file<input id="ef" value="${esc(E.f)}" placeholder="https://…"></label>
+        <button class="p1" data-a="edit_save">Save edits</button><button data-a="edit_cancel">Cancel</button></div>`
+      : `<div class="row"><b>Website${(S.edited || []).includes('website') ? ' (edited)' : ''}</b>${esc(S.website) || '—'}${S.shared ? ' <span class="s">(shared health-system site)</span>' : ''}${S.hpt ? `<div class="s">cms-hpt.txt: ${esc(S.hpt)}</div>` : ''}</div>
       <button data-a="website">This site is the hospital's</button><button data-a="shared">Shared system site</button>
-      <div class="row"><b>Price page</b>${esc(S.price_page) || '—'}</div>
+      <div class="row"><b>Price page${(S.edited || []).includes('price_page') ? ' (edited)' : ''}</b>${esc(S.price_page) || '—'}</div>
       <button data-a="price_page">This page is the price page</button>
-      <div class="row"><b>Price file</b>${esc(S.file) || '—'}${S.local ? `<div class="s">Saved: data/review/downloads/${esc(S.local)}</div>` : ''}</div>
+      <div class="row"><b>Price file${(S.edited || []).includes('file') ? ' (edited)' : ''}</b>${esc(S.file) || '—'}${S.local ? `<div class="s">Saved: data/review/downloads/${esc(S.local)}</div>` : ''}</div>
+      <button data-a="edit_open" title="Type the website, price page or file yourself">Edit these by hand</button>`}
       <button data-a="pick" class="${S.picking ? 'on' : ''}">${S.picking ? 'Now click the file link…' : 'Pick the price-file link'}</button>
       <button data-a="file">This page is the file</button>
       ${(S.seen || []).length ? `<div class="row"><b>Files seen while you browsed</b>${S.seen.map(u =>
@@ -641,16 +687,24 @@ PANEL_JS = r"""
       if (a === 'min') { min = !min; return draw(); }
       if (a === 'use') return act('file', b.dataset.u);
       if (a === 'save' || a === 'unsure' || a === 'skip') return act(a, form());
+      if (a === 'edit_open') { E = {on: true, ccn: S.ccn, w: S.website || '', p: S.price_page || '', f: S.file || ''}; return act('resume'); }
+      if (a === 'edit_cancel') { E = {on: false}; return draw(); }          // nothing sent: what was found stays
+      if (a === 'edit_save') { const d = {website: E.w, price_page: E.p, file: E.f}; E = {on: false}; return act('edit', JSON.stringify(d)); }
       act(a);
     });
     const fd = root.getElementById('fd');
     if (fd) fd.ontoggle = () => { F.open = fd.open; };
     root.querySelectorAll('input[data-f]').forEach(c => c.onchange = () => {
-      F.f = c.checked ? [...new Set([...F.f, c.dataset.f])] : F.f.filter(x => x !== c.dataset.f); });
-    const hb = root.getElementById('hand'); if (hb) hb.onchange = () => { F.hand = hb.checked; };
+      F.f = c.checked ? [...new Set([...F.f, c.dataset.f])] : F.f.filter(x => x !== c.dataset.f); going(); });
+    const going = () => { if (S.on_break) act('resume'); };       // typing or ticking ends a break
+    const hb = root.getElementById('hand'); if (hb) hb.onchange = () => { F.hand = hb.checked; going(); };
+    [['ew', 'w'], ['ep', 'p'], ['ef', 'f']].forEach(([id, k]) => {
+      const el = root.getElementById(id); if (el) el.oninput = () => { E[k] = el.value; }; });
     [['nn', 'name'], ['src', 'src'], ['note', 'note']].forEach(([id, k]) => {
-      const el = root.getElementById(id); if (el) el.oninput = () => { F[k] = el.value; }; });
+      const el = root.getElementById(id); if (el) el.oninput = () => { F[k] = el.value; going(); }; });
     root.querySelectorAll('input, textarea, select').forEach(el => el.onkeydown = e => e.stopPropagation());
+    if (keep) { const el = root.getElementById(keep[0]);      // a redraw keeps your place while you type
+      if (el) { el.focus(); try { el.setSelectionRange(keep[1], keep[2]); } catch (e) {} } }
   }
   window.__hptRender = s => { S = s; draw(); };
   // Record every link the person clicks, with where it sat on the page.
@@ -735,6 +789,7 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
 
     def on_act(source, action, arg):
         if action == "click":     # recorded at once: the page may be leaving
+            assist.resume()
             c = json.loads(arg)
             assist.clicked(c.get("text", ""), c.get("href", ""), c.get("where", ""))
             return assist.state()
@@ -883,6 +938,8 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                 action, arg, g = pending.pop(0)
                 if g != gen[0]:
                     continue
+                if action not in ("break", "seen", "nav", "download", "picked"):
+                    assist.resume()        # doing something ends a break ('resume': typing or ticking a note)
                 assist.tick()
                 t_action = time.monotonic()
                 cur = next((pg for pg in reversed(ctx.pages) if not pg.is_closed()), page)
@@ -975,6 +1032,10 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                 elif action == "back":
                     assist.back()
                     moved = True
+                elif action == "break":
+                    assist.take_break()
+                elif action == "edit":
+                    assist.edit(json.loads(arg) if arg and arg.startswith("{") else {})
                 assist.busy = ""
                 if not moved:
                     assist.tick()          # notes the moment a file was found by this action

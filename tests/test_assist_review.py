@@ -740,29 +740,41 @@ def test_a_skipped_hospital_keeps_its_notes_and_brings_them_back(tmp_path):
     assert st["saved"].endswith("skipped") and b.website == "cvhealth.net"
 
 
-def test_each_visit_is_timed_and_revisits_add_up(tmp_path, monkeypatch):
+def test_each_visit_is_timed_breaks_left_out_and_revisits_add_up(tmp_path, monkeypatch):
     clock = [1000.0]
     monkeypatch.setattr(ar.time, "monotonic", lambda: clock[0])
     out = tmp_path / "d.csv"
     hs = [dict(ccn="010164", name="Coosa Valley Medical Center", state="AL"), dict(ccn="010001", name="X", state="AL")]
     a = ar.Assist(hs, "r", out=out)
-    clock[0] += 60
-    a.tick()                                   # browsing for a minute
+    clock[0] += 60                             # a minute browsing
+    a.take_break()                             # break on while Take over / Check runs
+    clock[0] += 30
     a.file = "https://cvhealth.net/f.json"
-    clock[0] += 30
-    a.tick()                                   # the file is found at 1.5 minutes
-    clock[0] += 1200
-    a.tick()                                   # a 20-minute break: counts as 5
-    clock[0] += 30
+    a.tick()                                   # the file is found while on the break
+    clock[0] += 1200                           # 20 minutes away
+    a.resume()                                 # starts typing a note
+    clock[0] += 90                             # a minute and a half entering
     a.save(a.decision("readable"), explicit=True)
     row = list(csv.DictReader(out.open(encoding="utf-8")))[0]
-    assert row["minutes"] == "22.0" and row["minutes_active"] == "7.0" and row["visits"] == "1"
-    assert row["minutes_finding"] == "1.5" and row["minutes_entering"] == "20.5"
+    assert row["minutes"] == "23.0" and row["minutes_active"] == "2.5" and row["visits"] == "1"
+    assert row["minutes_finding"] == "1.0" and row["minutes_entering"] == "1.5"
     a.next()
     a.back()                                   # back to fix it: one more minute
     clock[0] += 60
     a.save(a.decision("readable"), explicit=True)
     row = list(csv.DictReader(out.open(encoding="utf-8")))[0]
-    assert row["visits"] == "2" and row["minutes"] == "23.0"
+    assert row["visits"] == "2" and row["minutes"] == "24.0" and row["minutes_active"] == "3.5"
     log = list(csv.DictReader((tmp_path / "semi-auto" / "timings.csv").open(encoding="utf-8")))
     assert [r["visit"] for r in log] == ["1", "2"] and log[1]["minutes"] == "1.0"
+
+
+def test_fields_edited_by_hand_are_kept_and_marked(tmp_path):
+    a = ar.Assist([dict(ccn="010164", name="Coosa Valley Medical Center", state="AL")], "r", out=tmp_path / "d.csv")
+    a.website, a.file, a.result = "wrong.org", "https://wrong.org/f.csv", {"verdict": "yes"}
+    a.edit({"website": "https://www.cvhealth.net/about", "price_page": "https://cvhealth.net/prices",
+            "file": "https://cvhealth.net/f.json"})
+    assert a.website == "cvhealth.net" and a.file.endswith("f.json") and a.result == {}
+    assert a.state()["edited"] == ["website", "price_page", "file"]
+    a.save(a.decision("readable"), explicit=True)
+    row = list(csv.DictReader((tmp_path / "d.csv").open(encoding="utf-8")))[0]
+    assert row["edited_by_hand"] == "website; price_page; file" and row["website"] == "cvhealth.net"
