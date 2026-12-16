@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import html
 import json
 import re
 import time
@@ -821,6 +822,33 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
 
         ctx.on("response", on_response)
 
+        def keep_files_out_of_tabs(route):
+            """A price file opened as a page (a CSV or JSON link the browser shows as text) can be hundreds
+            of megabytes; drawing it froze the tab and the panel with it (Ozark, 2026-12-15). Such a page
+            is replaced by a short note, and its link becomes the price file: Check reads its start."""
+            req = route.request
+            try:
+                if req.is_navigation_request() and req.resource_type == "document":
+                    try:                                  # a file the server sends as a download is left alone
+                        head = route.fetch(method="HEAD", timeout=15000)
+                        h = {k.lower(): v.lower() for k, v in head.headers.items()}
+                        if head.ok and ("attachment" in h.get("content-disposition", "")
+                                        or not re.search(r"text/|json", h.get("content-type", "text/"))):
+                            return route.continue_()
+                    except Exception:  # noqa: BLE001  (no answer to HEAD: show the note, to be safe)
+                        pass
+                    queue("file", req.url)
+                    return route.fulfill(status=200, content_type="text/html; charset=utf-8", body=FILE_STUB.format(
+                        url=html.escape(req.url), name=html.escape(up.unquote(req.url.split("?")[0].rsplit("/", 1)[-1]))))
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                route.continue_()
+            except Exception:  # noqa: BLE001
+                pass
+
+        ctx.route(lambda url: bool(TEXT_FILE.search(url.split("#")[0])), keep_files_out_of_tabs)
+
         helper = {"next": False, "pages": set()}
 
         def read_hpt_in_tab(domain, back_to):
@@ -1050,6 +1078,14 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
 
 
 PRICE_EXT = re.compile(r"\.(csv|json|zip|xlsx?|txt|gz)(\?|$)", re.I)
+TEXT_FILE = re.compile(r"^https?://[^?]+\.(csv|json)(\?|$)", re.I)     # files a browser would draw as text
+FILE_STUB = """<!doctype html><html><head><title>Price file: {name}</title></head>
+<body style="font:15px system-ui;margin:40px;max-width:640px;line-height:1.5">
+<h2>Price file found: {name}</h2>
+<p>This link is set as the price file in the panel. It isn't opened here, because a price file can be
+hundreds of megabytes and drawing it as text freezes the browser.</p>
+<p>Press <b>Check</b> in the panel to read its start, or <b>Back</b> in the browser to return to the page.</p>
+<p style="word-break:break-all;color:#555">{url}</p></body></html>"""
 
 
 def looks_like_price_file(url: str, headers: dict) -> bool:
@@ -1514,13 +1550,21 @@ def main(argv=None):
     rh.listen_for_stop("the review window")
     assist = Assist(hs, a.reviewer, rh.load_eins(), start=a.start)
     started = dt.datetime.now(dt.timezone.utc)
+    closed = False
     try:
         run(assist, chrome=a.chrome, step_delay=a.step_delay)
+    except Exception as e:  # noqa: BLE001
+        if "closed" not in str(e).lower():
+            raise
+        closed = True                 # the browser window was closed: not a crash, what was saved is kept
     finally:
         rh.log_run("review window", a.from_audit, started, len(hs), not rh.STOP.is_set(),
                    settings=(f"--from-audit {a.from_audit}" + (" --every" if a.every else "")
                              + (f" --batch {' '.join(map(str, a.batch))}" if a.batch else "")
                              + (f" --state {a.state.upper()}" if a.state else "")) if a.from_audit else "")
+    if closed:
+        print(f"The browser window was closed at {assist.h['name'] if assist.i < len(assist.hs) else 'the end'}. "
+              "Everything saved before that is kept; run the same command to carry on.")
     print(f"Saved {sum(1 for _ in open(OUT, encoding='utf-8')) - 1 if OUT.exists() else 0} decisions in {OUT}.\n"
           f"Apply them:      python scripts/apply_review.py {OUT.relative_to(rh.ROOT)}\n"
           f"Hand off the rest: python scripts/review_hospitals.py --reason \"uncertain match\" --skip-reviewed")

@@ -29,17 +29,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def do_HEAD(self):
+        self._head_only = True
+        self.do_GET()
+
     def do_GET(self):
-        if self.path.startswith("/files/"):
+        if self.path.startswith("/files/") or self.path.startswith("/inline/"):
             body = CSV.encode()
             self.send_response(206 if "Range" in self.headers else 200)
             self.send_header("Content-Type", "text/csv")
-            self.send_header("Content-Disposition", "attachment; filename=" + self.path.rsplit("/", 1)[-1])
+            if self.path.startswith("/files/"):      # /inline/ is shown in the tab, like a big text file
+                self.send_header("Content-Disposition", "attachment; filename=" + self.path.rsplit("/", 1)[-1])
             if "Range" in self.headers:
                 self.send_header("Content-Range", f"bytes 0-{len(body) - 1}/{len(body)}")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
-            self.wfile.write(body)
+            if not getattr(self, "_head_only", False):
+                self.wfile.write(body)
             return
         body = PAGES.get(self.path, "<html>not found</html>").encode()
         self.send_response(200 if self.path in PAGES else 404)
@@ -778,3 +784,30 @@ def test_fields_edited_by_hand_are_kept_and_marked(tmp_path):
     a.save(a.decision("readable"), explicit=True)
     row = list(csv.DictReader((tmp_path / "d.csv").open(encoding="utf-8")))[0]
     assert row["edited_by_hand"] == "website; price_page; file" and row["website"] == "cvhealth.net"
+
+
+def test_a_price_file_shown_as_text_is_not_drawn_in_the_tab(site, tmp_path, monkeypatch):
+    # Live (2026-12-15): a CSV link the browser drew as text (hundreds of MB) froze the tab and the panel.
+    # Now the tab shows a short note instead, the link becomes the price file, and Check reads its start.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setitem(PAGES, "/p2", "<html><body><a id='big' href='/inline/756003050_reagan_standardcharges.csv'>"
+                                      "Standard charges</a></body></html>")
+    hs = [dict(ccn="451301", name="Reagan Memorial Hospital", address="1300 N Main Avenue", city="Big Lake",
+               state="TX", zip="76932", start_url=site + "/p2")]
+    a = ar.Assist(hs, "tester", out=tmp_path / "o.csv")
+    shown = {}
+    steps = [("Take over", lambda p: p.click("#big")),
+             ("inline/756003050", lambda p: shown.update(page=p.content())),
+             ("inline/756003050", lambda p: click_panel(p, "Check")),
+             ("Machine says", lambda p: click_panel(p, "Save & next"))]
+
+    def person(page):
+        if steps and steps[0][0] in panel_text(page):
+            steps.pop(0)[1](page)
+
+    ar.run(a, headless=True, profile=tmp_path / "p", script=person, give_up_after=60)
+    assert "Price file found" in shown["page"] and "hospital_name" not in shown["page"]
+    row = list(csv.DictReader((tmp_path / "o.csv").open(encoding="utf-8")))[0]
+    assert row["price_file"].endswith("/inline/756003050_reagan_standardcharges.csv")
+    assert row["machine_said"].startswith("yes")
