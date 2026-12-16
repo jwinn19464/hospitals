@@ -6,12 +6,12 @@ Rows: the Hub's status. Columns: what the audit found.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | blocked | 104 | 2 | 103 | 16 | 0 | 318 | 0 | 0 | 543 |
 | fail | 25 | 0 | 63 | 27 | 0 | 58 | 0 | 0 | 173 |
-| pass | 3572 | 36 | 70 | 88 | 0 | 741 | 0 | 0 | 4507 |
-| unknown | 99 | 3 | 100 | 67 | 78 | 275 | 0 | 0 | 622 |
+| pass | 3584 | 36 | 70 | 88 | 0 | 729 | 0 | 0 | 4507 |
+| unknown | 100 | 3 | 100 | 67 | 78 | 274 | 0 | 0 | 622 |
 
-Next stage: 1668 for the semi-automatic review window, 0 to finish automatically; 4177 settled. Lists: python scripts/audit_hub.py --stage-lists
+Next stage: 1655 for the semi-automatic review window, 0 to finish automatically; 4190 settled. Lists: python scripts/audit_hub.py --stage-lists
 
-Agrees with the Hub: 3866. Disagrees: 587. Can't say: 1392.
+Agrees with the Hub: 3878. Disagrees: 588. Can't say: 1379.
 
 
 ## Kinds of file problems
@@ -29,20 +29,20 @@ Agrees with the Hub: 3866. Disagrees: 587. Can't say: 1392.
 ## Why some couldn't be checked
 
 - 571 × no file on the Hub, website refused the crawler
-- 306 × couldn't check: skipped: apps.para-hcfs.com did not answer 9 times earlier in this run
+- 331 × couldn't check: TLS certificate error
 - 124 × couldn't check: zip: server did not say how big the file is, contents not listed
-- 103 × couldn't check: zip: server ignores range requests, contents not listed
-- 99 × couldn't check: the end of the JSON file: the server would not send just the end
+- 121 × couldn't check: zip: server ignores range requests, contents not listed
+- 102 × couldn't check: the end of the JSON file: the server would not send just the end
 - 63 × couldn't check: file link refused automated access
-- 25 × couldn't check: skipped: intermountainhealthcare.org did not answer 2 times earlier in thi
-- 22 × couldn't check: TLS certificate error
-- 16 × couldn't check: skipped: rca.elevatepfs.com did not answer 2 times earlier in this run
+- 22 × couldn't check: timed out
 - 11 × couldn't check: zip: unreadable directory
-- 10 × couldn't check: skipped: linkprotect.cudasvc.com did not answer 2 times earlier in this ru
 - 9 × readable, but the file does not clearly name this hospital
 - 8 × couldn't check: zip: end of file answered HTTP None, contents not listed
-- 5 × couldn't check: timed out
 - 5 × readable, but names another hospital
+- 5 × couldn't check: zip: end of file answered HTTP 416, contents not listed
+- 2 × no: the link opens a web page, not a data file
+- 2 × no: file link answers HTTP 404
+- 2 × couldn't check: connection failed
 
 ## Hub passes, but no good file for this hospital: 88
 
@@ -73,7 +73,7 @@ Agrees with the Hub: 3866. Disagrees: 587. Can't say: 1392.
 - 154061 Medical Behavioral Hospital - Mishawaka (IN), Hub pass: readable, but the file does not clearly name this hospital: Medical Behavioral Hospital of Michigan, LLC
 - ... and 63 more in audit.csv
 
-## Hub doesn't pass, but the audit found a readable file for this hospital: 499
+## Hub doesn't pass, but the audit found a readable file for this hospital: 500
 
 - 021314 Southeast Alaska Regional Health Consortium (AK), Hub unknown: the Hub's file is readable and names this hospital
 - 013029 Encompass Health Rehabilitation Hospital North  Al (AL), Hub unknown: the Hub's file is readable and names this hospital
@@ -100,7 +100,7 @@ Agrees with the Hub: 3866. Disagrees: 587. Can't say: 1392.
 - 040088 South Arkansas Regional Hospital Llc (AR), Hub fail: no: file link answers HTTP 404; the website review found https://app-bhns01saas32d4fp001.cms.optimizely.com/globalassets/documents/hospital-charges/710236856_bhmc-eldorad
 - 034029 Oasis Behavioral Health Hospital (AZ), Hub blocked: the Hub's file is readable and names this hospital
 - 033038 Globalrehab - Scottsdale, Llc (AZ), Hub unknown: the Hub lists no price file; the website review found https://resources.selectmedical.com/pricing-transparency/inpatient-rehabilitation/27-4160293_GlobalRehab-Scottsdale_
-- ... and 474 more in audit.csv
+- ... and 475 more in audit.csv
 
 ## Hub's file link should change (another hospital's, a web page, ...): a good file found elsewhere: 336
 

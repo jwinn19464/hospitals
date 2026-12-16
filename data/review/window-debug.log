@@ -1,0 +1,773 @@
+2026-12-15 21:43:09 --- session: 41 hospitals
+2026-12-15 21:43:10 hospital 1: 041331 Ozarks Community Hospital Of Gravette -> https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR
+2026-12-15 21:43:11 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:43:11 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:43:11 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:43:11 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:43:17 panel: click {"text":"Gravette, Arkansas\n\nOzarks Community Hospital\nhttps://ochonline.net › Locations","href":"https://www.google.
+2026-12-15 21:43:17 do: nav (041331) ('https://ochonline.net/locations/ozarks-community-hospital/', '')
+2026-12-15 21:43:35 do: nav (041331) ('chrome://settings/content/siteDetails?site=https%3A%2F%2Fochonline.net', '')
+2026-12-15 21:43:42 panel: website https://ochonline.net/locations/ozarks-community-hospital/
+2026-12-15 21:43:42 do: website (041331) 
+2026-12-15 21:43:46 panel: takeover https://ochonline.net/locations/ozarks-community-hospital/
+2026-12-15 21:43:46 do: takeover (041331) 
+2026-12-15 21:43:59 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:43:59 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:44:00 panel: click {"text":"Gravette, Arkansas\n\nOzarks Community Hospital\nhttps://ochonline.net › Locations","href":"https://www.google.
+2026-12-15 21:44:01 do: nav (041331) ('https://ochonline.net/locations/ozarks-community-hospital/', '')
+2026-12-15 21:44:36 do: nav (041331) ('https://ochonline.net/locations/ozarks-community-hospital/', '')
+2026-12-15 21:44:44 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:44:44 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:44:45 panel: click {"text":"Website","href":"https://www.google.com/goto?url=CAESUQHEIkXXNlrTSQqsYES2aZbDKJNvLf8MX9gBeiPdd6VPAUSh8T4MJ4dh1G
+2026-12-15 21:44:46 do: nav (041331) ('https://ochonline.net/', '')
+2026-12-15 21:44:50 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:44:50 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:44:51 panel: click {"text":"Gravette, Arkansas\n\nOzarks Community Hospital\nhttps://ochonline.net › Locations","href":"https://www.google.
+2026-12-15 21:44:51 do: nav (041331) ('https://ochonline.net/locations/ozarks-community-hospital/', '')
+2026-12-15 21:45:03 --- session: 41 hospitals
+2026-12-15 21:45:05 hospital 1: 041331 Ozarks Community Hospital Of Gravette -> https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR
+2026-12-15 21:45:05 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:45:06 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:45:06 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:45:06 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:45:10 panel: click {"text":"Gravette, Arkansas\n\nOzarks Community Hospital\nhttps://ochonline.net › Locations","href":"https://www.google.
+2026-12-15 21:45:11 do: nav (041331) ('https://ochonline.net/locations/ozarks-community-hospital/', '')
+2026-12-15 21:52:27 --- session: 41 hospitals
+2026-12-15 21:52:29 hospital 1: 041331 Ozarks Community Hospital Of Gravette -> https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR
+2026-12-15 21:52:30 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:52:30 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:52:30 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:52:30 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:52:38 panel: click {"text":"Gravette, Arkansas\n\nOzarks Community Hospital\nhttps://ochonline.net › Locations","href":"https://www.google.
+2026-12-15 21:52:39 do: nav (041331) ('https://ochonline.net/locations/ozarks-community-hospital/', '')
+2026-12-15 21:54:23 do: nav (041331) ('chrome://new-tab-page/', '')
+2026-12-15 21:54:24 do: nav (041331) ('https://ochonline.net/locations/ozarks-community-hospital/', '')
+2026-12-15 21:54:35 do: nav (041331) ('https://ochonline.net/locations/ozarks-community-hospital/', '')
+2026-12-15 21:54:41 panel: skip {"note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 21:54:41 do: skip (041331) 
+2026-12-15 21:54:42 hospital 2: 040779 St Bernards Five Rivers Medical Center -> https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR
+2026-12-15 21:54:43 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:54:43 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:54:43 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:54:46 panel: back https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR
+2026-12-15 21:54:46 do: back (040779) 
+2026-12-15 21:54:46 hospital 1: 041331 Ozarks Community Hospital Of Gravette -> https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR
+2026-12-15 21:54:46 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:54:46 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:54:47 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:54:50 panel: click {"text":"Gravette, Arkansas\n\nOzarks Community Hospital\nhttps://ochonline.net › Locations","href":"https://www.google.
+2026-12-15 21:54:50 do: nav (041331) ('https://ochonline.net/locations/ozarks-community-hospital/', '')
+2026-12-15 21:54:53 panel: takeover https://ochonline.net/locations/ozarks-community-hospital/
+2026-12-15 21:54:53 do: takeover (041331) 
+2026-12-15 21:57:08 --- session: 40 hospitals
+2026-12-15 21:57:10 hospital 1: 040779 St Bernards Five Rivers Medical Center -> https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR
+2026-12-15 21:57:11 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:57:11 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:57:11 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:57:11 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:57:46 --- session: 1 hospitals
+2026-12-15 21:57:48 hospital 1: 041331 Ozarks Community Hospital Of Gravette -> https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR
+2026-12-15 21:57:49 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:57:49 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:57:49 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:57:50 do: nav (041331) ('https://www.google.com/search?q=Ozarks+Community+Hospital+Of+Gravette+Gravette+AR', '')
+2026-12-15 21:57:51 panel: click {"text":"Gravette, Arkansas\n\nOzarks Community Hospital\nhttps://ochonline.net › Locations","href":"https://www.google.
+2026-12-15 21:57:52 do: nav (041331) ('https://ochonline.net/locations/ozarks-community-hospital/', '')
+2026-12-15 21:57:55 panel: takeover https://ochonline.net/locations/ozarks-community-hospital/
+2026-12-15 21:57:55 do: takeover (041331) 
+2026-12-15 21:58:25 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 21:58:25 do: save (041331) 
+2026-12-15 21:58:36 --- session: 1 hospitals
+2026-12-15 21:58:37 hospital 1: 041331 Ozarks Community Hospital Of Gravette -> https://ochonline.net/patients-and-visitors/price-list/
+2026-12-15 21:58:38 do: nav (041331) ('https://ochonline.net/patients-and-visitors/price-list/', '')
+2026-12-15 21:58:38 do: nav (041331) ('https://ochonline.net/patients-and-visitors/price-list/', '')
+2026-12-15 21:58:53 --- session: 40 hospitals
+2026-12-15 21:58:54 hospital 1: 040779 St Bernards Five Rivers Medical Center -> https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR
+2026-12-15 21:58:55 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:58:55 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:58:55 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:58:55 do: nav (040779) ('https://www.google.com/search?q=St+Bernards+Five+Rivers+Medical+Center+Pocahontas+AR', '')
+2026-12-15 21:59:10 panel: click {"text":"St. Bernards Five Rivers Medical Center | Pocahontas, AR\n\nSt. Bernards Healthcare\nhttps://www.stbernards.inf
+2026-12-15 21:59:11 do: nav (040779) ('https://www.stbernards.info/locations/profile/five-rivers-medical-center/', '')
+2026-12-15 21:59:12 do: nav (040779) ('https://www.stbernards.info/locations/profile/five-rivers-medical-center/', '')
+2026-12-15 21:59:18 panel: takeover https://www.stbernards.info/locations/profile/five-rivers-medical-center/
+2026-12-15 21:59:18 do: takeover (040779) 
+2026-12-15 22:03:15 panel: save {"file_check":"readable","note":"I guess they released their 2026 file early, judging by the v. 3.0.0 and the late Decem
+2026-12-15 22:03:15 do: save (040779) 
+2026-12-15 22:03:15 hospital 2: 040020 St Bernards Medical Center -> https://www.google.com/search?q=St+Bernards+Medical+Center+Jonesboro+AR
+2026-12-15 22:03:16 do: nav (040020) ('https://www.google.com/search?q=St+Bernards+Medical+Center+Jonesboro+AR', '')
+2026-12-15 22:03:16 do: nav (040020) ('https://www.google.com/search?q=St+Bernards+Medical+Center+Jonesboro+AR', '')
+2026-12-15 22:03:17 do: nav (040020) ('https://www.google.com/search?q=St+Bernards+Medical+Center+Jonesboro+AR', '')
+2026-12-15 22:03:25 panel: click {"text":"St. Bernards Healthcare | Jonesboro, AR\n\nSt. Bernards Healthcare\nhttps://www.stbernards.info","href":"https:
+2026-12-15 22:03:25 do: nav (040020) ('https://www.stbernards.info/', '')
+2026-12-15 22:03:28 panel: takeover https://www.stbernards.info/
+2026-12-15 22:03:28 do: takeover (040020) 
+2026-12-15 22:03:52 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:03:52 do: save (040020) 
+2026-12-15 22:03:52 hospital 3: 040016 University Of Arkansas Medical Sciences -> https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR
+2026-12-15 22:03:53 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR', '')
+2026-12-15 22:03:53 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR', '')
+2026-12-15 22:03:53 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR', '')
+2026-12-15 22:03:59 panel: click {"text":"Website","href":"https://www.google.com/goto?url=CAESuAEBxCJF13no3wq6CaWUvF2fjX3ww5uw_iafLz8PKhN-1br20SO0X1V98b
+2026-12-15 22:04:00 do: nav (040016) ('https://www.uams.edu/?utm_source=google&utm_medium=gmb&utm_campaign=academic&utm_term=location&utm
+2026-12-15 22:04:03 panel: takeover https://www.uams.edu/?utm_source=google&utm_medium=gmb&utm_campaign=academic&utm_term=location&utm_content=profile&utm_s
+2026-12-15 22:04:03 do: takeover (040016) 
+2026-12-15 22:04:35 --- session: 38 hospitals
+2026-12-15 22:04:37 hospital 1: 040016 University Of Arkansas Medical Sciences -> https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR
+2026-12-15 22:04:38 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR', '')
+2026-12-15 22:04:38 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR', '')
+2026-12-15 22:04:38 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR', '')
+2026-12-15 22:04:38 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR', '')
+2026-12-15 22:04:43 panel: click {"text":"University of Arkansas for Medical Sciences (UAMS)\n\nUniversity of Arkansas for Medical Sciences (UAMS)\nhttps
+2026-12-15 22:04:44 do: nav (040016) ('https://www.uams.edu/', '')
+2026-12-15 22:04:46 panel: takeover https://www.uams.edu/
+2026-12-15 22:04:46 do: takeover (040016) 
+2026-12-15 22:05:04 do: nav (040016) ('https://www.uams.edu/', '')
+2026-12-15 22:05:30 panel: click {"text":"VISITORS","href":"https://web.uams.edu/about/","where":"menu"}
+2026-12-15 22:05:30 do: nav (040016) ('chrome-error://chromewebdata/', '')
+2026-12-15 22:05:34 do: nav (040016) ('https://www.uams.edu/', '')
+2026-12-15 22:05:36 panel: click {"text":"PATIENTS","href":"https://uamshealth.com/?_gl=1*15zwg1u*_gcl_au*NTE1MDI4MjczLjE3OTczOTAyNDE.","where":"menu"}
+2026-12-15 22:05:37 do: nav (040016) ('chrome-error://chromewebdata/', '')
+2026-12-15 22:06:51 do: nav (040016) ('https://www.uams.edu/', '')
+2026-12-15 22:07:48 panel: takeover https://www.uams.edu/
+2026-12-15 22:07:49 do: takeover (040016) 
+2026-12-15 22:08:07 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR', '')
+2026-12-15 22:08:07 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR', '')
+2026-12-15 22:08:18 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR+cms.txt&sca
+2026-12-15 22:08:18 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR+cms.txt&sca
+2026-12-15 22:08:19 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR+cms.txt&sca
+2026-12-15 22:08:25 do: nav (040016) ('https://data.cms.gov/tools/medicare-inpatient-hospital-look-up-tool/provider/040016', '')
+2026-12-15 22:08:25 do: nav (040016) ('https://data.cms.gov/tools/medicare-inpatient-hospital-look-up-tool/provider/040016', '')
+2026-12-15 22:08:26 do: nav (040016) ('https://data.cms.gov/tools/medicare-inpatient-hospital-look-up-tool/provider/040016', '')
+2026-12-15 22:09:02 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR+standard+ch
+2026-12-15 22:09:02 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR+standard+ch
+2026-12-15 22:09:03 do: nav (040016) ('https://www.google.com/search?q=University+Of+Arkansas+Medical+Sciences+Little+Rock+AR+standard+ch
+2026-12-15 22:09:08 panel: click {"text":"UAMS Hospital's Price Transparency\n\nUAMS Health\nhttps://uamshealth.com › patient-support › billing › pric...
+2026-12-15 22:09:09 do: nav (040016) ('https://uamshealth.com/patients-and-guests/patient-support/billing/price-transparency/', '')
+2026-12-15 22:09:34 panel: resume https://uamshealth.com/patients-and-guests/patient-support/billing/price-transparency/
+2026-12-15 22:09:34 do: resume (040016) 
+2026-12-15 22:09:43 panel: edit {"website":"uamshealth.com","price_page":"https://uamshealth.com/patients-and-guests/patient-support/billing/price-trans
+2026-12-15 22:09:43 do: edit (040016) 
+2026-12-15 22:09:49 panel: pick https://uamshealth.com/patients-and-guests/patient-support/billing/price-transparency/
+2026-12-15 22:09:49 do: pick (040016) 
+2026-12-15 22:09:51 panel: click {"text":"UAMS Medical Center Price Transparency Information","href":"https://apim.services.craneware.com/api-pricing-tra
+2026-12-15 22:09:51 panel: picked https://apim.services.craneware.com/api-pricing-transparency/api/public/8179f216930ea52889ace48af58b8713/charges/mrf
+2026-12-15 22:09:51 do: picked (040016) 
+2026-12-15 22:09:57 panel: check https://uamshealth.com/patients-and-guests/patient-support/billing/price-transparency/
+2026-12-15 22:09:58 do: check (040016) 
+2026-12-15 22:14:24 panel: save {"file_check":"readable","note":"Had to manually look up the standardcharges csv/json file for the facility in order to 
+2026-12-15 22:14:24 do: save (040016) 
+2026-12-15 22:14:25 hospital 2: 040014 White County Medical Center -> https://www.google.com/search?q=White+County+Medical+Center+Searcy+AR
+2026-12-15 22:14:25 do: nav (040014) ('https://www.google.com/search?q=White+County+Medical+Center+Searcy+AR', '')
+2026-12-15 22:14:25 do: nav (040014) ('https://www.google.com/search?q=White+County+Medical+Center+Searcy+AR', '')
+2026-12-15 22:14:26 do: nav (040014) ('https://www.google.com/search?q=White+County+Medical+Center+Searcy+AR', '')
+2026-12-15 22:14:46 --- session: 37 hospitals
+2026-12-15 22:14:48 hospital 1: 040014 White County Medical Center -> https://www.google.com/search?q=White+County+Medical+Center+Searcy+AR
+2026-12-15 22:14:48 do: nav (040014) ('https://www.google.com/search?q=White+County+Medical+Center+Searcy+AR', '')
+2026-12-15 22:14:48 do: nav (040014) ('https://www.google.com/search?q=White+County+Medical+Center+Searcy+AR', '')
+2026-12-15 22:14:48 do: nav (040014) ('https://www.google.com/search?q=White+County+Medical+Center+Searcy+AR', '')
+2026-12-15 22:14:49 do: nav (040014) ('https://www.google.com/search?q=White+County+Medical+Center+Searcy+AR', '')
+2026-12-15 22:14:53 panel: click {"text":"Unity Health - White County Medical Center\n\nUnity-Health.org\nhttps://www.unity-health.org › locations › unit
+2026-12-15 22:14:54 do: nav (040014) ('https://www.unity-health.org/locations/unity-health-white-county-medical-center/', '')
+2026-12-15 22:14:56 panel: takeover https://www.unity-health.org/locations/unity-health-white-county-medical-center/
+2026-12-15 22:14:57 do: takeover (040014) 
+2026-12-15 22:15:43 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:15:44 do: save (040014) 
+2026-12-15 22:15:44 hospital 2: 640001 Lbj Tropical Medical Center -> https://www.google.com/search?q=Lbj+Tropical+Medical+Center+Pago+Pago+AS
+2026-12-15 22:15:44 do: nav (640001) ('https://www.google.com/search?q=Lbj+Tropical+Medical+Center+Pago+Pago+AS', '')
+2026-12-15 22:15:44 do: nav (640001) ('https://www.google.com/search?q=Lbj+Tropical+Medical+Center+Pago+Pago+AS', '')
+2026-12-15 22:15:45 do: nav (640001) ('https://www.google.com/search?q=Lbj+Tropical+Medical+Center+Pago+Pago+AS', '')
+2026-12-15 22:15:47 panel: click {"text":"LBJ Tropical Medical Center\n\nLBJ Tropical Medical Center\nhttps://lbjtmc.org","href":"https://www.google.com/
+2026-12-15 22:15:48 do: nav (640001) ('https://lbjtmc.org/', '')
+2026-12-15 22:15:52 panel: takeover https://lbjtmc.org/
+2026-12-15 22:15:52 do: takeover (640001) 
+Timeout (0:00:30)!
+Thread 0x000061dc [ThreadPoolExecutor-0_0] (most recent call first):
+  File "C:\Python314\Lib\concurrent\futures\thread.py", line 116 in _worker
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x00003558 [Thread-1 (on_line)] (most recent call first):
+  File "C:\Users\jenif\hospitals-test\scripts\review_hospitals.py", line 134 in on_line
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x00006984 (most recent call first):
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\urllib3\util\connection.py", line 73 in create_connection
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\urllib3\connection.py", line 239 in _new_conn
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\urllib3\connection.py", line 398 in connect
+  File "C:\Python314\Lib\http\client.py", line 1066 in send
+  File "C:\Python314\Lib\http\client.py", line 1122 in _send_output
+  File "C:\Python314\Lib\http\client.py", line 1362 in endheaders
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\urllib3\connection.py", line 567 in request
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\urllib3\connectionpool.py", line 499 in _make_request
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\urllib3\connectionpool.py", line 793 in urlopen
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\requests\adapters.py", line 696 in send
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\requests\sessions.py", line 784 in send
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\requests\sessions.py", line 651 in request
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\requests\sessions.py", line 671 in get
+  File "C:\Users\jenif\hospitals-test\scripts\review_hospitals.py", line 368 in range
+  File "C:\Users\jenif\hospitals-test\scripts\review_hospitals.py", line 358 in first_bytes
+  File "C:\Users\jenif\hospitals-test\scripts\review_hospitals.py", line 758 in check_file
+  File "C:\Users\jenif\hospitals-test\scripts\assist_review.py", line 403 in check
+  File "C:\Users\jenif\hospitals-test\scripts\assist_review.py", line 1086 in run
+  File "C:\Users\jenif\hospitals-test\scripts\assist_review.py", line 1651 in main
+  File "C:\Users\jenif\hospitals-test\scripts\assist_review.py", line 1670 in <module>
+2026-12-15 22:16:47 panel: check https://lbjtmc.org/price-transparency/
+2026-12-15 22:16:47 panel: check https://lbjtmc.org/price-transparency/
+2026-12-15 22:17:35 panel: click {"text":"Charge Master","href":"https://rca.elevatepfs.com/ptapp/#8bd0a45af1f0f9b2a7d56f47dc7f9363623b9324d22929343acea9
+2026-12-15 22:17:35 do: nav (640001) ('https://rca.elevatepfs.com/ptapp/#8bd0a45af1f0f9b2a7d56f47dc7f9363623b9324d22929343acea9cf6fac83b9
+2026-12-15 22:17:42 do: nav (640001) ('https://lbjtmc.org/price-transparency/', '')
+2026-12-15 22:17:54 panel: click {"text":"Charge Master","href":"https://rca.elevatepfs.com/ptapp/#8bd0a45af1f0f9b2a7d56f47dc7f9363623b9324d22929343acea9
+2026-12-15 22:17:54 do: nav (640001) ('https://rca.elevatepfs.com/ptapp/#8bd0a45af1f0f9b2a7d56f47dc7f9363623b9324d22929343acea9cf6fac83b9
+2026-12-15 22:19:01 do: nav (640001) ('https://rca.elevatepfs.com/ptapp/#8bd0a45af1f0f9b2a7d56f47dc7f9363623b9324d22929343acea9cf6fac83b9
+2026-12-15 22:19:21 panel: click {"text":"All data","href":"https://rca.elevatepfs.com/ptapp/#","where":"menu"}
+2026-12-15 22:19:21 do: seen (640001) https://rca.elevatepfs.com/ptapp/api/cdm/export/all?recno=8bd0a45af1f0f9b2a7d56f47dc7f9363623b9324d2
+2026-12-15 22:19:21 do: download (640001) 
+2026-12-15 22:21:04 do: nav (640001) ('https://lbjtmc.org/price-transparency/', '')
+2026-12-15 22:21:36 panel: check https://lbjtmc.org/price-transparency/
+2026-12-15 22:21:36 do: check (640001) 
+2026-12-15 22:22:16 panel: click {"text":"Charge Master","href":"https://rca.elevatepfs.com/ptapp/#8bd0a45af1f0f9b2a7d56f47dc7f9363623b9324d22929343acea9
+2026-12-15 22:22:16 do: nav (640001) ('https://rca.elevatepfs.com/ptapp/#8bd0a45af1f0f9b2a7d56f47dc7f9363623b9324d22929343acea9cf6fac83b9
+2026-12-15 22:23:10 panel: click {"text":"All data","href":"https://rca.elevatepfs.com/ptapp/#","where":"menu"}
+2026-12-15 22:23:10 do: seen (640001) https://rca.elevatepfs.com/ptapp/api/cdm/export/all?recno=8bd0a45af1f0f9b2a7d56f47dc7f9363623b9324d2
+2026-12-15 22:23:10 do: download (640001) 
+2026-12-15 22:24:27 panel: save {"file_check":"readable","note":"took a while. I got the file by clicking the \"Charge Master\" link, then clicking Stan
+2026-12-15 22:24:27 do: save (640001) 
+2026-12-15 22:24:27 hospital 3: 030094 Abrazo Arrowhead Hospital -> https://www.google.com/search?q=Abrazo+Arrowhead+Hospital+Glendale+AZ
+2026-12-15 22:24:28 do: nav (030094) ('https://www.google.com/search?q=Abrazo+Arrowhead+Hospital+Glendale+AZ', '')
+2026-12-15 22:24:28 do: nav (030094) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BArrowhead
+2026-12-15 22:26:56 --- session: 35 hospitals
+2026-12-15 22:26:58 hospital 1: 030094 Abrazo Arrowhead Hospital -> https://www.google.com/search?q=Abrazo+Arrowhead+Hospital+Glendale+AZ
+2026-12-15 22:26:59 do: nav (030094) ('https://www.google.com/search?q=Abrazo+Arrowhead+Hospital+Glendale+AZ', '')
+2026-12-15 22:26:59 do: nav (030094) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BArrowhead
+2026-12-15 22:26:59 do: nav (030094) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BArrowhead
+2026-12-15 22:28:05 do: nav (030094) ('https://www.abrazohealth.com/', '')
+2026-12-15 22:28:12 panel: takeover https://www.abrazohealth.com/
+2026-12-15 22:28:12 do: takeover (030094) 
+2026-12-15 22:28:24 do: nav (030094) ('https://www.abrazohealth.com/', '')
+2026-12-15 22:28:24 do: nav (030094) ('https://www.abrazohealth.com/?__cf_chl_rt_tk=Cmp-rygFdhZ3Pkd8zMA_RsqFx3X9SmYaD7Wl7BObkaEvwkcvnhmLr
+2026-12-15 22:28:24 do: nav (030094) ('https://www.abrazohealth.com/', '')
+2026-12-15 22:28:32 do: nav (030094) ('https://www.abrazohealth.com/', '')
+2026-12-15 22:28:32 do: nav (030094) ('https://www.abrazohealth.com/?__cf_chl_rt_tk=CppFmMmZgcn0VxRmiWcweQ4Ig2Fz4GMvwfBsPU92TAzEhS_5Cn4Om
+2026-12-15 22:28:32 do: nav (030094) ('https://www.abrazohealth.com/', '')
+2026-12-15 22:28:41 panel: takeover https://www.abrazohealth.com/
+2026-12-15 22:28:41 do: takeover (030094) 
+2026-12-15 22:28:59 do: nav (030094) ('https://www.abrazohealth.com/', '')
+2026-12-15 22:28:59 do: nav (030094) ('https://www.abrazohealth.com/?__cf_chl_rt_tk=Ck44B6QAnNojkkRPedsLba8n96Q51_LBdW0pVb-lGnnK39F38OnMm
+2026-12-15 22:28:59 do: nav (030094) ('https://www.abrazohealth.com/', '')
+2026-12-15 22:29:57 do: nav (030094) ('https://www.abrazohealth.com/', '')
+2026-12-15 22:29:57 do: nav (030094) ('https://www.abrazohealth.com/?__cf_chl_rt_tk=Cm4xtkfTW6OaKeMV8WrcLHZweU2w14RUKjW2sMYG6DYg99oOQ7A6d
+2026-12-15 22:29:57 do: nav (030094) ('https://www.abrazohealth.com/', '')
+2026-12-15 22:30:04 panel: resume https://www.abrazohealth.com/
+2026-12-15 22:30:04 do: resume (030094) 
+2026-12-15 22:30:23 panel: edit {"website":"abrazohealth.com","price_page":"https://www.abrazohealth.com/patients/pricing-info---estimates/hospital-pric
+2026-12-15 22:30:24 do: edit (030094) 
+2026-12-15 22:30:28 panel: check https://www.abrazohealth.com/
+2026-12-15 22:30:28 do: check (030094) 
+2026-12-15 22:31:51 panel: save {"file_check":"readable","note":"blocked by cloudflare. Must be done almost entirely manually on a separate browser. How
+2026-12-15 22:31:51 do: save (030094) 
+2026-12-15 22:31:52 hospital 2: 030030 Abrazo Central Campus -> https://www.google.com/search?q=Abrazo+Central+Campus+Phoenix+AZ
+2026-12-15 22:31:52 do: nav (030030) ('https://www.google.com/search?q=Abrazo+Central+Campus+Phoenix+AZ', '')
+2026-12-15 22:31:52 do: nav (030030) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BCentral%2
+2026-12-15 22:32:06 do: nav (030030) ('https://abrazohealth.com/', '')
+2026-12-15 22:32:06 do: nav (030030) ('https://abrazohealth.com/?__cf_chl_rt_tk=CqwQoBo71DSqS2lnddpUh1toO9GzaUbCNL75BbuxjoYx9BhNWEmdNvSK8
+2026-12-15 22:32:06 do: nav (030030) ('https://abrazohealth.com/', '')
+2026-12-15 22:32:33 panel: resume https://abrazohealth.com/
+2026-12-15 22:32:33 do: resume (030030) 
+2026-12-15 22:33:14 panel: edit {"website":"abrazohealth.com ","price_page":"https://www.abrazohealth.com/patients/pricing-info---estimates/hospital-pri
+2026-12-15 22:33:15 do: edit (030030) 
+2026-12-15 22:33:49 panel: check https://abrazohealth.com/
+2026-12-15 22:33:49 do: check (030030) 
+2026-12-15 22:34:11 do: nav (030030) ('https://abrazohealth.com/', '')
+2026-12-15 22:34:12 do: nav (030030) ('https://abrazohealth.com/?__cf_chl_rt_tk=CrIkVgcBvLeUtcs_j12x5gPZFtzhFsqjXN11-PkQft16Nqf1QWM9p285u
+2026-12-15 22:34:12 do: nav (030030) ('https://abrazohealth.com/', '')
+2026-12-15 22:34:22 do: nav (030030) ('https://abrazohealth.com/', '')
+2026-12-15 22:34:22 do: nav (030030) ('https://abrazohealth.com/?__cf_chl_rt_tk=Ct-h3BsG7PGLu2kTwSi-OKJ2h5vy5f0pItAx4TFpg_3pF27DoMvNMcfcm
+2026-12-15 22:34:22 do: nav (030030) ('https://abrazohealth.com/', '')
+2026-12-15 22:34:37 panel: save {"file_check":"readable","note":"All of the files for all of the Abrazo Health campuses are on the same page. Still must
+2026-12-15 22:34:37 do: save (030030) 
+2026-12-15 22:34:38 hospital 3: 030083 Abrazo Scottsdale Campus -> https://www.google.com/search?q=Abrazo+Scottsdale+Campus+Phoenix+AZ
+2026-12-15 22:34:39 do: nav (030083) ('https://www.google.com/search?q=Abrazo+Scottsdale+Campus+Phoenix+AZ', '')
+2026-12-15 22:34:39 do: nav (030083) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BScottsdal
+2026-12-15 22:34:42 panel: shared https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BScottsdale%2BCampus%2BPhoenix%2
+2026-12-15 22:34:43 do: shared (030083) 
+2026-12-15 22:34:55 panel: resume https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BScottsdale%2BCampus%2BPhoenix%2
+2026-12-15 22:34:55 do: resume (030083) 
+2026-12-15 22:35:08 panel: edit {"website":"abrazohealth.com","price_page":"https://www.abrazohealth.com/patients/pricing-info---estimates/hospital-pric
+2026-12-15 22:35:08 do: edit (030083) 
+2026-12-15 22:35:12 panel: check https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BScottsdale%2BCampus%2BPhoenix%2
+2026-12-15 22:35:12 do: check (030083) 
+2026-12-15 22:35:21 panel: save {"file_check":"readable","note":"","findings":["blocks_bots"],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:35:22 do: save (030083) 
+2026-12-15 22:35:22 hospital 4: 030110 Abrazo West Campus -> https://www.google.com/search?q=Abrazo+West+Campus+Goodyear+AZ
+2026-12-15 22:35:22 do: nav (030110) ('https://www.google.com/search?q=Abrazo+West+Campus+Goodyear+AZ', '')
+2026-12-15 22:35:22 do: nav (030110) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BWest%2BCa
+2026-12-15 22:35:35 panel: resume https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BWest%2BCampus%2BGoodyear%2BAZ%2
+2026-12-15 22:35:35 do: resume (030110) 
+2026-12-15 22:35:49 panel: edit {"website":"abrazohealth.com","price_page":"https://www.abrazohealth.com/patients/pricing-info---estimates/hospital-pric
+2026-12-15 22:35:49 do: edit (030110) 
+2026-12-15 22:35:51 panel: check https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DAbrazo%2BWest%2BCampus%2BGoodyear%2BAZ%2
+2026-12-15 22:35:51 do: check (030110) 
+2026-12-15 22:35:58 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:35:58 do: save (030110) 
+2026-12-15 22:35:58 hospital 5: 030112 Arizona Orthopedic And Surgical Specialty Hospital -> https://www.google.com/search?q=Arizona+Orthopedic+And+Surgical+Specialty+Hospital+Phoenix+AZ
+2026-12-15 22:35:59 do: nav (030112) ('https://www.google.com/search?q=Arizona+Orthopedic+And+Surgical+Specialty+Hospital+Phoenix+AZ', ''
+2026-12-15 22:35:59 do: nav (030112) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DArizona%2BOrthoped
+2026-12-15 22:36:07 do: nav (030112) ('chrome://new-tab-page/', '')
+2026-12-15 22:36:09 do: nav (030112) ('https://arizonaspecialtyhospital.com/', '')
+2026-12-15 22:36:10 do: nav (030112) ('https://arizonaspecialtyhospital.com/', '')
+2026-12-15 22:36:10 do: nav (030112) ('https://arizonaspecialtyhospital.com/', '')
+2026-12-15 22:36:22 --- session: 31 hospitals
+2026-12-15 22:36:23 hospital 1: 030112 Arizona Orthopedic And Surgical Specialty Hospital -> https://www.google.com/search?q=Arizona+Orthopedic+And+Surgical+Specialty+Hospital+Phoenix+AZ
+2026-12-15 22:36:24 do: nav (030112) ('https://www.google.com/search?q=Arizona+Orthopedic+And+Surgical+Specialty+Hospital+Phoenix+AZ', ''
+2026-12-15 22:36:24 do: nav (030112) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DArizona%2BOrthoped
+2026-12-15 22:36:24 do: nav (030112) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DArizona%2BOrthoped
+2026-12-15 22:36:29 do: nav (030112) ('https://arizonaspecialtyhospital.com/', '')
+2026-12-15 22:36:29 do: nav (030112) ('https://arizonaspecialtyhospital.com/', '')
+2026-12-15 22:36:29 do: nav (030112) ('https://arizonaspecialtyhospital.com/', '')
+2026-12-15 22:36:31 panel: takeover https://arizonaspecialtyhospital.com/
+2026-12-15 22:36:31 do: takeover (030112) 
+2026-12-15 22:36:46 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:36:46 do: save (030112) 
+2026-12-15 22:36:46 hospital 2: 030107 Arizona Spine And Joint Hospital -> https://www.google.com/search?q=Arizona+Spine+And+Joint+Hospital+Mesa+AZ
+2026-12-15 22:36:47 do: nav (030107) ('https://www.google.com/search?q=Arizona+Spine+And+Joint+Hospital+Mesa+AZ', '')
+2026-12-15 22:36:47 do: nav (030107) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DArizona%2BSpine%2B
+2026-12-15 22:36:55 do: nav (030107) ('https://azspineandjoint.com/', '')
+2026-12-15 22:36:55 do: nav (030107) ('https://azspineandjoint.com/', '')
+2026-12-15 22:36:55 do: nav (030107) ('https://azspineandjoint.com/', '')
+2026-12-15 22:37:02 panel: takeover https://azspineandjoint.com/
+2026-12-15 22:37:03 do: takeover (030107) 
+2026-12-15 22:37:32 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:37:32 do: save (030107) 
+2026-12-15 22:37:32 hospital 3: 030002 Banner - University Medical Center Phoenix -> https://www.google.com/search?q=Banner+-+University+Medical+Center+Phoenix+Phoenix+AZ
+2026-12-15 22:37:32 do: nav (030002) ('https://www.google.com/search?q=Banner+-+University+Medical+Center+Phoenix+Phoenix+AZ', '')
+2026-12-15 22:37:32 do: nav (030002) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DBanner%2B-%2BUnive
+2026-12-15 22:37:41 do: nav (030002) ('https://www.google.com/search%3Fq%3DBanner%2B-%2BUniversity%2BMedical%2BCenter%2BPhoenix%2BPhoenix
+2026-12-15 22:37:51 do: nav (030002) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3Dbanner%2B-%2Bunive
+2026-12-15 22:38:31 do: nav (030002) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:38:35 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:38:36 do: takeover (030002) 
+2026-12-15 22:39:01 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:39:01 do: save (030002) 
+2026-12-15 22:39:01 hospital 4: 030064 Banner - University Medical Center Tucson Campus -> https://www.google.com/search?q=Banner+-+University+Medical+Center+Tucson+Campus+Tucson+AZ
+2026-12-15 22:39:02 do: nav (030064) ('https://www.google.com/search?q=Banner+-+University+Medical+Center+Tucson+Campus+Tucson+AZ', '')
+2026-12-15 22:39:02 do: nav (030064) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DBanner%2B-%2BUnive
+2026-12-15 22:39:09 do: nav (030064) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:39:23 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:39:23 do: takeover (030064) 
+2026-12-15 22:43:30 --- session: 28 hospitals
+2026-12-15 22:43:32 hospital 1: 030064 Banner - University Medical Center Tucson Campus -> https://www.bannerhealth.com/
+2026-12-15 22:43:33 do: nav (030064) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:43:33 do: nav (030064) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:43:38 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:43:38 do: takeover (030064) 
+2026-12-15 22:44:23 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:44:23 do: save (030064) 
+2026-12-15 22:44:23 hospital 2: 030088 Banner Baywood Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:44:24 do: nav (030088) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:44:28 panel: back https://www.bannerhealth.com/
+2026-12-15 22:44:28 do: back (030088) 
+2026-12-15 22:44:28 hospital 1: 030064 Banner - University Medical Center Tucson Campus -> https://www.bannerhealth.com/patients/billing/pricing-resources/hospital-price-transparency
+2026-12-15 22:44:29 do: nav (030064) ('https://www.bannerhealth.com/patients/billing/pricing-resources/hospital-price-transparency', '')
+2026-12-15 22:44:35 panel: check https://www.bannerhealth.com/patients/billing/pricing-resources/hospital-price-transparency
+2026-12-15 22:44:35 do: check (030064) 
+2026-12-15 22:44:40 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:44:40 do: save (030064) 
+2026-12-15 22:44:40 hospital 2: 030088 Banner Baywood Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:44:41 do: nav (030088) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:44:44 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:44:45 do: takeover (030088) 
+2026-12-15 22:45:15 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:45:15 do: save (030088) 
+2026-12-15 22:45:16 hospital 3: 034004 Banner Behavioral Health Hospital -> https://www.bannerhealth.com/
+2026-12-15 22:45:16 do: nav (034004) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:45:21 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:45:22 do: takeover (034004) 
+2026-12-15 22:45:48 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:45:48 do: save (034004) 
+2026-12-15 22:45:48 hospital 4: 030061 Banner Boswell Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:45:49 do: nav (030061) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:45:51 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:45:51 do: takeover (030061) 
+2026-12-15 22:46:19 do: nav (030061) ('https://www.google.com/search?q=Banner+Boswell+Medical+Center&sourceid=chrome&ie=UTF-8&source=chro
+2026-12-15 22:46:20 do: nav (030061) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DBanner%2BBoswell%2
+2026-12-15 22:46:20 do: nav (030061) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DBanner%2BBoswell%2
+2026-12-15 22:46:25 panel: bing https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DBanner%2BBoswell%2BMedical%2BCenter%26so
+2026-12-15 22:46:25 do: bing (030061) 
+2026-12-15 22:46:25 do: nav (030061) ('https://www.bing.com/search?q=Banner+Boswell+Medical+Center+Sun+City+AZ', '')
+2026-12-15 22:46:42 do: nav (030061) ('https://www.bing.com/search?q=Banner%20Boswell%20Medical%20Center%20Sun%20City%20AZ%2013632%20N%20
+2026-12-15 22:50:08 panel: save {"file_check":"readable","note":"The address in the csv file was different, so I looked both of them up. From Gemini sea
+2026-12-15 22:50:08 do: save (030061) 
+2026-12-15 22:50:08 hospital 5: 030016 Banner Casa Grande Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:50:10 do: nav (030016) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:50:12 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:50:13 do: takeover (030016) 
+2026-12-15 22:50:29 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:50:29 do: save (030016) 
+2026-12-15 22:50:29 hospital 6: 030093 Banner Del E. Webb Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:50:30 do: nav (030093) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:50:31 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:50:31 do: takeover (030093) 
+2026-12-15 22:50:54 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:50:54 do: save (030093) 
+2026-12-15 22:50:54 hospital 7: 030065 Banner Desert Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:50:55 do: nav (030065) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:51:00 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:51:01 do: takeover (030065) 
+2026-12-15 22:51:28 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:51:28 do: save (030065) 
+2026-12-15 22:51:28 hospital 8: 030115 Banner Estrella Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:51:29 do: nav (030115) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:51:32 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:51:32 do: takeover (030115) 
+2026-12-15 22:52:17 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:52:18 do: save (030115) 
+2026-12-15 22:52:18 hospital 9: 030122 Banner Gateway Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:52:18 do: nav (030122) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:52:22 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:52:22 do: takeover (030122) 
+2026-12-15 22:52:39 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:52:39 do: save (030122) 
+2026-12-15 22:52:39 hospital 10: 030134 Banner Goldfield Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:52:40 do: nav (030134) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:52:46 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:52:46 do: takeover (030134) 
+2026-12-15 22:53:08 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:53:08 do: save (030134) 
+2026-12-15 22:53:08 hospital 11: 030105 Banner Heart Hospital -> https://www.bannerhealth.com/
+2026-12-15 22:53:08 do: nav (030105) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:53:13 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:53:13 do: takeover (030105) 
+2026-12-15 22:53:29 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:53:29 do: save (030105) 
+2026-12-15 22:53:30 hospital 12: 030130 Banner Ironwood Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:53:30 do: nav (030130) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:53:33 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:53:33 do: takeover (030130) 
+2026-12-15 22:53:46 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:53:46 do: save (030130) 
+2026-12-15 22:53:47 hospital 13: 030147 Banner Ocotillo Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:53:47 do: nav (030147) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:53:52 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:53:52 do: takeover (030147) 
+2026-12-15 22:54:06 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:54:06 do: save (030147) 
+2026-12-15 22:54:06 hospital 14: 031318 Banner Payson Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:54:07 do: nav (031318) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:54:09 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:54:09 do: takeover (031318) 
+2026-12-15 22:54:21 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:54:21 do: save (031318) 
+2026-12-15 22:54:21 hospital 15: 030089 Banner Thunderbird Medical Center -> https://www.bannerhealth.com/
+2026-12-15 22:54:22 do: nav (030089) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:54:29 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:54:29 do: takeover (030089) 
+2026-12-15 22:54:52 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:54:52 do: save (030089) 
+2026-12-15 22:54:52 hospital 16: 030111 Banner-University Medical Center South Campus -> https://www.bannerhealth.com/
+2026-12-15 22:54:52 do: nav (030111) ('https://www.bannerhealth.com/', '')
+2026-12-15 22:54:56 panel: takeover https://www.bannerhealth.com/
+2026-12-15 22:54:56 do: takeover (030111) 
+2026-12-15 22:55:10 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 22:55:11 do: save (030111) 
+2026-12-15 22:55:11 hospital 17: 030036 Chandler Regional Medical Center -> https://www.hcahealthcare.com/
+2026-12-15 22:55:12 do: nav (030036) ('https://www.hcahealthcare.com/', '')
+2026-12-15 22:55:12 do: nav (030036) ('https://www.hcahealthcare.com/', '')
+2026-12-15 22:55:12 do: nav (030036) ('https://www.hcahealthcare.com/', '')
+2026-12-15 22:55:17 panel: takeover https://www.hcahealthcare.com/
+2026-12-15 22:55:17 do: takeover (030036) 
+2026-12-15 22:56:21 panel: click {"text":"Search","href":"","where":"footer"}
+2026-12-15 22:56:27 panel: bing https://www.hcahealthcare.com/patients/pricing-and-financial-information
+2026-12-15 22:56:28 do: bing (030036) 
+2026-12-15 22:56:28 do: nav (030036) ('https://www.bing.com/search?q=Chandler+Regional+Medical+Center+Chandler+AZ', '')
+2026-12-15 22:56:47 panel: click {"text":"Website","href":"https://www.bing.com/ck/a?!&&p=674bccdc032166ac30ba37e71f1068566e6463a033b90f8fa8c86889f44466d
+2026-12-15 22:56:47 do: nav (030036) ('https://www.bing.com/ck/a?!&&p=674bccdc032166ac30ba37e71f1068566e6463a033b90f8fa8c86889f44466dcJml
+2026-12-15 22:56:47 do: nav (030036) ('https://www.bing.com/ck/a?!&&p=674bccdc032166ac30ba37e71f1068566e6463a033b90f8fa8c86889f44466dcJml
+2026-12-15 22:56:47 do: nav (030036) ('https://www.bing.com/search?q=Chandler+Regional+Medical+Center+Chandler+AZ', '')
+2026-12-15 22:56:47 do: nav (030036) ('https://www.bing.com/alink/link?url=https%3a%2f%2fwww.commonspirit.org%2ffind-a-location%2fdignity
+2026-12-15 22:56:48 do: nav (030036) ('https://www.commonspirit.org/find-a-location/dignity-health-chandler-regional-medical-center-2896'
+2026-12-15 22:57:00 panel: takeover https://www.commonspirit.org/find-a-location/dignity-health-chandler-regional-medical-center-2896
+2026-12-15 22:57:00 do: takeover (030036) 
+2026-12-15 22:57:08 panel: click {"text":"Only essential cookies","href":"","where":"page"}
+2026-12-15 22:57:35 panel: resume https://www.commonspirit.org/price-transparency
+2026-12-15 22:57:36 do: resume (030036) 
+2026-12-15 22:57:57 panel: click {"text":"Dignity Health Chandler Regional Medical Center","href":"https://www.bing.com/ck/a?!&&p=1d81f057f868acaf40e1eeb
+2026-12-15 22:57:57 do: nav (030036) ('https://www.bing.com/ck/a?!&&p=1d81f057f868acaf40e1eeb12f14243895a0c4effc936091c1f264003fa21d58Jml
+2026-12-15 22:57:57 do: nav (030036) ('https://www.bing.com/ck/a?!&&p=1d81f057f868acaf40e1eeb12f14243895a0c4effc936091c1f264003fa21d58Jml
+2026-12-15 22:57:57 do: nav (030036) ('https://www.bing.com/search?q=Chandler+Regional+Medical+Center+Chandler+AZ', '')
+2026-12-15 22:57:57 do: nav (030036) ('https://www.commonspirit.org/find-a-location/dignity-health-chandler-regional-medical-center-2896'
+2026-12-15 22:58:05 panel: resume https://www.commonspirit.org/find-a-location/dignity-health-chandler-regional-medical-center-2896
+2026-12-15 22:58:05 do: resume (030036) 
+2026-12-15 22:58:25 panel: edit {"website":"https://www.commonspirit.org/price-transparency","price_page":"https://www.commonspirit.org/price-transparen
+2026-12-15 22:58:25 do: edit (030036) 
+2026-12-15 22:58:28 do: nav (030036) ('https://www.bing.com/search?q=Chandler+Regional+Medical+Center+Chandler+AZ', '')
+2026-12-15 22:59:00 do: nav (030036) ('https://www.hcahealthcare.com/', '')
+2026-12-15 22:59:01 do: nav (030036) ('https://www.hcahealthcare.com/', '')
+2026-12-15 22:59:01 do: nav (030036) ('https://www.hcahealthcare.com/', '')
+2026-12-15 22:59:01 do: nav (030036) ('https://www.hcahealthcare.com/', '')
+2026-12-15 22:59:23 do: nav (030036) ('https://www.bing.com/search?q=chandler+regional+medical+center+chandler+az+common+spirit+hca+healt
+2026-12-15 22:59:58 do: nav (030036) ('https://www.bing.com/search?q=chandler%20regional%20medical%20center%20chandler%20az%20bought%20by
+2026-12-15 23:00:06 do: nav (030036) ('https://www.bing.com/search?q=chandler+regional+medical+center+chandler+az+bought+by+commonspirit+
+2026-12-15 23:01:52 panel: save {"file_check":"readable","note":"Hub link is wrong. This place belongs to another system now. I can't say for sure if an
+2026-12-15 23:01:52 do: save (030036) 
+2026-12-15 23:01:53 hospital 18: 030138 City Of Hope Cancer Center Phoenix -> https://www.cityofhope.org/
+2026-12-15 23:01:54 do: nav (030138) ('https://www.cityofhope.org/', '')
+2026-12-15 23:01:55 do: nav (030138) ('https://www.cityofhope.org/', '')
+2026-12-15 23:01:57 panel: takeover https://www.cityofhope.org/
+2026-12-15 23:01:57 do: takeover (030138) 
+2026-12-15 23:02:40 panel: resume https://www.cityofhope.org/
+2026-12-15 23:02:40 do: resume (030138) 
+2026-12-15 23:04:32 panel: edit {"website":"cityofhope.org","price_page":"https://www.cityofhope.org/patients/our-value-and-pricing/pricing-information"
+2026-12-15 23:04:32 do: edit (030138) 
+2026-12-15 23:04:36 panel: check https://www.cityofhope.org/
+2026-12-15 23:04:36 do: check (030138) 
+2026-12-15 23:09:08 panel: resume https://www.cityofhope.org/
+2026-12-15 23:09:08 do: resume (030138) 
+2026-12-15 23:09:11 panel: edit {"website":"cityofhope.org","price_page":"https://www.cityofhope.org/patients/our-value-and-pricing/pricing-information"
+2026-12-15 23:09:11 do: edit (030138) 
+2026-12-15 23:09:29 panel: check https://www.cityofhope.org/
+2026-12-15 23:09:29 do: check (030138) 
+2026-12-15 23:10:06 panel: save {"file_check":"readable","note":"Had to be done completely manually. Downloaded every price file to find the correct one
+2026-12-15 23:10:06 do: save (030138) 
+2026-12-15 23:10:06 hospital 19: 032004 Cornerstone Specialty Hospitals Tucson -> https://www.chghospitals.com/
+2026-12-15 23:10:07 do: nav (032004) ('https://www.chghospitals.com/', '')
+2026-12-15 23:10:18 panel: bing https://www.chghospitals.com/
+2026-12-15 23:10:18 do: bing (032004) 
+2026-12-15 23:10:19 do: nav (032004) ('https://www.bing.com/search?q=Cornerstone+Specialty+Hospitals+Tucson+Tucson+AZ', '')
+2026-12-15 23:10:31 panel: click {"text":"Website","href":"https://www.bing.com/ck/a?!&&p=27ff0c3fa81ca2262132a31e24e6ae5663697101952d2343c23f14a686d8e16
+2026-12-15 23:10:31 do: nav (032004) ('https://www.bing.com/ck/a?!&&p=27ff0c3fa81ca2262132a31e24e6ae5663697101952d2343c23f14a686d8e16dJml
+2026-12-15 23:10:31 do: nav (032004) ('https://www.bing.com/ck/a?!&&p=27ff0c3fa81ca2262132a31e24e6ae5663697101952d2343c23f14a686d8e16dJml
+2026-12-15 23:10:32 do: nav (032004) ('https://www.bing.com/search?q=Cornerstone+Specialty+Hospitals+Tucson+Tucson+AZ', '')
+2026-12-15 23:10:32 do: nav (032004) ('https://www.bing.com/alink/link?url=https%3a%2f%2fwww.vistahospitals.com%2f&source=serp-local&h=1m
+2026-12-15 23:10:32 do: nav (032004) ('https://www.vistahospitals.com/', '')
+2026-12-15 23:10:36 panel: takeover https://www.vistahospitals.com/
+2026-12-15 23:10:36 do: takeover (032004) 
+2026-12-15 23:11:51 panel: check https://www.vistahospitals.com/pricing-transparency
+2026-12-15 23:11:51 do: check (032004) 
+2026-12-15 23:11:54 panel: save {"file_check":"readable","note":"Hub site is wrong. Had to do a web search on Bing (Google blocked the autobrowser for n
+2026-12-15 23:11:55 do: save (032004) 
+2026-12-15 23:11:55 hospital 20: 030023 Flagstaff Medical Center -> https://www.nahealth.com/
+2026-12-15 23:11:56 do: nav (030023) ('https://www.nahealth.com/', '')
+2026-12-15 23:11:56 do: nav (030023) ('https://www.nahealth.com/', '')
+2026-12-15 23:12:00 panel: takeover https://www.nahealth.com/
+2026-12-15 23:12:00 do: takeover (030023) 
+2026-12-15 23:14:23 panel: save {"file_check":"readable","note":"downloaded zip and uploaded it into Claude. Info is correct","findings":[],"new_name":"
+2026-12-15 23:14:23 do: save (030023) 
+2026-12-15 23:14:24 hospital 21: 030071 Fort Defiance Indian Hospital -> https://www.bing.com/search?q=Fort+Defiance+Indian+Hospital+Ft.+Defiance+AZ
+2026-12-15 23:14:24 do: nav (030071) ('https://www.bing.com/search?q=Fort+Defiance+Indian+Hospital+Ft.+Defiance+AZ', '')
+2026-12-15 23:14:30 panel: click {"text":"Website","href":"https://www.bing.com/ck/a?!&&p=13d5c4e944a76a49c271e49f92e27bc37d60ef184460e1916428dec2e711352
+2026-12-15 23:14:30 do: nav (030071) ('https://www.bing.com/ck/a?!&&p=13d5c4e944a76a49c271e49f92e27bc37d60ef184460e1916428dec2e7113528Jml
+2026-12-15 23:14:30 do: nav (030071) ('https://www.bing.com/ck/a?!&&p=13d5c4e944a76a49c271e49f92e27bc37d60ef184460e1916428dec2e7113528Jml
+2026-12-15 23:14:30 do: nav (030071) ('https://www.bing.com/search?q=Fort+Defiance+Indian+Hospital+Ft.+Defiance+AZ', '')
+2026-12-15 23:14:30 do: nav (030071) ('https://www.fdihb.org/', '')
+2026-12-15 23:14:36 panel: takeover https://www.fdihb.org/
+2026-12-15 23:14:36 do: takeover (030071) 
+Timeout (0:00:30)!
+Thread 0x00006b94 [ThreadPoolExecutor-0_0] (most recent call first):
+  File "C:\Python314\Lib\concurrent\futures\thread.py", line 116 in _worker
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x00000bdc [Thread-1 (on_line)] (most recent call first):
+  File "C:\Users\jenif\hospitals-test\scripts\review_hospitals.py", line 134 in on_line
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x00006d70 (most recent call first):
+  File "C:\Python314\Lib\asyncio\windows_events.py", line 778 in _poll
+  File "C:\Python314\Lib\asyncio\windows_events.py", line 446 in select
+  File "C:\Python314\Lib\asyncio\base_events.py", line 2018 in _run_once
+  File "C:\Python314\Lib\asyncio\base_events.py", line 677 in run_forever
+  File "C:\Python314\Lib\asyncio\base_events.py", line 706 in run_until_complete
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\playwright\sync_api\_context_manager.py", line 66 in greenlet_main
+Timeout (0:00:30)!
+Thread 0x00006b94 [ThreadPoolExecutor-0_0] (most recent call first):
+  File "C:\Python314\Lib\concurrent\futures\thread.py", line 116 in _worker
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x00000bdc [Thread-1 (on_line)] (most recent call first):
+  File "C:\Users\jenif\hospitals-test\scripts\review_hospitals.py", line 134 in on_line
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x00006d70 (most recent call first):
+  File "C:\Python314\Lib\asyncio\windows_events.py", line 778 in _poll
+  File "C:\Python314\Lib\asyncio\windows_events.py", line 446 in select
+  File "C:\Python314\Lib\asyncio\base_events.py", line 2018 in _run_once
+  File "C:\Python314\Lib\asyncio\base_events.py", line 677 in run_forever
+  File "C:\Python314\Lib\asyncio\base_events.py", line 706 in run_until_complete
+  File "C:\Users\jenif\AppData\Roaming\Python\Python314\site-packages\playwright\sync_api\_context_manager.py", line 66 in greenlet_main
+2026-12-15 23:15:51 panel: stop https://www.fdihb.org/about
+2026-12-15 23:15:52 do: nav (030071) ('https://www.fdihb.org/about', '')
+2026-12-15 23:16:04 panel: click {"text":"Patient Billing & Insurance","href":"https://www.fdihb.org/services/prc-contract-health","where":"footer"}
+2026-12-15 23:16:04 do: nav (030071) ('https://www.fdihb.org/services/prc-contract-health', '')
+2026-12-15 23:16:35 panel: click {"text":"FAQs","href":"https://www.fdihb.org/faqs","where":"footer"}
+2026-12-15 23:16:35 do: nav (030071) ('https://www.fdihb.org/faqs', '')
+2026-12-15 23:16:43 panel: click {"text":"","href":"https://www.fdihb.org/faqs#","where":"menu"}
+2026-12-15 23:16:47 do: nav (030071) ('https://www.fdihb.org/search?query=price', '')
+2026-12-15 23:16:57 do: nav (030071) ('https://www.fdihb.org/search?query=cms', '')
+2026-12-15 23:17:08 panel: click {"text":"Tséhootsooí Medical Center\n\nFt. Defiance, AZ","href":"https://www.fdihb.org/tsehootsooi","where":"footer"}
+2026-12-15 23:17:08 do: nav (030071) ('https://www.fdihb.org/tsehootsooi', '')
+2026-12-15 23:17:15 panel: click {"text":"Patient Resources","href":"https://www.fdihb.org/resources","where":"page"}
+2026-12-15 23:17:15 do: nav (030071) ('https://www.fdihb.org/resources', '')
+2026-12-15 23:17:26 panel: click {"text":"Finance","href":"https://www.fdihb.org/services/finance","where":"footer"}
+2026-12-15 23:17:26 do: nav (030071) ('https://www.fdihb.org/services/finance', '')
+2026-12-15 23:17:46 panel: click {"text":"Patient Billing & Insurance","href":"https://www.fdihb.org/services/prc-contract-health","where":"footer"}
+2026-12-15 23:17:46 do: nav (030071) ('https://www.fdihb.org/services/prc-contract-health', '')
+2026-12-15 23:17:50 panel: click {"text":"Nahata’Dziil","href":"https://www.fdihb.org/services/prc-contract-health#w-tabs-0-data-w-pane-1","where":"menu"
+2026-12-15 23:18:24 panel: click {"text":"I.H.S. Purchase Referred Care Program","href":"https://cdn.prod.website-files.com/66d7d3abb781a516c7b6cf65/6815
+2026-12-15 23:18:24 do: nav (030071) ('https://cdn.prod.website-files.com/66d7d3abb781a516c7b6cf65/6815416a8be93f21215c08e9_IHSPurchasedR
+2026-12-15 23:18:24 do: nav (030071) ('https://cdn.prod.website-files.com/66d7d3abb781a516c7b6cf65/6815416a8be93f21215c08e9_IHSPurchasedR
+2026-12-15 23:18:33 do: nav (030071) ('https://www.fdihb.org/services/prc-contract-health', '')
+2026-12-15 23:19:06 do: nav (030071) ('https://www.bing.com/search?q=Fort+Defiance+Indian+Hospital+Ft.+Defiance+AZ', '')
+2026-12-15 23:19:11 panel: click {"text":"Fort Defiance Indian Hospital, Inc.","href":"https://www.bing.com/ck/a?!&&p=f361ad1d11fbb8d49fd9ffb01c5cccb603c
+2026-12-15 23:19:12 do: nav (030071) ('https://www.bing.com/ck/a?!&&p=f361ad1d11fbb8d49fd9ffb01c5cccb603c25a8d23d19f679f0d6d65510b9bddJml
+2026-12-15 23:19:12 do: nav (030071) ('https://www.bing.com/ck/a?!&&p=f361ad1d11fbb8d49fd9ffb01c5cccb603c25a8d23d19f679f0d6d65510b9bddJml
+2026-12-15 23:19:12 do: nav (030071) ('https://www.bing.com/search?q=Fort+Defiance+Indian+Hospital+Ft.+Defiance+AZ', '')
+2026-12-15 23:19:12 do: nav (030071) ('https://www.fdihb.org/', '')
+2026-12-15 23:19:17 panel: website https://www.fdihb.org/
+2026-12-15 23:19:17 do: website (030071) 
+2026-12-15 23:19:26 panel: shared https://www.fdihb.org/
+2026-12-15 23:19:26 do: shared (030071) 
+2026-12-15 23:19:35 panel: check https://www.fdihb.org/
+2026-12-15 23:19:35 do: check (030071) 
+2026-12-15 23:20:45 panel: click {"text":"","href":"https://www.fdihb.org/#","where":"menu"}
+2026-12-15 23:21:31 panel: save {"file_check":"none","note":"tried to look for it with its search bar, but I cannot find any price transparency page, cm
+2026-12-15 23:21:31 do: save (030071) 
+2026-12-15 23:21:31 hospital 22: 031305 Hopi Health Care Center -> https://www.ihs.gov/
+2026-12-15 23:21:33 do: nav (031305) ('https://www.ihs.gov/', '')
+2026-12-15 23:21:40 do: nav (031305) ('https://www.bing.com/search?q=Fort+Defiance+Indian+Hospital+Ft.+Defiance+AZ', '')
+2026-12-15 23:21:46 panel: hub_site https://www.bing.com/search?q=Fort+Defiance+Indian+Hospital+Ft.+Defiance+AZ
+2026-12-15 23:21:46 do: hub_site (031305) 
+2026-12-15 23:21:47 do: nav (031305) ('https://www.ihs.gov/', '')
+2026-12-15 23:21:53 panel: takeover https://www.ihs.gov/
+2026-12-15 23:21:53 do: takeover (031305) 
+2026-12-15 23:22:15 panel: click {"text":"Search IHS Submit","href":"","where":"header"}
+2026-12-15 23:22:16 do: nav (031305) ('https://search.usa.gov/search?utf8=%3F&affiliate=indianhealthservice&query=hopi+health', '')
+2026-12-15 23:22:19 panel: click {"text":"Hopi Health Care Center | Healthcare Facilities\n\nIndian Health Service (IHS), an agency within the Department
+2026-12-15 23:22:20 do: nav (031305) ('https://www.ihs.gov/phoenix/healthcarefacilities/hopi/', '')
+2026-12-15 23:22:45 panel: resume https://www.ihs.gov/phoenix/healthcarefacilities/hopi/
+2026-12-15 23:22:45 do: resume (031305) 
+2026-12-15 23:22:52 panel: edit {"website":"https://www.ihs.gov/phoenix/healthcarefacilities/hopi/","price_page":"","file":"https://www.ihs.gov/webplugi
+2026-12-15 23:22:52 do: edit (031305) 
+2026-12-15 23:22:55 panel: click {"text":"Programs & Services","href":"https://www.ihs.gov/phoenix/programsservices/","where":"menu"}
+2026-12-15 23:22:56 do: nav (031305) ('https://www.ihs.gov/phoenix/programsservices/', '')
+2026-12-15 23:23:05 do: nav (031305) ('https://www.ihs.gov/phoenix/healthcarefacilities/hopi/', '')
+2026-12-15 23:23:15 do: nav (031305) ('https://www.google.com/search?q=hopi+health+care+center&oq=Hopi+Health+Care+Center&gs_lcrp=EgZjaHJ
+2026-12-15 23:23:15 do: nav (031305) ('https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3Dhopi%2Bhealth%2Bca
+2026-12-15 23:23:17 panel: bing https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3Dhopi%2Bhealth%2Bcare%2Bcenter%26oq%3DHop
+2026-12-15 23:23:17 do: bing (031305) 
+2026-12-15 23:23:18 do: nav (031305) ('https://www.bing.com/search?q=Hopi+Health+Care+Center+Polacca+AZ', '')
+2026-12-15 23:23:33 do: nav (031305) ('https://www.bing.com/search?q=hopi+health+care+center+polacca+az+price+transparency&qs=GS&pq=hopi+
+2026-12-15 23:23:44 panel: click {"text":"Show more","href":"","where":"page"}
+2026-12-15 23:25:33 panel: resume https://www.bing.com/search?q=hopi+health+care+center+polacca+az+price+transparency&qs=GS&pq=hopi+health+care+center+pol
+2026-12-15 23:25:33 do: resume (031305) 
+2026-12-15 23:25:36 panel: edit {"website":"ihs.gov","price_page":"","file":""}
+2026-12-15 23:25:36 do: edit (031305) 
+2026-12-15 23:25:49 do: nav (031305) ('https://www.ihs.gov/phoenix/healthcarefacilities/hopi/', '')
+2026-12-15 23:25:54 panel: resume https://www.ihs.gov/phoenix/healthcarefacilities/hopi/
+2026-12-15 23:25:54 do: resume (031305) 
+2026-12-15 23:25:59 panel: edit {"website":"https://www.ihs.gov/phoenix/healthcarefacilities/hopi/","price_page":"","file":""}
+2026-12-15 23:25:59 do: edit (031305) 
+2026-12-15 23:26:07 panel: resume https://www.ihs.gov/phoenix/healthcarefacilities/hopi/
+2026-12-15 23:26:07 do: resume (031305) 
+2026-12-15 23:26:13 panel: edit {"website":"https://www.ihs.gov/phoenix/healthcarefacilities/hopi/","price_page":"","file":""}
+2026-12-15 23:26:13 do: edit (031305) 
+2026-12-15 23:26:13 panel: price_page https://www.ihs.gov/phoenix/healthcarefacilities/hopi/
+2026-12-15 23:26:13 do: price_page (031305) 
+2026-12-15 23:26:20 panel: undo https://www.ihs.gov/phoenix/healthcarefacilities/hopi/
+2026-12-15 23:26:20 do: undo (031305) 
+2026-12-15 23:26:28 panel: resume https://www.ihs.gov/phoenix/healthcarefacilities/hopi/
+2026-12-15 23:26:28 do: resume (031305) 
+2026-12-15 23:26:37 panel: edit {"website":"https://www.ihs.gov/phoenix/healthcarefacilities/hopi/","price_page":"https://www.ihs.gov/phoenix/healthcare
+2026-12-15 23:26:37 do: edit (031305) 
+2026-12-15 23:27:46 panel: check https://www.ihs.gov/phoenix/healthcarefacilities/hopi/
+2026-12-15 23:27:46 do: check (031305) 
+2026-12-15 23:27:48 panel: save {"file_check":"none","note":"The price page is not actually a price page/ I just wasn't able to manually edit the websit
+2026-12-15 23:27:48 do: save (031305) 
+2026-12-15 23:27:49 hospital 23: 031308 Huhu Kam Memorial Hospital -> https://www.grhc.org/
+2026-12-15 23:27:51 do: nav (031308) ('https://www.grhc.org/', '')
+2026-12-15 23:27:56 panel: takeover https://www.grhc.org/
+2026-12-15 23:27:56 do: takeover (031308) 
+2026-12-15 23:28:18 panel: stop https://www.grhc.org/resources/?ignore=true
+2026-12-15 23:28:19 panel: stop https://www.grhc.org/resources/?ignore=true
+2026-12-15 23:28:28 panel: click {"text":"Search Site","href":"","where":"header"}
+2026-12-15 23:28:33 do: nav (031308) ('https://www.grhc.org/site-search/?term=price', '')
+2026-12-15 23:28:34 do: nav (031308) ('https://www.grhc.org/site-search/?term=price', '')
+2026-12-15 23:28:42 panel: check https://www.grhc.org/site-search/?term=price
+2026-12-15 23:28:42 do: check (031308) 
+2026-12-15 23:28:48 panel: click {"text":"Campus Locations","href":"https://www.grhc.org/campus-locations/","where":"header"}
+2026-12-15 23:28:49 do: nav (031308) ('https://www.grhc.org/campus-locations/', '')
+2026-12-15 23:29:24 panel: shared https://www.grhc.org/campus-locations/
+2026-12-15 23:29:24 do: shared (031308) 
+2026-12-15 23:29:32 panel: save {"file_check":"none","note":"Another Native hospital and therefore exempt","findings":["maybe_exempt"],"new_name":"","so
+2026-12-15 23:29:32 do: save (031308) 
+2026-12-15 23:29:32 hospital 24: 030055 Kingman Regional Medical Center -> https://www.azkrmc.com/
+2026-12-15 23:29:33 do: nav (030055) ('https://www.azkrmc.com/', '')
+2026-12-15 23:29:37 panel: takeover https://www.azkrmc.com/
+2026-12-15 23:29:38 do: takeover (030055) 
+2026-12-15 23:31:19 panel: save {"file_check":"readable","note":"another file on hcfs. had to download and open it myself on my computer","findings":["v
+2026-12-15 23:31:19 do: save (030055) 
+2026-12-15 23:31:19 hospital 25: 030103 Mayo Clinic Hospital -> https://www.mayoclinic.org/
+2026-12-15 23:31:21 do: nav (030103) ('https://www.mayoclinic.org/', '')
+2026-12-15 23:31:21 do: nav (030103) ('https://www.mayoclinic.org/', '')
+2026-12-15 23:31:25 panel: takeover https://www.mayoclinic.org/
+2026-12-15 23:31:25 do: takeover (030103) 
+2026-12-15 23:33:06 panel: click {"text":"Search","href":"","where":"header"}
+2026-12-15 23:33:09 do: seen (030103) https://www.mayoclinic.org/api/googlesearch/autocomplete/get?searchTerm=standardcharges.csv&language
+2026-12-15 23:33:10 do: file (030103) https://www.mayoclinic.org/search/search-results?q=standardcharges.csv
+2026-12-15 23:33:10 do: seen (030103) https://www.mayoclinic.org/search/search-results?q=standardcharges.csv
+2026-12-15 23:33:10 do: nav (030103) ('https://www.mayoclinic.org/search/search-results?q=standardcharges.csv', '')
+2026-12-15 23:33:28 do: nav (030103) ('https://www.mayoclinic.org/billing-insurance/price-estimates/arizona-price-transparency', '')
+2026-12-15 23:33:29 do: nav (030103) ('https://www.mayoclinic.org/billing-insurance/price-estimates/arizona-price-transparency', '')
+2026-12-15 23:33:30 panel: click {"text":"Search","href":"","where":"header"}
+2026-12-15 23:33:38 do: nav (030103) ('https://www.mayoclinic.org/search/search-results?q=standard%20charges', '')
+2026-12-15 23:33:43 panel: click {"text":"CMS price transparency - Mayo Clinic","href":"https://www.mayoclinic.org/billing-insurance/price-estimates/char
+2026-12-15 23:33:44 do: nav (030103) ('https://www.mayoclinic.org/billing-insurance/price-estimates/chargemaster', '')
+2026-12-15 23:33:44 do: nav (030103) ('https://www.mayoclinic.org/billing-insurance/price-estimates/chargemaster', '')
+2026-12-15 23:33:50 panel: price_page https://www.mayoclinic.org/billing-insurance/price-estimates/chargemaster
+2026-12-15 23:33:50 do: price_page (030103) 
+2026-12-15 23:33:57 panel: pick https://www.mayoclinic.org/billing-insurance/price-estimates/chargemaster
+2026-12-15 23:33:57 do: pick (030103) 
+2026-12-15 23:33:59 panel: click {"text":"CMS Price Transparency Machine Readable File","href":"https://mcorgstatic.blob.core.windows.net/cms-price/86080
+2026-12-15 23:33:59 panel: picked https://mcorgstatic.blob.core.windows.net/cms-price/860800150_mayo-clinic-arizona_standardcharges.csv
+2026-12-15 23:33:59 do: picked (030103) 
+2026-12-15 23:34:03 panel: check https://www.mayoclinic.org/billing-insurance/price-estimates/chargemaster
+2026-12-15 23:34:03 do: check (030103) 
+2026-12-15 23:35:47 panel: save {"file_check":"readable","note":"the scraper found the wrong link, so I had to manually find the correct price page and 
+2026-12-15 23:35:47 do: save (030103) 
+2026-12-15 23:35:47 hospital 26: 031304 Page Hospital -> https://www.bannerhealth.com/
+2026-12-15 23:35:48 do: nav (031304) ('https://www.bannerhealth.com/', '')
+2026-12-15 23:35:51 panel: takeover https://www.bannerhealth.com/
+2026-12-15 23:35:51 do: takeover (031304) 
+2026-12-15 23:36:07 panel: save {"file_check":"readable","note":"","findings":[],"new_name":"","source":"","by_hand":false}
+2026-12-15 23:36:07 do: save (031304) 
+2026-12-15 23:36:07 hospital 27: 033302 Phoenix Children's Hospital -> https://www.phoenixchildrens.org/
+2026-12-15 23:36:09 do: nav (033302) ('https://phoenixchildrens.org/', '')
+2026-12-15 23:36:11 panel: takeover https://phoenixchildrens.org/
+2026-12-15 23:36:12 do: takeover (033302) 
+2026-12-15 23:36:38 panel: click {"text":"Machine-readable file","href":"","where":"header"}
+2026-12-15 23:38:32 panel: save {"file_check":"readable","note":"downloaded the zip and had Claude tell me the info.\nfrom Claude:\nField\tValue\nLast u
+2026-12-15 23:38:32 do: save (033302) 
+2026-12-15 23:38:32 hospital 28: 031309 Sage Memorial Hospital -> https://www.sagememorial.com/
+2026-12-15 23:38:35 do: nav (031309) ('https://sagememorial.com/', '')
+2026-12-15 23:38:39 panel: takeover https://sagememorial.com/
+2026-12-15 23:38:39 do: takeover (031309) 
+2026-12-15 23:38:48 panel: stop https://sagememorial.com/cms-hpt.txt
+2026-12-15 23:38:50 do: nav (031309) ('https://sagememorial.com/contact-us/', '')
+2026-12-15 23:39:09 panel: click {"text":"Navajo Health Foundation – Sage Memorial Hospital","href":"https://sagememorial.com/","where":"header"}
+2026-12-15 23:39:10 do: nav (031309) ('https://sagememorial.com/', '')
+2026-12-15 23:39:14 panel: website https://sagememorial.com/
+2026-12-15 23:39:14 do: website (031309) 
+2026-12-15 23:39:39 panel: check https://sagememorial.com/
+2026-12-15 23:39:39 do: check (031309) 
+2026-12-15 23:39:42 panel: save {"file_check":"none","note":"Another Native hospital --> exempt","findings":["maybe_exempt"],"new_name":"","source":"","
+2026-12-15 23:39:43 do: save (031309) 

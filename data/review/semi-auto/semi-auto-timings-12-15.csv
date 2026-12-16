@@ -1,0 +1,54 @@
+ccn,name,state,date,visit,outcome,minutes,minutes_active,minutes_finding,minutes_entering,minutes_machine,clicks
+041318,Mercy Hospital Booneville,AR,2026-12-15,1,readable,4.57,3.49,1.12,2.37,0.22,6
+040062,Mercy Hospital Fort Smith,AR,2026-12-15,1,readable,2.67,2.67,0.33,2.34,0.21,3
+040062,Mercy Hospital Fort Smith,AR,2026-12-15,2,readable,0.14,0.14,0.01,0.14,0.0,2
+041318,Mercy Hospital Booneville,AR,2026-12-15,2,readable,0.08,0.08,0.01,0.08,0.0,2
+040062,Mercy Hospital Fort Smith,AR,2026-12-15,3,readable,0.07,0.07,0.01,0.07,0.0,2
+040010,Mercy Hospital Northwest Arkansas,AR,2026-12-15,1,readable,4.22,4.22,0.31,3.91,0.21,3
+041303,Mercy Hospital Ozark,AR,2026-12-15,1,readable,2.64,2.64,0.25,2.39,0.17,3
+041300,Mercy Hospital Paris,AR,2026-12-15,1,readable,1.15,1.15,0.26,0.89,0.17,3
+041305,Mercy Hospital Waldron,AR,2026-12-15,1,readable,1.46,1.46,0.32,1.14,0.18,3
+044024,Methodist Children's Behavioral Hospital-Jonesboro,AR,2026-12-15,1,other_hospital,8.34,8.34,0.37,7.98,0.17,3
+041331,Ozarks Community Hospital Of Gravette,AR,2026-12-15,1,skipped,2.24,2.24,2.24,0.0,0.0,2
+041331,Ozarks Community Hospital Of Gravette,AR,2026-12-15,1,readable,0.66,0.66,0.31,0.35,0.15,3
+040779,St Bernards Five Rivers Medical Center,AR,2026-12-15,1,readable,4.37,4.37,0.62,3.75,0.2,3
+040020,St Bernards Medical Center,AR,2026-12-15,1,readable,0.62,0.62,0.38,0.24,0.16,3
+040016,University Of Arkansas Medical Sciences,AR,2026-12-15,1,readable,9.84,9.84,5.29,4.55,0.36,6
+040014,White County Medical Center,AR,2026-12-15,1,readable,0.96,0.96,0.35,0.61,0.17,3
+640001,Lbj Tropical Medical Center,AS,2026-12-15,1,readable,8.72,8.72,1.06,7.66,0.92,4
+030094,Abrazo Arrowhead Hospital,AZ,2026-12-15,1,readable,4.93,4.93,3.46,1.46,0.21,4
+030030,Abrazo Central Campus,AZ,2026-12-15,1,readable,2.76,2.76,1.39,1.38,0.01,4
+030083,Abrazo Scottsdale Campus,AZ,2026-12-15,1,readable,0.74,0.74,0.51,0.23,0.0,3
+030110,Abrazo West Campus,AZ,2026-12-15,1,readable,0.61,0.61,0.46,0.15,0.0,3
+030112,Arizona Orthopedic And Surgical Specialty Hospital,AZ,2026-12-15,1,readable,0.41,0.41,0.3,0.1,0.15,4
+030107,Arizona Spine And Joint Hospital,AZ,2026-12-15,1,readable,0.77,0.77,0.43,0.34,0.15,4
+030002,Banner - University Medical Center Phoenix,AZ,2026-12-15,1,readable,1.49,1.49,1.23,0.26,0.16,6
+030064,Banner - University Medical Center Tucson Campus,AZ,2026-12-15,1,readable,0.89,0.89,0.31,0.58,0.17,2
+030064,Banner - University Medical Center Tucson Campus,AZ,2026-12-15,2,readable,0.2,0.2,0.01,0.19,0.01,2
+030088,Banner Baywood Medical Center,AZ,2026-12-15,1,readable,0.59,0.59,0.23,0.36,0.16,2
+034004,Banner Behavioral Health Hospital,AZ,2026-12-15,1,readable,0.55,0.55,0.26,0.29,0.16,2
+030061,Banner Boswell Medical Center,AZ,2026-12-15,1,readable,4.33,4.33,0.2,4.13,0.14,6
+030016,Banner Casa Grande Medical Center,AZ,2026-12-15,1,readable,0.35,0.35,0.23,0.12,0.15,2
+030093,Banner Del E. Webb Medical Center,AZ,2026-12-15,1,readable,0.42,0.42,0.18,0.24,0.14,2
+030065,Banner Desert Medical Center,AZ,2026-12-15,1,readable,0.57,0.57,0.26,0.31,0.15,2
+030115,Banner Estrella Medical Center,AZ,2026-12-15,1,readable,0.83,0.83,0.21,0.62,0.14,2
+030122,Banner Gateway Medical Center,AZ,2026-12-15,1,readable,0.36,0.36,0.23,0.13,0.15,2
+030134,Banner Goldfield Medical Center,AZ,2026-12-15,1,readable,0.47,0.47,0.26,0.22,0.14,2
+030105,Banner Heart Hospital,AZ,2026-12-15,1,readable,0.36,0.36,0.24,0.13,0.14,2
+030130,Banner Ironwood Medical Center,AZ,2026-12-15,1,readable,0.28,0.28,0.2,0.08,0.14,2
+030147,Banner Ocotillo Medical Center,AZ,2026-12-15,1,readable,0.32,0.32,0.24,0.09,0.14,2
+031318,Banner Payson Medical Center,AZ,2026-12-15,1,readable,0.25,0.25,0.19,0.06,0.14,2
+030089,Banner Thunderbird Medical Center,AZ,2026-12-15,1,readable,0.51,0.51,0.27,0.24,0.15,2
+030111,Banner-University Medical Center South Campus,AZ,2026-12-15,1,readable,0.31,0.31,0.21,0.11,0.14,2
+030036,Chandler Regional Medical Center,AZ,2026-12-15,1,readable,6.7,6.7,2.02,4.68,0.55,5
+030138,City Of Hope Cancer Center Phoenix,AZ,2026-12-15,1,readable,8.22,8.22,2.66,5.56,0.1,2
+032004,Cornerstone Specialty Hospitals Tucson,AZ,2026-12-15,1,readable,1.82,1.82,0.63,1.19,0.13,5
+030023,Flagstaff Medical Center,AZ,2026-12-15,1,readable,2.48,2.48,0.23,2.25,0.14,2
+030071,Fort Defiance Indian Hospital,AZ,2026-12-15,1,none,7.13,7.13,7.13,0.0,1.26,2
+031305,Hopi Health Care Center,AZ,2026-12-15,1,none,6.29,6.29,0.59,5.7,0.23,3
+031308,Huhu Kam Memorial Hospital,AZ,2026-12-15,1,none,1.72,1.72,1.72,0.0,0.46,3
+030055,Kingman Regional Medical Center,AZ,2026-12-15,1,readable,1.79,1.79,0.24,1.55,0.14,2
+030103,Mayo Clinic Hospital,AZ,2026-12-15,1,readable,4.46,4.46,0.45,4.01,0.35,5
+031304,Page Hospital,AZ,2026-12-15,1,readable,0.33,0.33,0.22,0.11,0.15,2
+033302,Phoenix Children's Hospital,AZ,2026-12-15,1,readable,2.42,2.42,0.25,2.16,0.17,2
+031309,Sage Memorial Hospital,AZ,2026-12-15,1,none,1.18,1.18,1.18,0.0,0.16,1
