@@ -167,7 +167,48 @@ def findings_table(rows: list[dict]) -> str:
     return table(split, "finding", "audit", "Findings marked, by the audit's result")
 
 
-def report(rows: list[dict]) -> str:
+def five(xs: list[float]) -> str:
+    import statistics
+    xs = sorted(xs)
+    q = statistics.quantiles(xs, n=4, method="inclusive") if len(xs) > 1 else [xs[0]] * 3
+    return f"{xs[0]:.1f} | {q[0]:.1f} | {q[1]:.1f} | {q[2]:.1f} | {xs[-1]:.1f} | {sum(xs) / len(xs):.1f}"
+
+
+def timing_section(rows: list[dict], timings: list[dict]) -> str:
+    """Minutes per hospital in the window (all visits added up), and what the rest would take."""
+    if not timings:
+        return "## Time in the review window\n\nNo timed hospitals yet (timing started with the batches update).\n"
+    per = defaultdict(lambda: defaultdict(float))
+    for t in timings:
+        for k in ("minutes", "minutes_active", "minutes_finding", "minutes_entering", "minutes_machine"):
+            try:
+                per[t["ccn"].zfill(6)][k] += float(t.get(k) or 0)
+            except ValueError:
+                pass
+    why = {r["ccn"]: r["why_not_automatic"] for r in rows}
+    lines = ["## Time in the review window", "",
+             f"{len(per)} hospitals timed. Minutes per hospital (all visits to it added up); 'active' leaves out "
+             f"pauses over 5 minutes, 'finding' is from opening the hospital to reaching its file, 'entering' from "
+             f"the file to saving.", "",
+             "| Measure | Min | Q1 | Median | Q3 | Max | Mean |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for k, label in (("minutes_active", "active"), ("minutes", "in all"), ("minutes_finding", "finding the file"),
+                     ("minutes_entering", "entering"), ("minutes_machine", "machine (Take over, Check)")):
+        lines.append(f"| {label} | " + five([v[k] for v in per.values()]) + " |")
+    groups = defaultdict(list)
+    for c, v in per.items():
+        groups[why.get(c, "")].append(v["minutes_active"])
+    lines += ["", "| Why the audit couldn't settle it | Hospitals | Median active minutes |", "| --- | ---: | ---: |"]
+    for g, xs in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        lines.append(f"| {g or '-'} | {len(xs)} | {sorted(xs)[len(xs) // 2]:.1f} |")
+    import statistics
+    med = statistics.median(v["minutes_active"] for v in per.values())
+    left = sum(1 for r in rows if r["settled_by"] == "not yet")
+    lines += ["", f"At the median of {med:.1f} active minutes, the {left} hospitals not yet settled would take about "
+                  f"{left * med / 60:.0f} hours ({25 * med / 60:.1f} hours per batch of 25)."]
+    return "\n".join(lines) + "\n"
+
+
+def report(rows: list[dict], timings: list[dict] | None = None) -> str:
     seen = [r for r in rows if r["checked_by"]]
     kinds = ["verified", "another readable file", "contradicted", "window unsure"]
     checked = [r for r in seen if r["verification"] in kinds]
@@ -184,7 +225,7 @@ def report(rows: list[dict]) -> str:
                    ["automatic", "semi-automatic", "manual only", "manual only (waiting)", "not yet"]),
              table([r for r in seen if r["why_not_automatic"] != "settled automatically"], "why_not_automatic",
                    "window", "What the window found, for hospitals the audit couldn't settle"),
-             findings_table(rows)]
+             findings_table(rows), timing_section(rows, timings or [])]
     return "\n".join(parts)
 
 
@@ -224,7 +265,9 @@ def main(argv=None):
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()
         w.writerows(rows)
-    md = report(rows)
+    tp = ar.OUT.parent / ar.SEMI_DIR.name / "timings.csv"
+    timings = list(csv.DictReader(tp.open(newline="", encoding="utf-8"))) if tp.exists() else []
+    md = report(rows, timings)
     (folder / "verification.md").write_text(md, encoding="utf-8")
     print(md)
     print(f"-> {folder / 'verification.csv'}\n-> {folder / 'verification.md'}")

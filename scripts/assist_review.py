@@ -52,7 +52,11 @@ DOWNLOADS = rh.REVIEW_DIR / "downloads"    # files you download in the window, n
 PROFILE = rh.REVIEW_DIR / "browser-profile"
 COLS = ["ccn", "name", "website_decision", "website", "file_check", "notes", "reviewer", "reviewed_on",
         "price_page", "price_file", "cms_hpt_lists", "machine_said", "how_checked", "path", "method",
-        "findings", "new_name", "source"]
+        "findings", "new_name", "source", "minutes", "minutes_active", "minutes_finding", "minutes_entering",
+        "minutes_machine", "visits"]
+IDLE_CAP = 300      # a pause longer than this (a break) counts as this much active time
+TIMING_COLS = ["ccn", "name", "state", "date", "visit", "outcome", "minutes", "minutes_active", "minutes_finding",
+               "minutes_entering", "minutes_machine", "clicks"]
 SEMI, HAND, BOTH = "semi-automatic", "by hand", "both"
 SHARED_NOTE = "shared health-system website"
 SEMI_DIR = rh.REVIEW_DIR / "semi-auto"     # semi-auto/results.csv: every hospital checked in the review window
@@ -166,9 +170,45 @@ class Assist:
         self.findings: list[str] = []   # labels from FINDINGS, plus the new name and the source of the info
         self.new_name = self.source = ""
         self.by_hand = False            # the person also checked it in their own browser: method 'both'
+        now = time.monotonic()           # timing of this visit: finding the file, then entering what you saw
+        self.t_start = self.t_last = now
+        self.t_file = None
+        self.active = self.machine = 0.0
         self.saved: dict = {}           # this hospital's decision saved before (going Back, or --redo)
         if getattr(self, "hs", None) and self.i < len(self.hs):
             self.load_saved()
+
+    def tick(self) -> None:
+        """Called on every action in the window: counts active time (pauses capped) and notes when
+        the file was first found."""
+        now = time.monotonic()
+        self.active += min(now - self.t_last, IDLE_CAP)
+        self.t_last = now
+        if self.file and self.t_file is None:
+            self.t_file = now
+
+    def timing(self) -> dict:
+        """This visit's minutes: in all, active, finding the file (start to file), entering (file to save),
+        and the machine's own time (Take over, Check)."""
+        self.tick()
+        now = time.monotonic()
+        found = self.t_file if self.t_file is not None else now
+        m = lambda x: round(x / 60, 2)  # noqa: E731
+        return {"minutes": m(now - self.t_start), "minutes_active": m(self.active),
+                "minutes_finding": m(found - self.t_start), "minutes_entering": m(now - found),
+                "minutes_machine": m(self.machine)}
+
+    def log_timing(self, outcome: str, t: dict, visit: int) -> None:
+        path = self.out.parent / SEMI_DIR.name / "timings.csv"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        new = not path.exists()
+        with path.open("a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=TIMING_COLS)
+            if new:
+                w.writeheader()
+            w.writerow({"ccn": self.h["ccn"], "name": self.h.get("name", ""), "state": self.h.get("state", ""),
+                        "date": dt.date.today().isoformat(), "visit": visit, "outcome": outcome,
+                        "clicks": len(self.path), **t})
 
     def load_saved(self) -> None:
         """Fill in what was saved for this hospital before, so it can be changed and saved again."""
@@ -374,6 +414,8 @@ class Assist:
         self.out.parent.mkdir(parents=True, exist_ok=True)
         with (self.out.parent / SKIPS.name).open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
+        if self.out:
+            self.log_timing("skipped", self.timing(), 1 + int(bool(self.saved)))
 
     def undo_step(self):
         if self.path:
@@ -437,8 +479,7 @@ class Assist:
                 "path": json.dumps(self.path_record()["steps"]),
                 "method": BOTH if self.by_hand and self.method == SEMI else self.method,
                 "findings": "; ".join(self.findings), "new_name": self.new_name, "source": self.source,
-               "note": getattr(self, "note", ""), "website": self.website, "price_page": self.price_page,
-               "file": self.file}
+                **(self.timing() if self.method == SEMI else {})}
 
     def path_record(self) -> dict:
         """The path from the hospital's own site to the file (searches before it kept as one step)."""
@@ -464,9 +505,25 @@ class Assist:
         if self.out.exists():
             with self.out.open(newline="", encoding="utf-8") as f:
                 old = {r["ccn"]: dict(r, method=method_of(r)) for r in csv.DictReader(f)}
-        prev = old.get(row["ccn"], {}).get("method", "")
+        before = old.get(row["ccn"], {})
+        prev = before.get("method", "")
         new = row.get("method") or SEMI
-        old[row["ccn"]] = dict(row, method=new if explicit else merged_method(prev, new))
+        row = dict(row, method=new if explicit else merged_method(prev, new))
+        if row.get("minutes") not in (None, ""):          # a window visit: add to the minutes spent before
+            visits = int(before.get("visits") or (1 if before.get("minutes") else 0)) + 1
+            self.log_timing(row["website_decision"] if row["website_decision"] == "unsure" else row["file_check"] or "saved",
+                            {k: row[k] for k in ("minutes", "minutes_active", "minutes_finding", "minutes_entering",
+                                                 "minutes_machine")}, visits)
+            for k in ("minutes", "minutes_active", "minutes_finding", "minutes_entering", "minutes_machine"):
+                try:
+                    row[k] = round(float(row[k]) + float(before.get(k) or 0), 2)
+                except ValueError:
+                    pass
+            row["visits"] = visits
+        else:
+            for k in ("minutes", "minutes_active", "minutes_finding", "minutes_entering", "minutes_machine", "visits"):
+                row[k] = before.get(k, "")
+        old[row["ccn"]] = row
         with self.out.open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=COLS, extrasaction="ignore")
             w.writeheader()
@@ -826,6 +883,8 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                 action, arg, g = pending.pop(0)
                 if g != gen[0]:
                     continue
+                assist.tick()
+                t_action = time.monotonic()
                 cur = next((pg for pg in reversed(ctx.pages) if not pg.is_closed()), page)
                 if action == "takeover":
                     import watch_browser as wb
@@ -853,6 +912,7 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     except Exception as e:  # noqa: BLE001
                         assist.log.append(f"Stopped on an error: {type(e).__name__}: {str(e)[:120]}")
                     assist.running, assist.stop = False, False
+                    assist.machine += time.monotonic() - t_action
                     pending[:] = [x for x in pending if x[0] in ("picked", "seen")]
                 if action == "shared":
                     assist.shared = True
@@ -894,6 +954,7 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     busy("Reading the start of the file…")
                     assist.browser_sess = browser_session(ctx, cur)
                     in_background(assist.check, cur)
+                    assist.machine += time.monotonic() - t_action
                 elif action in ("save", "unsure"):
                     d = json.loads(arg) if arg and arg.startswith("{") else {}
                     try:   # the link to the file on this page, if any (the person may have only hovered it)
@@ -915,6 +976,8 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     assist.back()
                     moved = True
                 assist.busy = ""
+                if not moved:
+                    assist.tick()          # notes the moment a file was found by this action
                 push()
         push()
         if not headless and not script:

@@ -738,3 +738,31 @@ def test_a_skipped_hospital_keeps_its_notes_and_brings_them_back(tmp_path):
     st = b.state()
     assert st["prefill"]["note"] == "price page says updated 2026-04" and st["prefill"]["f"] == ["newer_file"]
     assert st["saved"].endswith("skipped") and b.website == "cvhealth.net"
+
+
+def test_each_visit_is_timed_and_revisits_add_up(tmp_path, monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr(ar.time, "monotonic", lambda: clock[0])
+    out = tmp_path / "d.csv"
+    hs = [dict(ccn="010164", name="Coosa Valley Medical Center", state="AL"), dict(ccn="010001", name="X", state="AL")]
+    a = ar.Assist(hs, "r", out=out)
+    clock[0] += 60
+    a.tick()                                   # browsing for a minute
+    a.file = "https://cvhealth.net/f.json"
+    clock[0] += 30
+    a.tick()                                   # the file is found at 1.5 minutes
+    clock[0] += 1200
+    a.tick()                                   # a 20-minute break: counts as 5
+    clock[0] += 30
+    a.save(a.decision("readable"), explicit=True)
+    row = list(csv.DictReader(out.open(encoding="utf-8")))[0]
+    assert row["minutes"] == "22.0" and row["minutes_active"] == "7.0" and row["visits"] == "1"
+    assert row["minutes_finding"] == "1.5" and row["minutes_entering"] == "20.5"
+    a.next()
+    a.back()                                   # back to fix it: one more minute
+    clock[0] += 60
+    a.save(a.decision("readable"), explicit=True)
+    row = list(csv.DictReader(out.open(encoding="utf-8")))[0]
+    assert row["visits"] == "2" and row["minutes"] == "23.0"
+    log = list(csv.DictReader((tmp_path / "semi-auto" / "timings.csv").open(encoding="utf-8")))
+    assert [r["visit"] for r in log] == ["1", "2"] and log[1]["minutes"] == "1.0"
