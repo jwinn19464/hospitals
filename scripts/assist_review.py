@@ -188,9 +188,17 @@ class Assist:
         self.paused = 0.0                # time on breaks so far
         self.paused_at_file = 0.0        # ... when the file was found
         self.edited: list[str] = []      # fields the person typed in by hand (website, price page, file)
+        self.draft: dict | None = None   # findings and notes as typed so far: kept while pages change
         self.saved: dict = {}           # this hospital's decision saved before (going Back, or --redo)
         if getattr(self, "hs", None) and self.i < len(self.hs):
             self.load_saved()
+
+    def set_draft(self, d: dict) -> None:
+        """What the person has typed in Findings and notes so far, sent as they type. A new page
+        brings the panel back with it, instead of empty."""
+        self.draft = {"f": [k for k in (d.get("findings") or []) if k in FINDINGS], "name": d.get("new_name") or "",
+                      "src": d.get("source") or "", "note": d.get("note") or "", "hand": bool(d.get("by_hand")),
+                      "open": bool(d.get("open"))}
 
     def paused_now(self, now: float) -> float:
         return self.paused + (now - self.break_start if self.break_start is not None else 0)
@@ -327,7 +335,7 @@ class Assist:
                           f"{'skipped' if self.saved.get('method') == 'skipped' else method_of(self.saved)}"
                           if self.saved else ""),
                 "saved_fc": self.saved.get("file_check", ""),
-                "prefill": {"f": [k for k, t in FINDINGS.items() if t.split(" (put")[0] in self.findings],
+                "prefill": self.draft or {"f": [k for k, t in FINDINGS.items() if t.split(" (put")[0] in self.findings],
                             "name": self.new_name, "src": self.source, "note": self.saved_note() if self.saved else "",
                             "hand": self.by_hand}}
 
@@ -650,7 +658,7 @@ PANEL_JS = r"""
     if (E.on && E.ccn !== S.ccn) E = {on: false};
     if (F.ccn !== S.ccn) { const p = S.prefill || {};       // a hospital saved before comes back filled in
       F = {ccn: S.ccn, f: p.f || [], name: p.name || '', src: p.src || '', note: p.note || '', hand: !!p.hand,
-           open: !!((p.f || []).length || p.name || p.src || p.note || p.hand)}; }
+           open: p.open !== undefined ? !!p.open : !!((p.f || []).length || p.name || p.src || p.note || p.hand)}; }
     const cls = /^yes/.test(v) ? 'y' : /^no/.test(v) ? 'n' : 'm';
     const ae = root.activeElement, keep = ae && ae.id ? [ae.id, ae.selectionStart, ae.selectionEnd] : null;
     root.innerHTML = `<style>${css}</style><div class="p ${min ? 'min' : ''}">
@@ -720,11 +728,19 @@ PANEL_JS = r"""
   }
   function wire(keep) {
     const fd = root.getElementById('fd');
-    if (fd) fd.ontoggle = () => { F.open = fd.open; };    // 'toggle' doesn't travel: it stays on the element
+    if (fd) fd.ontoggle = () => { F.open = fd.open; keepDraft(); };    // 'toggle' doesn't travel: it stays on the element
     if (keep) { const el = root.getElementById(keep[0]);      // a redraw keeps your place while you type
       if (el) { el.focus(); try { el.setSelectionRange(keep[1], keep[2]); } catch (e) {} } }
   }
-  const going = () => { if (S.on_break) act('resume'); };       // typing or ticking ends a break
+  let draftTimer = null;
+  const sendDraft = () => {                // kept by the program as you type, so a new page keeps it
+    clearTimeout(draftTimer); draftTimer = null;
+    try { window.hptAct('draft', JSON.stringify({findings: F.f, new_name: F.name, source: F.src, note: F.note,
+                                                 by_hand: F.hand, open: F.open})); } catch (e) {}
+  };
+  const keepDraft = sendDraft;             // at every key: a page can change at any moment
+  window.addEventListener('pagehide', () => { if (draftTimer) sendDraft(); });
+  const going = () => { keepDraft(); if (S.on_break) act('resume'); };       // typing or ticking ends a break
   function typed(el) {                     // the panel's text boxes and tick boxes
     const id = el.id, k = {ew: 'w', ep: 'p', ef: 'f'}[id], f = {nn: 'name', src: 'src', note: 'note'}[id];
     if (k) { E[k] = el.value; return; }
@@ -855,6 +871,12 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
         pending.append((action, arg, gen[0]))
 
     def on_act(source, action, arg):
+        if action == "draft":     # typed so far: kept at once, no redraw
+            try:
+                assist.set_draft(json.loads(arg))
+            except (ValueError, TypeError):
+                pass
+            return assist.state()
         if action not in ("state",):
             log(f"panel: {action} {str(arg)[:120]}")
         if action == "click":     # recorded at once: the page may be leaving

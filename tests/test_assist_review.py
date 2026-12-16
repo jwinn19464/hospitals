@@ -878,3 +878,34 @@ def test_the_panel_works_on_a_site_that_stops_clicks_and_typing(site, monkeypatc
                             ".shadowRoot.getElementById('note').value")
         b.close()
     assert "break" in got and "resume" in got and typed == "seen on the site"
+
+
+def test_notes_typed_so_far_survive_moving_to_another_page(site, monkeypatch):
+    # Asked 2026-12-15: comments typed while investigating were erased on moving to the next page.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    from playwright.sync_api import sync_playwright
+    a = ar.Assist([dict(ccn="041331", name="Ozarks Community Hospital", state="AR")], "t", out=None)
+
+    def hpt(src, action, arg):
+        if action == "draft":
+            a.set_draft(json.loads(arg))
+        return a.state()
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": 1000, "height": 1400})
+        pg.expose_binding("hptAct", hpt)
+        pg.add_init_script(ar.PANEL_JS)
+        pg.goto(site + "/")
+        pg.wait_for_timeout(400)
+        pg.locator("summary").click()
+        pg.locator("#note").type("press release says renamed in 2026")
+        pg.locator("input[data-f=name_changed]").check()
+        pg.locator("#nn").type("OCH Gravette")
+        pg.goto(site + "/price")                         # straight away: the last keys still on their way
+        pg.wait_for_timeout(500)
+        note = pg.locator("#note").input_value()
+        name = pg.locator("#nn").input_value()
+        ticked = pg.locator("input[data-f=name_changed]").is_checked()
+        b.close()
+    assert note == "press release says renamed in 2026" and name == "OCH Gravette" and ticked
