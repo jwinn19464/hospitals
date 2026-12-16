@@ -691,8 +691,10 @@ PANEL_JS = r"""
         <select id="fc">${Object.entries(S.checks).map(([k, t]) => `<option value="${k}" ${k === (r.suggest || S.saved_fc) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
         <div style="margin-top:6px"><button class="p1" data-a="save">Save &amp; next</button><button data-a="unsure">Not sure &amp; next</button></div>` : ''}
      </div></div>`;
-    root.querySelectorAll('button[data-a]').forEach(b => b.onclick = e => {
-      e.preventDefault(); e.stopPropagation(); const a = b.dataset.a;
+    wire(keep);
+  }
+  function press(b) {                       // a panel button, from the window-level listener below
+      const a = b.dataset.a;
       if (a === 'min') { min = !min; return draw(); }
       if (a === 'use') return act('file', b.dataset.u);
       if (a === 'save' || a === 'unsure' || a === 'skip') return act(a, form());
@@ -700,21 +702,40 @@ PANEL_JS = r"""
       if (a === 'edit_cancel') { E = {on: false}; return draw(); }          // nothing sent: what was found stays
       if (a === 'edit_save') { const d = {website: E.w, price_page: E.p, file: E.f}; E = {on: false}; return act('edit', JSON.stringify(d)); }
       act(a);
-    });
+  }
+  function wire(keep) {
     const fd = root.getElementById('fd');
-    if (fd) fd.ontoggle = () => { F.open = fd.open; };
-    root.querySelectorAll('input[data-f]').forEach(c => c.onchange = () => {
-      F.f = c.checked ? [...new Set([...F.f, c.dataset.f])] : F.f.filter(x => x !== c.dataset.f); going(); });
-    const going = () => { if (S.on_break) act('resume'); };       // typing or ticking ends a break
-    const hb = root.getElementById('hand'); if (hb) hb.onchange = () => { F.hand = hb.checked; going(); };
-    [['ew', 'w'], ['ep', 'p'], ['ef', 'f']].forEach(([id, k]) => {
-      const el = root.getElementById(id); if (el) el.oninput = () => { E[k] = el.value; }; });
-    [['nn', 'name'], ['src', 'src'], ['note', 'note']].forEach(([id, k]) => {
-      const el = root.getElementById(id); if (el) el.oninput = () => { F[k] = el.value; going(); }; });
-    root.querySelectorAll('input, textarea, select').forEach(el => el.onkeydown = e => e.stopPropagation());
+    if (fd) fd.ontoggle = () => { F.open = fd.open; };    // 'toggle' doesn't travel: it stays on the element
     if (keep) { const el = root.getElementById(keep[0]);      // a redraw keeps your place while you type
       if (el) { el.focus(); try { el.setSelectionRange(keep[1], keep[2]); } catch (e) {} } }
   }
+  const going = () => { if (S.on_break) act('resume'); };       // typing or ticking ends a break
+  function typed(el) {                     // the panel's text boxes and tick boxes
+    const id = el.id, k = {ew: 'w', ep: 'p', ef: 'f'}[id], f = {nn: 'name', src: 'src', note: 'note'}[id];
+    if (k) { E[k] = el.value; return; }
+    if (f) { F[f] = el.value; return going(); }
+    if (id === 'hand') { F.hand = el.checked; return going(); }
+    if (el.dataset && el.dataset.f) {
+      F.f = el.checked ? [...new Set([...F.f, el.dataset.f])] : F.f.filter(x => x !== el.dataset.f); going(); }
+  }
+  // The panel's own events are taken at the window, before any of the site's scripts can see or stop
+  // them: some sites stop clicks there (ochonline.net, 2026-12-15) and the panel's buttons looked dead.
+  // These listeners are added before the page's scripts run, so they come first.
+  const inPanel = e => host && e.composedPath().includes(host);
+  window.addEventListener('click', e => {
+    if (!inPanel(e)) return;
+    e.stopImmediatePropagation();
+    const b = e.composedPath().find(n => n && n.tagName === 'BUTTON' && n.dataset && n.dataset.a);
+    if (b && !b.disabled) { e.preventDefault(); press(b); }
+  }, true);
+  ['input', 'change'].forEach(t => window.addEventListener(t, e => {
+    if (!inPanel(e)) return;
+    e.stopImmediatePropagation();
+    typed(e.composedPath()[0]);
+  }, true));
+  ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown', 'keyup', 'keypress', 'focusin', 'focusout',
+   'selectstart', 'contextmenu', 'touchstart', 'touchend', 'wheel'].forEach(t =>
+    window.addEventListener(t, e => { if (inPanel(e)) e.stopImmediatePropagation(); }, true));
   window.__hptRender = s => { S = s; draw(); };
   // Record every link the person clicks, with where it sat on the page.
   document.addEventListener('click', e => {

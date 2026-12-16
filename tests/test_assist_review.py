@@ -841,3 +841,40 @@ def test_the_panel_waits_for_a_slow_page_to_finish_loading(site, monkeypatch):
         after = pg.evaluate("() => [...document.querySelectorAll('*')].some(e => e.shadowRoot && e.shadowRoot.textContent.includes('Ozarks'))")
         b.close()
     assert not before and after
+
+
+def test_the_panel_works_on_a_site_that_stops_clicks_and_typing(site, monkeypatch):
+    # Live (2026-12-15): on ochonline.net the panel showed, but its buttons did nothing. A site script
+    # that stops every click (and key, and input) at the window must not reach the panel's own events.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setitem(PAGES, "/hostile", "<html><body><p>hospital</p><script>"
+                        "['click','input','change','keydown','mousedown','pointerdown'].forEach(t =>"
+                        " window.addEventListener(t, e => { e.stopImmediatePropagation(); e.preventDefault(); }, true));"
+                        "</script></body></html>")
+    from playwright.sync_api import sync_playwright
+    a = ar.Assist([dict(ccn="041331", name="Ozarks Community Hospital", state="AR")], "t", out=None)
+    got = []
+
+    def hpt(src, action, arg):
+        got.append(action)
+        if action == "break":
+            a.take_break()
+        return a.state()
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": 1000, "height": 1400})
+        pg.expose_binding("hptAct", hpt)
+        pg.add_init_script(ar.PANEL_JS)
+        pg.goto(site + "/hostile")
+        pg.wait_for_timeout(500)
+        pg.locator("button[data-a=break]").click()          # a real mouse click, through the shadow root
+        pg.wait_for_timeout(300)
+        pg.locator("summary").click()
+        pg.locator("#note").type("seen on the site")
+        pg.locator("input[data-f=name_changed]").check()
+        pg.wait_for_timeout(300)
+        typed = pg.evaluate("() => [...document.querySelectorAll('*')].find(e => e.shadowRoot)"
+                            ".shadowRoot.getElementById('note').value")
+        b.close()
+    assert "break" in got and "resume" in got and typed == "seen on the site"
