@@ -909,3 +909,14 @@ def test_notes_typed_so_far_survive_moving_to_another_page(site, monkeypatch):
         ticked = pg.locator("input[data-f=name_changed]").is_checked()
         b.close()
     assert note == "press release says renamed in 2026" and name == "OCH Gravette" and ticked
+
+
+def test_starting_points_when_google_limits_searches():
+    h = dict(ccn="041331", name="Ozarks Community Hospital Of Gravette", city="Gravette", state="AR",
+             website_now="ochonline.com")
+    a = ar.Assist([h], "t", out=None, start="hub")
+    assert a.hub_url() == "https://www.ochonline.com/" and a.start_url() == "https://www.ochonline.com/"
+    assert ar.Assist([dict(h, website_now="")], "t", out=None, start="hub").start_url().startswith("https://www.bing.com/search?q=Ozarks")
+    assert ar.Assist([h], "t", out=None, start="bing").start_url().startswith("https://www.bing.com/")
+    assert ar.Assist([h], "t", out=None).start_url().startswith("https://www.google.com/")
+    assert a.state()["now"] == "ochonline.com"

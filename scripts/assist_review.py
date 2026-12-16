@@ -339,15 +339,29 @@ class Assist:
                             "name": self.new_name, "src": self.source, "note": self.saved_note() if self.saved else "",
                             "hand": self.by_hand}}
 
+    def hub_url(self) -> str:
+        """The website the Hub has for this hospital."""
+        d = (self.h.get("website_now") or self.h.get("hpt_txt_domain") or "").strip()
+        if not d:
+            return ""
+        return d if "://" in d else (f"https://{d}/" if d.startswith("www.") else f"https://www.{d}/")
+
+    def search_url(self, engine: str = "google") -> str:
+        q = up.quote_plus(" ".join(x for x in (self.h.get("name"), self.h.get("city"), self.h.get("state")) if x))
+        return f"https://www.bing.com/search?q={q}" if engine == "bing" else f"https://www.google.com/search?q={q}"
+
     def start_url(self) -> str:
         h = self.h
         if h.get("start_url"):
             return h["start_url"]
         if self.saved and (self.saved.get("price_page") or self.saved.get("website")):   # back to where you were
             return self.saved.get("price_page") or f"https://{self.saved['website']}/"
+        if self.start == "hub":      # the Hub's own website (Google limiting searches); Bing when there is none
+            return self.hub_url() or self.search_url("bing")
+        if self.start == "bing":
+            return self.search_url("bing")
         if self.start == "search":   # how a person starts: search the hospital's name
-            q = " ".join(x for x in (h.get("name"), h.get("city"), h.get("state")) if x)
-            return "https://www.google.com/search?q=" + up.quote_plus(q)
+            return self.search_url()
         # Open a site only when the crawler found evidence for it. The website the Hub uses now is
         # what is in doubt (e.g. Delta Health System's for Northwest Mississippi), so never fall back to it.
         good = h.get("best_website") and (h.get("auto_verdict") or "") in ("better website found", "current website confirmed", "")
@@ -670,6 +684,7 @@ PANEL_JS = r"""
      <div class="b">
       <div class="s">${esc(S.address)}</div>
       <div class="s">Hub uses: ${esc(S.now) || 'none'} · crawler said: ${esc(S.hint) || '-'}${S.suggest ? ' (' + esc(S.suggest) + ')' : ''}</div>
+      <div>${S.now ? `<button data-a="hub_site" title="Open the website the Hub has for this hospital">Open the Hub's site</button>` : ''}<button data-a="bing" title="Search the hospital's name with Bing (when Google limits searches)">Search with Bing</button></div>
       ${S.running ? `<div class="row"><b>Machine is working</b>${(S.log || []).map(l => `<div class="s">· ${esc(l)}</div>`).join('')}
         <button data-a="stop">Stop, I'll take it from here</button></div>`
         : `<button class="p1" data-a="takeover" title="On the hospital's site: the machine looks for the price link (footer, menu, Contact, site search) and the file, in this window">Take over from here</button>
@@ -1152,6 +1167,14 @@ def run(assist: Assist, headless: bool = False, chrome: bool = False, profile: P
                     assist.skipped()
                     assist.next()
                     moved = True
+                elif action in ("hub_site", "bing"):
+                    # Google limits searches after a while (bot checks): start from the Hub's site, or Bing
+                    url = assist.hub_url() if action == "hub_site" else assist.search_url("bing")
+                    if url:
+                        try:
+                            cur.goto(url, wait_until="domcontentloaded", timeout=45000)
+                        except Exception:  # noqa: BLE001
+                            pass
                 elif action == "back":
                     assist.back()
                     moved = True
@@ -1544,8 +1567,9 @@ def main(argv=None):
     ap.add_argument("--reviewer", default="", help="your GitHub name, saved with each decision")
     ap.add_argument("--chrome", action="store_true", help="use your installed Google Chrome")
     ap.add_argument("--redo", action="store_true", help="with --ccn: include hospitals already saved")
-    ap.add_argument("--start", choices=["search", "site"], default="search",
-                    help="open each hospital with a Google search of its name (default), or the crawler's best website")
+    ap.add_argument("--start", choices=["search", "hub", "bing", "site"], default="search",
+                    help="open each hospital with a Google search of its name (default), the website the Hub has "
+                         "(hub), a Bing search (bing), or the crawler's best website (site)")
     ap.add_argument("--step-delay", type=float, default=0.8,
                     help='seconds between the machine\'s steps after "Take over from here", so you can follow them')
     ap.add_argument("--hand-off", metavar="FOLDER",
