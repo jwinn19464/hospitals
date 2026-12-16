@@ -34,6 +34,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.do_GET()
 
     def do_GET(self):
+        if self.path.startswith("/slow.png"):          # a page part that takes a while (a slow site)
+            import time as _t
+            _t.sleep(3)
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if self.path.startswith("/files/") or self.path.startswith("/inline/"):
             body = CSV.encode()
             self.send_response(206 if "Range" in self.headers else 200)
@@ -811,3 +819,25 @@ def test_a_price_file_shown_as_text_is_not_drawn_in_the_tab(site, tmp_path, monk
     row = list(csv.DictReader((tmp_path / "o.csv").open(encoding="utf-8")))[0]
     assert row["price_file"].endswith("/inline/756003050_reagan_standardcharges.csv")
     assert row["machine_said"].startswith("yes")
+
+
+def test_the_panel_waits_for_a_slow_page_to_finish_loading(site, monkeypatch):
+    # Live (2026-12-15): ochonline.net took ~35 s to load, and the panel shown meanwhile didn't answer.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setitem(PAGES, "/slowpage", "<html><body><p>hospital</p><img src='/slow.png'></body></html>")
+    from playwright.sync_api import sync_playwright
+    a = ar.Assist([dict(ccn="041331", name="Ozarks Community Hospital", state="AR")], "t", out=None)
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page()
+        pg.expose_binding("hptAct", lambda src, action, arg: a.state())
+        pg.add_init_script(ar.PANEL_JS)
+        pg.goto(site + "/slowpage", wait_until="domcontentloaded")
+        pg.wait_for_timeout(1000)
+        before = pg.evaluate("() => [...document.querySelectorAll('*')].some(e => e.shadowRoot)")
+        pg.wait_for_load_state("load")
+        pg.wait_for_timeout(500)
+        after = pg.evaluate("() => [...document.querySelectorAll('*')].some(e => e.shadowRoot && e.shadowRoot.textContent.includes('Ozarks'))")
+        b.close()
+    assert not before and after

@@ -744,7 +744,17 @@ PANEL_JS = r"""
     try { S = await window.hptAct('state', location.href); } catch (e) {}
     draw();
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  // The panel shows once the page has finished loading. A slow site (ochonline.net took 35 s) can't
+  // answer clicks while it loads, so a panel shown earlier looked dead. If 'load' never comes (a page
+  // that keeps loading), it shows 45 s after the page's content arrived.
+  let mounted = false;
+  const go = () => { if (!mounted) { mounted = true; mount(); } };
+  if (document.readyState === 'complete') go();
+  else {
+    window.addEventListener('load', go, {once: true});
+    const later = () => setTimeout(go, 45000);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later, {once: true}); else later();
+  }
 })();
 """
 
