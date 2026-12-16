@@ -188,7 +188,7 @@ def timing_section(rows: list[dict], timings: list[dict]) -> str:
     why = {r["ccn"]: r["why_not_automatic"] for r in rows}
     lines = ["## Time in the review window", "",
              f"{len(per)} hospitals timed. Minutes per hospital (all visits to it added up); 'active' leaves out "
-             f"pauses over 5 minutes, 'finding' is from opening the hospital to reaching its file, 'entering' from "
+             f"time on 'Take a break', 'finding' is from opening the hospital to reaching its file, 'entering' from "
              f"the file to saving.", "",
              "| Measure | Min | Q1 | Median | Q3 | Max | Mean |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for k, label in (("minutes_active", "active"), ("minutes", "in all"), ("minutes_finding", "finding the file"),
